@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import InteractiveScorePane, { ScoreSyncData } from './InteractiveScorePane';
+import InteractiveScorePane, { beatToTimeSec, ScoreSyncData, timeSecToBeat } from './InteractiveScorePane';
 import {
   AlertCircle,
   Bookmark,
@@ -435,12 +435,15 @@ export default function PracticePlayground({
   const streamCacheRef = useRef<Record<string, { url: string; cors: boolean; fetchedAt: number }>>({});
   const corsHostCacheRef = useRef<Record<string, boolean>>({});
   const pendingSyncRatioRef = useRef<number | null>(null);
+  const pendingSwitchNormSecRef = useRef<number | null>(null);
   const pendingLoopRatiosRef = useRef<{ a: number | null; b: number | null } | null>(
     initialState.loopARatio !== null || initialState.loopBRatio !== null
       ? { a: initialState.loopARatio, b: initialState.loopBRatio }
       : null
   );
+  const pendingSwitchLoopNormRef = useRef<{ a: number | null; b: number | null } | null>(null);
   const pendingBookmarkRatiosRef = useRef<number[] | null>(null);
+  const pendingSwitchBookmarksNormRef = useRef<number[] | null>(null);
   const resumeAfterSwitchRef = useRef<boolean>(false);
   const countInTimerRef = useRef<number | null>(null);
   const loopJumpLockRef = useRef<boolean>(false);
@@ -464,72 +467,81 @@ export default function PracticePlayground({
   const slowOffsetSec = syncData?.slow_video_offset_sec ?? normalOffsetSec;
 
   const slowRatio = useMemo(() => {
-    const nDur = songDurations?.normal;
-    const sDur = songDurations?.slow;
-    if (nDur && sDur && nDur > normalOffsetSec && sDur > slowOffsetSec) {
-      const computed = (nDur - normalOffsetSec) / (sDur - slowOffsetSec);
-      if (Number.isFinite(computed) && computed >= 0.25 && computed <= 0.95) {
-        return computed;
-      }
+    if (
+      typeof syncData?.slow_tempo_ratio === 'number' &&
+      Number.isFinite(syncData.slow_tempo_ratio) &&
+      syncData.slow_tempo_ratio >= 0.25 &&
+      syncData.slow_tempo_ratio <= 0.95
+    ) {
+      return syncData.slow_tempo_ratio;
     }
     return 0.5;
-  }, [songDurations, normalOffsetSec, slowOffsetSec]);
+  }, [syncData?.slow_tempo_ratio]);
 
-  // Convert between normal-video seconds (syncData space) and current video timeline seconds
+  // Convert between normal-video seconds (syncData space) and current video timeline seconds via slow MIDI tempo map
   const normSecToActiveVideoSec = useCallback(
     (normSec: number): number => {
       if (streamSourceLoaded !== 'video_slow') return normSec;
-      const nDur = songDurations?.normal;
-      const sDur = songDurations?.slow;
-      if (nDur && sDur && nDur > normalOffsetSec && sDur > slowOffsetSec) {
-        const ratio = (nDur - normalOffsetSec) / (sDur - slowOffsetSec);
-        if (normSec <= normalOffsetSec) {
-          return normSec * (slowOffsetSec / normalOffsetSec);
-        }
-        return slowOffsetSec + (normSec - normalOffsetSec) / ratio;
+      if (normSec <= normalOffsetSec) {
+        return normalOffsetSec > 0 ? normSec * (slowOffsetSec / normalOffsetSec) : normSec;
       }
-      if (normSec <= normalOffsetSec) return normSec;
-      return slowOffsetSec + (normSec - normalOffsetSec) / 0.5;
+      if (syncData?.slow_tempo_map?.length && syncData?.tempo_map?.length) {
+        const normAudio = Math.max(0, normSec - normalOffsetSec) + (syncData.first_note_sec ?? 0);
+        const beat = timeSecToBeat(syncData.tempo_map, normAudio);
+        const slowAudio = beatToTimeSec(syncData.slow_tempo_map, beat);
+        const slowFirstNote = syncData.slow_first_note_sec ?? 0;
+        return slowOffsetSec + Math.max(0, slowAudio - slowFirstNote);
+      }
+      return slowOffsetSec + (normSec - normalOffsetSec) / slowRatio;
     },
-    [streamSourceLoaded, songDurations, normalOffsetSec, slowOffsetSec]
+    [streamSourceLoaded, syncData, normalOffsetSec, slowOffsetSec, slowRatio]
   );
 
   const activeVideoSecToNormSec = useCallback(
     (vidSec: number): number => {
       if (streamSourceLoaded !== 'video_slow') return vidSec;
-      const nDur = songDurations?.normal;
-      const sDur = songDurations?.slow;
-      if (nDur && sDur && nDur > normalOffsetSec && sDur > slowOffsetSec) {
-        const ratio = (nDur - normalOffsetSec) / (sDur - slowOffsetSec);
-        if (vidSec <= slowOffsetSec) {
-          return vidSec * (normalOffsetSec / slowOffsetSec);
-        }
-        return normalOffsetSec + (vidSec - slowOffsetSec) * ratio;
+      if (vidSec <= slowOffsetSec) {
+        return slowOffsetSec > 0 ? vidSec * (normalOffsetSec / slowOffsetSec) : vidSec;
       }
-      if (vidSec <= slowOffsetSec) return vidSec;
-      return normalOffsetSec + (vidSec - slowOffsetSec) * 0.5;
+      if (syncData?.slow_tempo_map?.length && syncData?.tempo_map?.length) {
+        const slowFirstNote = syncData.slow_first_note_sec ?? 0;
+        const slowAudio = Math.max(0, vidSec - slowOffsetSec) + slowFirstNote;
+        const beat = timeSecToBeat(syncData.slow_tempo_map, slowAudio);
+        const normAudio = beatToTimeSec(syncData.tempo_map, beat);
+        return normalOffsetSec + Math.max(0, normAudio - (syncData.first_note_sec ?? 0));
+      }
+      return normalOffsetSec + (vidSec - slowOffsetSec) * slowRatio;
     },
-    [streamSourceLoaded, songDurations, normalOffsetSec, slowOffsetSec]
+    [streamSourceLoaded, syncData, normalOffsetSec, slowOffsetSec, slowRatio]
   );
 
   const activeMeasureStarts = useMemo(() => {
+    if (streamSourceLoaded === 'video_slow' && syncData?.slow_measure_starts_sec?.length) {
+      return syncData.slow_measure_starts_sec;
+    }
     const raw = syncData?.measure_starts_sec;
     if (!raw || !raw.length) return [];
     return raw.map((t) => normSecToActiveVideoSec(t));
-  }, [syncData, normSecToActiveVideoSec]);
+  }, [streamSourceLoaded, syncData, normSecToActiveVideoSec]);
 
   const activeBeatStarts = useMemo(() => {
+    if (streamSourceLoaded === 'video_slow' && syncData?.slow_beat_starts_sec?.length) {
+      return syncData.slow_beat_starts_sec;
+    }
     const raw = syncData?.beat_starts_sec;
     if (!raw || !raw.length) return [];
     return raw.map((t) => normSecToActiveVideoSec(t));
-  }, [syncData, normSecToActiveVideoSec]);
+  }, [streamSourceLoaded, syncData, normSecToActiveVideoSec]);
 
   const activeBeatEvents = useMemo(() => {
     const rawEvents = syncData?.beat_events;
     if (rawEvents && rawEvents.length) {
       return rawEvents.map((ev) => ({
         ...ev,
-        t: normSecToActiveVideoSec(ev.t),
+        t:
+          streamSourceLoaded === 'video_slow' && typeof ev.slow_t === 'number'
+            ? ev.slow_t
+            : normSecToActiveVideoSec(ev.t),
       }));
     }
     if (!activeBeatStarts.length) return [];
@@ -553,7 +565,7 @@ export default function PracticePlayground({
         bpm: 120,
       };
     });
-  }, [syncData, activeBeatStarts, activeMeasureStarts, normSecToActiveVideoSec]);
+  }, [streamSourceLoaded, syncData, activeBeatStarts, activeMeasureStarts, normSecToActiveVideoSec]);
 
   // Snap helpers (Measure Start, Measure End, Beat)
   const snapToMeasureStart = useCallback(
@@ -840,7 +852,10 @@ export default function PracticePlayground({
   useEffect(() => {
     clearCountIn();
     pendingSyncRatioRef.current = null;
+    pendingSwitchNormSecRef.current = null;
+    pendingSwitchLoopNormRef.current = null;
     pendingBookmarkRatiosRef.current = null;
+    pendingSwitchBookmarksNormRef.current = null;
     resumeAfterSwitchRef.current = false;
     loopJumpLockRef.current = false;
     lastMetronomeBeatIdxRef.current = -1;
@@ -1033,13 +1048,19 @@ export default function PracticePlayground({
       const vid = videoRef.current;
 
       if (nextSource !== activeSource && vid && Number.isFinite(vid.duration) && vid.duration > 0) {
-        pendingSyncRatioRef.current = vid.currentTime / vid.duration;
-        pendingLoopRatiosRef.current = {
-          a: loopA !== null ? loopA / vid.duration : null,
-          b: loopB !== null ? loopB / vid.duration : null,
-        };
+        pendingSyncRatioRef.current = null;
+        pendingLoopRatiosRef.current = null;
+        pendingBookmarkRatiosRef.current = null;
+        pendingSwitchNormSecRef.current = activeVideoSecToNormSec(vid.currentTime);
+        pendingSwitchLoopNormRef.current =
+          loopA !== null || loopB !== null
+            ? {
+                a: loopA !== null ? activeVideoSecToNormSec(loopA) : null,
+                b: loopB !== null ? activeVideoSecToNormSec(loopB) : null,
+              }
+            : null;
         if (bookmarks.length > 0) {
-          pendingBookmarkRatiosRef.current = bookmarks.map((b) => b / vid.duration);
+          pendingSwitchBookmarksNormRef.current = bookmarks.map((b) => activeVideoSecToNormSec(b));
         }
         resumeAfterSwitchRef.current = forceAutoPlay || !vid.paused;
         vid.pause();
@@ -1049,7 +1070,7 @@ export default function PracticePlayground({
 
       setTargetRate(clampedRate);
     },
-    [activeSource, isSlowAvailable, loopA, loopB, bookmarks]
+    [activeSource, isSlowAvailable, loopA, loopB, bookmarks, activeVideoSecToNormSec]
   );
 
   const getBpmAtVideoTime = useCallback(
@@ -1337,6 +1358,7 @@ export default function PracticePlayground({
       setCurrentTime(loopA);
       lastMetronomeBeatIdxRef.current = -1;
       metronomeAnchorRef.current = null;
+      lastSampledVidTimeRef.current = -1;
       loopJumpLockRef.current = false;
       return;
     }
@@ -1348,6 +1370,7 @@ export default function PracticePlayground({
       }
       lastMetronomeBeatIdxRef.current = -1;
       metronomeAnchorRef.current = null;
+      lastSampledVidTimeRef.current = -1;
       fadeVolumeSmoothly(effectiveVideoVolumeRef.current, 42, () => {
         loopJumpLockRef.current = false;
       });
@@ -1399,6 +1422,19 @@ export default function PracticePlayground({
       const vidNow = vid.currentTime;
       const ctxNow = ctx.currentTime;
       const observedOffset = ctxNow - vidNow / rate;
+
+      // Wait until the video decoder actually starts advancing currentTime before locking the initial anchor
+      if (lastMetronomeBeatIdxRef.current === -1 || !metronomeAnchorRef.current) {
+        if (lastSampledVidTimeRef.current < 0) {
+          lastSampledVidTimeRef.current = vidNow;
+          lastMetronomeVideoTimeRef.current = vidNow;
+          return;
+        }
+        if (vid.readyState < 2 || Math.abs(vidNow - lastSampledVidTimeRef.current) <= 0.0005) {
+          return;
+        }
+      }
+
       const isSeekOrJump =
         lastMetronomeBeatIdxRef.current === -1 ||
         !metronomeAnchorRef.current ||
@@ -1410,7 +1446,7 @@ export default function PracticePlayground({
         metronomeAnchorRef.current = { offset: observedOffset, rate };
         lastSampledVidTimeRef.current = vidNow;
         let idx = 0;
-        while (idx < activeBeatEvents.length && activeBeatEvents[idx].t < vidNow - 0.015 * rate) {
+        while (idx < activeBeatEvents.length && activeBeatEvents[idx].t < vidNow - 0.03 * rate) {
           idx += 1;
         }
         lastMetronomeBeatIdxRef.current = idx - 1;
@@ -1913,19 +1949,39 @@ export default function PracticePlayground({
                   const metaDur = syncDurationFromVideo(vid);
 
                   if (metaDur > 0) {
-                    if (pendingSyncRatioRef.current !== null) {
+                    if (pendingSwitchNormSecRef.current !== null) {
+                      const targetSec = Math.max(
+                        0,
+                        Math.min(metaDur, normSecToActiveVideoSec(pendingSwitchNormSecRef.current))
+                      );
+                      vid.currentTime = targetSec;
+                      setCurrentTime(targetSec);
+                      pendingSwitchNormSecRef.current = null;
+                    } else if (pendingSyncRatioRef.current !== null) {
                       const targetSec = Math.max(0, Math.min(metaDur, pendingSyncRatioRef.current * metaDur));
                       vid.currentTime = targetSec;
                       setCurrentTime(targetSec);
                       pendingSyncRatioRef.current = null;
                     }
-                    if (pendingLoopRatiosRef.current) {
+                    if (pendingSwitchLoopNormRef.current) {
+                      const { a, b } = pendingSwitchLoopNormRef.current;
+                      if (a !== null) setLoopA(Math.max(0, Math.min(metaDur, normSecToActiveVideoSec(a))));
+                      if (b !== null) setLoopB(Math.max(0, Math.min(metaDur, normSecToActiveVideoSec(b))));
+                      pendingSwitchLoopNormRef.current = null;
+                    } else if (pendingLoopRatiosRef.current) {
                       const { a, b } = pendingLoopRatiosRef.current;
                       if (a !== null) setLoopA(Math.max(0, Math.min(metaDur, a * metaDur)));
                       if (b !== null) setLoopB(Math.max(0, Math.min(metaDur, b * metaDur)));
                       pendingLoopRatiosRef.current = null;
                     }
-                    if (pendingBookmarkRatiosRef.current) {
+                    if (pendingSwitchBookmarksNormRef.current) {
+                      setBookmarks(
+                        pendingSwitchBookmarksNormRef.current
+                          .map((normSec) => Math.max(0, Math.min(metaDur, normSecToActiveVideoSec(normSec))))
+                          .slice(0, 3)
+                      );
+                      pendingSwitchBookmarksNormRef.current = null;
+                    } else if (pendingBookmarkRatiosRef.current) {
                       setBookmarks(
                         pendingBookmarkRatiosRef.current
                           .map((r) => Math.max(0, Math.min(metaDur, r * metaDur)))

@@ -11,6 +11,7 @@ export interface TempoPoint {
 
 export interface ScoreBeatEvent {
   t: number;
+  slow_t?: number;
   downbeat: boolean;
   beat_in_bar: number;
   numerator: number;
@@ -32,9 +33,11 @@ export interface ScoreSyncData {
   song_name: string;
   ticks_per_beat: number;
   first_note_sec: number;
+  slow_first_note_sec?: number;
   midi_duration_sec: number;
   recommended_video_offset_sec: number;
   slow_video_offset_sec?: number;
+  slow_tempo_ratio?: number;
   numerator?: number;
   denominator?: number;
   beats_per_bar?: number;
@@ -42,11 +45,15 @@ export interface ScoreSyncData {
   bar_quarters?: number;
   pickup_beats?: number;
   bar1_start_sec?: number;
+  slow_bar1_start_sec?: number;
   measure_starts_sec?: number[];
+  slow_measure_starts_sec?: number[];
   beat_starts_sec?: number[];
+  slow_beat_starts_sec?: number[];
   beat_events?: ScoreBeatEvent[];
   ts_changes?: ScoreTimeSignatureChange[];
   tempo_map: TempoPoint[];
+  slow_tempo_map?: TempoPoint[];
   display_tempo_map?: Array<{ beat: number; time_sec: number; bpm: number }>;
 }
 
@@ -253,23 +260,27 @@ export function videoTimeToAudioSec(
   videoTimeSec: number,
   syncData: ScoreSyncData | null,
   activeSource: 'video' | 'video_slow',
-  normalDuration: number | null,
-  slowDuration: number | null
+  _normalDuration: number | null,
+  _slowDuration: number | null
 ): number {
   const normalOffset = syncData?.recommended_video_offset_sec ?? 3.061;
   const slowOffset = syncData?.slow_video_offset_sec ?? normalOffset;
   const firstNoteSec = syncData?.first_note_sec ?? 0;
 
-  if (
-    activeSource === 'video_slow' &&
-    slowDuration &&
-    normalDuration &&
-    slowDuration > slowOffset &&
-    normalDuration > normalOffset
-  ) {
-    const speedRatio = (normalDuration - normalOffset) / (slowDuration - slowOffset);
+  if (activeSource === 'video_slow') {
     const slowMusicElapsed = Math.max(0, videoTimeSec - slowOffset);
-    return slowMusicElapsed * speedRatio + firstNoteSec;
+    if (syncData?.slow_tempo_map?.length && syncData?.tempo_map?.length) {
+      const slowFirstNote = syncData.slow_first_note_sec ?? 0;
+      const beat = timeSecToBeat(syncData.slow_tempo_map, slowMusicElapsed + slowFirstNote);
+      return beatToTimeSec(syncData.tempo_map, beat);
+    }
+    const fallbackRatio =
+      typeof syncData?.slow_tempo_ratio === 'number' &&
+      syncData.slow_tempo_ratio >= 0.25 &&
+      syncData.slow_tempo_ratio <= 0.95
+        ? syncData.slow_tempo_ratio
+        : 0.5;
+    return slowMusicElapsed * fallbackRatio + firstNoteSec;
   }
   const normMusicElapsed = Math.max(0, videoTimeSec - normalOffset);
   return normMusicElapsed + firstNoteSec;
@@ -279,23 +290,28 @@ export function audioSecToVideoTime(
   audioSec: number,
   syncData: ScoreSyncData | null,
   activeSource: 'video' | 'video_slow',
-  normalDuration: number | null,
-  slowDuration: number | null
+  _normalDuration: number | null,
+  _slowDuration: number | null
 ): number {
   const normalOffset = syncData?.recommended_video_offset_sec ?? 3.061;
   const slowOffset = syncData?.slow_video_offset_sec ?? normalOffset;
   const firstNoteSec = syncData?.first_note_sec ?? 0;
 
   const normMusicElapsed = Math.max(0, audioSec - firstNoteSec);
-  if (
-    activeSource === 'video_slow' &&
-    slowDuration &&
-    normalDuration &&
-    normalDuration > normalOffset &&
-    slowDuration > slowOffset
-  ) {
-    const slowRatio = (normalDuration - normalOffset) / (slowDuration - slowOffset);
-    return slowOffset + normMusicElapsed / slowRatio;
+  if (activeSource === 'video_slow') {
+    if (syncData?.slow_tempo_map?.length && syncData?.tempo_map?.length) {
+      const beat = timeSecToBeat(syncData.tempo_map, audioSec);
+      const slowAudio = beatToTimeSec(syncData.slow_tempo_map, beat);
+      const slowFirstNote = syncData.slow_first_note_sec ?? 0;
+      return slowOffset + Math.max(0, slowAudio - slowFirstNote);
+    }
+    const fallbackRatio =
+      typeof syncData?.slow_tempo_ratio === 'number' &&
+      syncData.slow_tempo_ratio >= 0.25 &&
+      syncData.slow_tempo_ratio <= 0.95
+        ? syncData.slow_tempo_ratio
+        : 0.5;
+    return slowOffset + normMusicElapsed / fallbackRatio;
   }
   return normMusicElapsed + normalOffset;
 }
