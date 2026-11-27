@@ -491,4 +491,28 @@
   scrollbar-width: none !important;
 }
 
+@keyframes studio-signal-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.studio-signal-active {
+  animation: studio-signal-flow 1.4s linear infinite;
+}
+
+/* Prevent brief white browser focus ring when clicking interactive SVG hotspots */
+[data-map-node],
+[data-map-node]:focus,
+[data-map-node]:focus-visible,
+[data-map-node-secondary],
+[data-map-node-secondary]:focus,
+[data-map-node-secondary]:focus-visible {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
 
