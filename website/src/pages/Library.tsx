@@ -395,34 +395,36 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
 
   // Authenticated view: shared PurchasedSongsSection + PracticePlayground inside uniform max-w-7xl layout
   return (
-    <section className="relative pt-28 sm:pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh]">
-      <div className="max-w-7xl w-full mx-auto space-y-8 md:space-y-10">
+    <section className="relative pt-20 sm:pt-28 pb-16 sm:pb-20 px-3 sm:px-6 lg:px-8 min-h-[85vh]">
+      <div className="max-w-7xl w-full mx-auto space-y-5 md:space-y-8">
         {/* Compact Library Header */}
         <div className="text-center">
-          <div className="inline-flex p-3 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 mb-4 relative">
+          <div className="inline-flex p-2.5 sm:p-3 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 mb-2.5 sm:mb-3.5 relative">
             <div className="absolute inset-0 bg-neon-cyan/10 rounded-full blur-xl animate-pulse" />
-            <Music className="w-7 h-7 text-neon-cyan relative z-10" />
+            <Music className="w-6 h-6 sm:w-7 sm:h-7 text-neon-cyan relative z-10" />
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-3">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-2.5">
             {t.pageTitle}
           </h1>
 
-          <div className="inline-flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 px-4 py-2 rounded-xl border border-gray-200/70 dark:border-white/10 bg-white/60 dark:bg-[#14141a]/80 backdrop-blur-md text-xs text-gray-600 dark:text-gray-300">
-            <span className="inline-flex items-center gap-1.5 font-medium">
-              <Mail className="w-3.5 h-3.5 text-neon-pink" />
-              <span>{libraryEmail}</span>
+          <div className="inline-flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 px-4 py-2 rounded-xl border border-gray-200/70 dark:border-white/10 bg-white/60 dark:bg-[#14141a]/80 backdrop-blur-md text-xs text-gray-600 dark:text-gray-300 max-w-full">
+            <span className="inline-flex items-center gap-1.5 font-medium max-w-full min-w-0">
+              <Mail className="w-3.5 h-3.5 text-neon-pink shrink-0" />
+              <span className="truncate">{libraryEmail}</span>
             </span>
-            <span className="text-gray-400">·</span>
-            <span className="text-[#00f5ff] font-semibold tabular-nums">{songCountLabel}</span>
-            <span className="text-gray-400">·</span>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-1 text-gray-400 hover:text-white transition-colors cursor-pointer"
-            >
-              <LogOut className="w-3 h-3" />
-              <span>{t.signOut}</span>
-            </button>
+            <span className="hidden sm:inline text-gray-500">·</span>
+            <div className="inline-flex items-center gap-2.5 shrink-0">
+              <span className="text-[#00f5ff] font-semibold tabular-nums">{songCountLabel}</span>
+              <span className="text-gray-500">·</span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1 text-gray-400 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <LogOut className="w-3 h-3" />
+                <span>{t.signOut}</span>
+              </button>
+            </div>
           </div>
         </div>
 

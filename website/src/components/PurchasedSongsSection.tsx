@@ -66,6 +66,7 @@ const translations = {
     limitWarningText: 'Limit reached? No stress. Message me at info@meloscribe.dev and I will get you unlocked.',
     emailBtnText: 'Email support',
     pdfBtnText: 'Download Sheets',
+    pdfBtnShort: 'Sheets',
     originalVideoLabel: 'Video (Original Speed)',
     originalVideoTooltip: 'The 2K HD Keysight visualization video at full speed for offline reference.',
     originalVideoDesc: 'Video at full speed (2K HD MP4).',
@@ -98,6 +99,7 @@ const translations = {
     practiceBtn: 'Practice',
     closeStudioBtn: 'Close',
     offlineFilesBtn: 'Offline Files',
+    offlineFilesShort: 'Files',
     variantOriginal: 'Original',
     variantEasy: 'Easy',
   },
@@ -109,6 +111,7 @@ const translations = {
     limitWarningText: 'Limit erreicht? Kein Stress. Schreib mir kurz an info@meloscribe.dev und ich schalte dich wieder frei.',
     emailBtnText: 'Support mailen',
     pdfBtnText: 'Noten laden',
+    pdfBtnShort: 'Noten',
     originalVideoLabel: 'Video (Originalgeschwindigkeit)',
     originalVideoTooltip: 'Das 2K HD Keysight Visualisierungsvideo in Originalgeschwindigkeit zum Mitspielen offline.',
     originalVideoDesc: 'Video in Originalgeschwindigkeit (2K HD MP4).',
@@ -141,6 +144,7 @@ const translations = {
     practiceBtn: 'Üben',
     closeStudioBtn: 'Schließen',
     offlineFilesBtn: 'Offline-Dateien',
+    offlineFilesShort: 'Dateien',
     variantOriginal: 'Original',
     variantEasy: 'Easy',
   },
@@ -152,6 +156,7 @@ const translations = {
     limitWarningText: 'Limite atteinte ? Pas de stress. Écrivez-moi à info@meloscribe.dev et je vous débloquerai.',
     emailBtnText: 'Envoyer un e-mail',
     pdfBtnText: 'Télécharger les partitions',
+    pdfBtnShort: 'Partitions',
     originalVideoLabel: 'Vidéo (Vitesse originale)',
     originalVideoTooltip: 'La vidéo de visualisation Keysight en 2K HD à pleine vitesse pour référence hors ligne.',
     originalVideoDesc: 'Vidéo à pleine vitesse (2K HD MP4).',
@@ -184,6 +189,7 @@ const translations = {
     practiceBtn: 'Pratiquer',
     closeStudioBtn: 'Fermer',
     offlineFilesBtn: 'Fichiers hors ligne',
+    offlineFilesShort: 'Fichiers',
     variantOriginal: 'Original',
     variantEasy: 'Easy',
   },
@@ -195,6 +201,7 @@ const translations = {
     limitWarningText: '¿Límite alcanzado? Sin estrés. Escríbeme a info@meloscribe.dev y te desbloquearé.',
     emailBtnText: 'Enviar correo',
     pdfBtnText: 'Descargar partituras',
+    pdfBtnShort: 'Partituras',
     originalVideoLabel: 'Video (Velocidad original)',
     originalVideoTooltip: 'El video de visualización de Keysight 2K HD a velocidad completa para referencia sin conexión.',
     originalVideoDesc: 'Video a velocidad completa (2K HD MP4).',
@@ -227,6 +234,7 @@ const translations = {
     practiceBtn: 'Practicar',
     closeStudioBtn: 'Cerrar',
     offlineFilesBtn: 'Archivos offline',
+    offlineFilesShort: 'Archivos',
     variantOriginal: 'Original',
     variantEasy: 'Easy',
   },
@@ -238,6 +246,7 @@ const translations = {
     limitWarningText: 'Limite raggiunto? Niente stress. Scrivimi a info@meloscribe.dev e ti sbloccherò.',
     emailBtnText: 'Invia email',
     pdfBtnText: 'Scarica spartiti',
+    pdfBtnShort: 'Spartiti',
     originalVideoLabel: 'Video (Velocità originale)',
     originalVideoTooltip: 'Il video di visualizzazione Keysight 2K HD a piena velocità per riferimento offline.',
     originalVideoDesc: 'Video a piena velocità (2K HD MP4).',
@@ -270,6 +279,7 @@ const translations = {
     practiceBtn: 'Pratica',
     closeStudioBtn: 'Chiudi',
     offlineFilesBtn: 'File offline',
+    offlineFilesShort: 'File',
     variantOriginal: 'Original',
     variantEasy: 'Easy',
   },
@@ -612,82 +622,126 @@ export default function PurchasedSongsSection({
               {/* Compact Row (Click header to toggle inline Practice Studio) */}
               <div
                 onClick={() => handleToggleStudio(group.key, itemHash)}
-                className="min-h-[64px] px-3.5 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer select-none"
+                className="min-h-[60px] px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-2.5 cursor-pointer select-none"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-dark-900 flex-shrink-0 flex items-center justify-center border border-white/10 overflow-hidden relative">
-                    <img
-                      src={coverSrc}
-                      alt={group.title}
-                      className="w-full h-full object-cover relative z-10"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                    <Music className="w-4 h-4 text-neon-cyan absolute" />
+                <div className="flex items-center justify-between gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-dark-900 flex-shrink-0 flex items-center justify-center border border-white/10 overflow-hidden relative">
+                      <img
+                        src={coverSrc}
+                        alt={group.title}
+                        className="w-full h-full object-cover relative z-10"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                      <Music className="w-4 h-4 text-neon-cyan absolute" />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+                      <span className="font-semibold text-white text-sm sm:text-base truncate">
+                        {group.title}
+                      </span>
+
+                      {hasBoth ? (
+                        <div
+                          role="group"
+                          aria-label={`${group.title} difficulty switch`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center rounded-lg bg-black/30 border border-white/10 p-0.5 shrink-0"
+                        >
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedVariantByGroup((prev) => ({ ...prev, [group.key]: 'original' }));
+                              if (group.original && isStudioOpen) {
+                                onSelectPracticeHash(group.original.download_hash);
+                              }
+                            }}
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                              chosenVariant === 'original'
+                                ? 'bg-[#00f5ff]/20 text-[#00f5ff] border border-[#00f5ff]/40'
+                                : 'text-gray-400 hover:text-white border border-transparent'
+                            }`}
+                          >
+                            {t.variantOriginal}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedVariantByGroup((prev) => ({ ...prev, [group.key]: 'easy' }));
+                              if (group.easy && isStudioOpen) {
+                                onSelectPracticeHash(group.easy.download_hash);
+                              }
+                            }}
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                              chosenVariant === 'easy'
+                                ? 'bg-[#00f5ff]/20 text-[#00f5ff] border border-[#00f5ff]/40'
+                                : 'text-gray-400 hover:text-white border border-transparent'
+                            }`}
+                          >
+                            {t.variantEasy}
+                          </button>
+                        </div>
+                      ) : (
+                        isEasyArrangementName(activeItem.song_name) && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/30 shrink-0">
+                            {t.variantEasy}
+                          </span>
+                        )
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 min-w-0">
-                    <span className="font-semibold text-white text-sm sm:text-base truncate">
-                      {group.title}
-                    </span>
-
-                    {hasBoth ? (
-                      <div
-                        role="group"
-                        aria-label={`${group.title} difficulty switch`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center rounded-lg bg-black/30 border border-white/10 p-0.5 shrink-0"
-                      >
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedVariantByGroup((prev) => ({ ...prev, [group.key]: 'original' }));
-                            if (group.original && isStudioOpen) {
-                              onSelectPracticeHash(group.original.download_hash);
-                            }
-                          }}
-                          className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
-                            chosenVariant === 'original'
-                              ? 'bg-[#00f5ff]/20 text-[#00f5ff] border border-[#00f5ff]/40'
-                              : 'text-gray-400 hover:text-white border border-transparent'
-                          }`}
-                        >
-                          {t.variantOriginal}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedVariantByGroup((prev) => ({ ...prev, [group.key]: 'easy' }));
-                            if (group.easy && isStudioOpen) {
-                              onSelectPracticeHash(group.easy.download_hash);
-                            }
-                          }}
-                          className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
-                            chosenVariant === 'easy'
-                              ? 'bg-[#00f5ff]/20 text-[#00f5ff] border border-[#00f5ff]/40'
-                              : 'text-gray-400 hover:text-white border border-transparent'
-                          }`}
-                        >
-                          {t.variantEasy}
-                        </button>
-                      </div>
-                    ) : (
-                      isEasyArrangementName(activeItem.song_name) && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/30 shrink-0">
-                          {t.variantEasy}
-                        </span>
-                      )
-                    )}
+                  {/* Mobile inline thumbs rating cleanly aligned right on Row 1 */}
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="sm:hidden inline-flex items-center gap-0.5 shrink-0"
+                    title={t.rateTooltip}
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRating(itemHash, 'up');
+                      }}
+                      disabled={submittingRatingHash === itemHash}
+                      className={`p-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                        itemRating === 'up'
+                          ? 'bg-neon-cyan/15 text-neon-cyan scale-105'
+                          : 'text-gray-400 hover:text-neon-cyan hover:bg-white/[0.04]'
+                      }`}
+                      aria-label="Thumbs up"
+                      aria-pressed={itemRating === 'up'}
+                    >
+                      <MeloThumbUp className="w-3.5 h-3.5" active={itemRating === 'up'} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRating(itemHash, 'down');
+                      }}
+                      disabled={submittingRatingHash === itemHash}
+                      className={`p-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                        itemRating === 'down'
+                          ? 'bg-neon-pink/15 text-neon-pink scale-105'
+                          : 'text-gray-400 hover:text-neon-pink hover:bg-white/[0.04]'
+                      }`}
+                      aria-label="Thumbs down"
+                      aria-pressed={itemRating === 'down'}
+                    >
+                      <MeloThumbDown className="w-3.5 h-3.5" active={itemRating === 'down'} />
+                    </button>
                   </div>
                 </div>
 
-                {/* Direct Action Controls */}
+                {/* Direct Action Controls — Single Clean Horizontal Line on Mobile & Desktop */}
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="flex flex-wrap items-center gap-2 sm:shrink-0 cursor-default"
+                  className="flex items-center gap-1.5 sm:gap-2 sm:shrink-0 cursor-default"
                 >
                   <button
                     type="button"
@@ -697,7 +751,7 @@ export default function PurchasedSongsSection({
                       handleToggleStudio(group.key, itemHash);
                     }}
                     aria-expanded={isStudioOpen}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all inline-flex items-center gap-1.5 cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                       isStudioOpen
                         ? 'border-cyan-400 bg-cyan-400/20 text-cyan-200 hover:bg-cyan-400/25 shadow-[0_0_12px_rgba(34,211,238,0.18)]'
                         : 'border-cyan-400/45 bg-cyan-400/10 text-cyan-200 hover:bg-cyan-400/20 hover:border-cyan-400/70'
@@ -724,14 +778,15 @@ export default function PurchasedSongsSection({
                       handleDownload(itemHash, activeItem.song_name, 'pdf');
                     }}
                     disabled={isLimitReached || downloadingKeys.has(`${itemHash}:pdf`)}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white border border-neon-cyan bg-gradient-to-r from-neon-cyan/20 to-neon-pink/20 hover:from-neon-cyan/30 hover:to-neon-pink/30 hover:shadow-neon-cyan-subtle disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white border border-neon-cyan bg-gradient-to-r from-neon-cyan/20 to-neon-pink/20 hover:from-neon-cyan/30 hover:to-neon-pink/30 hover:shadow-neon-cyan-subtle disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {downloadingKeys.has(`${itemHash}:pdf`) ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                     ) : (
                       <Download className="w-3.5 h-3.5 text-neon-cyan" />
                     )}
-                    <span>{t.pdfBtnText}</span>
+                    <span className="sm:hidden">{t.pdfBtnShort}</span>
+                    <span className="hidden sm:inline">{t.pdfBtnText}</span>
                   </button>
 
                   <button
@@ -741,9 +796,10 @@ export default function PurchasedSongsSection({
                       toggleGroupDrawer(group.key);
                     }}
                     aria-expanded={isExpanded}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 inline-flex items-center gap-1.5 cursor-pointer tabular-nums"
+                    className="ml-auto sm:ml-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer tabular-nums whitespace-nowrap shrink-0"
                   >
-                    <span>{t.offlineFilesBtn}</span>
+                    <span className="sm:hidden">{t.offlineFilesShort}</span>
+                    <span className="hidden sm:inline">{t.offlineFilesBtn}</span>
                     <span className="font-mono text-[10px] text-gray-400">
                       {activeItem.download_count}/50
                     </span>
@@ -754,10 +810,10 @@ export default function PurchasedSongsSection({
                     />
                   </button>
 
-                  {/* Minimalist Borderless MeloThumbs Rating directly in Song Row */}
+                  {/* Desktop inline MeloThumbs Rating */}
                   <div
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-0.5 pl-0.5"
+                    className="hidden sm:inline-flex items-center gap-0.5 pl-0.5"
                     title={t.rateTooltip}
                   >
                     <button

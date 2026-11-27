@@ -124,6 +124,8 @@ const translations = {
     fullscreenExit: 'Exit Fullscreen',
     showSheet: 'Show Sheet',
     hideSheet: 'Hide Sheet',
+    showSheetShort: 'Sheet',
+    hideSheetShort: 'Hide',
     openSheet: 'Open Sheet',
     loadingStream: 'Loading practice video...',
     streamError: 'Could not load the practice video stream.',
@@ -134,6 +136,7 @@ const translations = {
     countInTitle: '1-bar beat count-in before play',
     countInSoundTitle: 'Toggle count-in click sound',
     loopSection: 'Loop Section',
+    loopSectionShort: 'Loop',
     setEnd: 'Set End',
     pinTitle: 'Save measure pin (max 3)',
     speedResetTitle: 'Tap to reset speed to 1.0x',
@@ -156,6 +159,8 @@ const translations = {
     fullscreenExit: 'Vollbild aus',
     showSheet: 'Noten zeigen',
     hideSheet: 'Noten ausblenden',
+    showSheetShort: 'Noten',
+    hideSheetShort: 'Aus',
     openSheet: 'Noten öffnen',
     loadingStream: 'Übungsvideo wird geladen...',
     streamError: 'Das Übungsvideo konnte nicht geladen werden.',
@@ -166,6 +171,7 @@ const translations = {
     countInTitle: '1-Takt-Einzähler im Song-Tempo vor Start',
     countInSoundTitle: 'Klick-Ton an/aus',
     loopSection: 'Loop setzen',
+    loopSectionShort: 'Loop',
     setEnd: 'Ende setzen',
     pinTitle: 'Takt-Lesezeichen setzen (max. 3)',
     speedResetTitle: 'Tippen für 1.0x',
@@ -188,6 +194,8 @@ const translations = {
     fullscreenExit: 'Quitter',
     showSheet: 'Voir partition',
     hideSheet: 'Masquer partition',
+    showSheetShort: 'Part.',
+    hideSheetShort: 'Masq.',
     openSheet: 'Ouvrir partition',
     loadingStream: 'Chargement de la vidéo...',
     streamError: 'Impossible de charger le flux vidéo.',
@@ -198,6 +206,7 @@ const translations = {
     countInTitle: 'Décompte d’une mesure avant lecture',
     countInSoundTitle: 'Son du clic activé/désactivé',
     loopSection: 'Boucler section',
+    loopSectionShort: 'Boucle',
     setEnd: 'Fin boucle',
     pinTitle: 'Ajouter un repère (max 3)',
     speedResetTitle: 'Toucher pour réinitialiser à 1.0x',
@@ -220,6 +229,8 @@ const translations = {
     fullscreenExit: 'Salir',
     showSheet: 'Ver partitura',
     hideSheet: 'Ocultar partitura',
+    showSheetShort: 'Part.',
+    hideSheetShort: 'Ocult.',
     openSheet: 'Abrir partitura',
     loadingStream: 'Cargando vídeo de práctica...',
     streamError: 'No se pudo cargar el vídeo.',
@@ -230,6 +241,7 @@ const translations = {
     countInTitle: '1 compás de cuenta atrás antes de reproducir',
     countInSoundTitle: 'Activar/desactivar clic',
     loopSection: 'Crear bucle',
+    loopSectionShort: 'Bucle',
     setEnd: 'Fijar fin',
     pinTitle: 'Guardar marcador (máx. 3)',
     speedResetTitle: 'Toca para volver a 1.0x',
@@ -252,6 +264,8 @@ const translations = {
     fullscreenExit: 'Esci',
     showSheet: 'Mostra spartito',
     hideSheet: 'Nascondi spartito',
+    showSheetShort: 'Spart.',
+    hideSheetShort: 'Nascondi',
     openSheet: 'Apri spartito',
     loadingStream: 'Caricamento video di studio...',
     streamError: 'Impossibile caricare il video.',
@@ -262,6 +276,7 @@ const translations = {
     countInTitle: '1 battuta di conteggio prima di iniziare',
     countInSoundTitle: 'Suono clic on/off',
     loopSection: 'Imposta loop',
+    loopSectionShort: 'Loop',
     setEnd: 'Fine loop',
     pinTitle: 'Salva segnalibro (max 3)',
     speedResetTitle: 'Tocca per 1.0x',
@@ -379,6 +394,7 @@ export default function PracticePlayground({
   }, [showSheet, onShowSheetChange]);
 
   const [streamUrl, setStreamUrl] = useState<string | null>(null);
+  const [videoCorsReady, setVideoCorsReady] = useState<boolean>(false);
   const [streamSourceLoaded, setStreamSourceLoaded] = useState<StreamSourceType>('video');
   const [loadingStream, setLoadingStream] = useState<boolean>(true);
   const [streamError, setStreamError] = useState<string | null>(null);
@@ -416,7 +432,8 @@ export default function PracticePlayground({
   const scrubberRef = useRef<HTMLDivElement | null>(null);
   const isScrubbingRef = useRef<boolean>(false);
   const draggingHandleRef = useRef<'A' | 'B' | null>(null);
-  const streamCacheRef = useRef<Record<string, { url: string; fetchedAt: number }>>({});
+  const streamCacheRef = useRef<Record<string, { url: string; cors: boolean; fetchedAt: number }>>({});
+  const corsHostCacheRef = useRef<Record<string, boolean>>({});
   const pendingSyncRatioRef = useRef<number | null>(null);
   const pendingLoopRatiosRef = useRef<{ a: number | null; b: number | null } | null>(
     initialState.loopARatio !== null || initialState.loopBRatio !== null
@@ -429,10 +446,14 @@ export default function PracticePlayground({
   const loopJumpLockRef = useRef<boolean>(false);
   const volumeFadeRafRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const hookedVideosRef = useRef<
+    WeakMap<HTMLVideoElement, { ctx: AudioContext; source: MediaElementAudioSourceNode; gain: GainNode }>
+  >(new WeakMap());
   const woodblockBufRef = useRef<{ sampleRate: number; downbeat: AudioBuffer; beat: AudioBuffer } | null>(null);
   const metronomeAnchorRef = useRef<{ offset: number; rate: number } | null>(null);
   const lastMetronomeBeatIdxRef = useRef<number>(-1);
   const lastMetronomeVideoTimeRef = useRef<number>(0);
+  const lastSampledVidTimeRef = useRef<number>(-1);
   const loadedHashRef = useRef<string>(activeSongHash);
 
   const isSlowAvailable = slowAvailableByHash[activeSongHash] !== false;
@@ -585,6 +606,25 @@ export default function PracticePlayground({
     [activeBeatStarts]
   );
 
+  const applyVideoVolumeGain = useCallback((targetVol: number, vidEl?: HTMLVideoElement | null) => {
+    const vid = vidEl ?? videoRef.current;
+    const clamped = Math.max(0, Math.min(1, targetVol));
+    if (!vid) return;
+    const hooked = hookedVideosRef.current.get(vid);
+    if (hooked && hooked.ctx === audioCtxRef.current) {
+      try {
+        hooked.gain.gain.setTargetAtTime(clamped, hooked.ctx.currentTime, 0.008);
+        vid.volume = 1;
+        vid.muted = false;
+        return;
+      } catch { }
+    }
+    try {
+      vid.volume = clamped;
+      vid.muted = clamped <= 0.001;
+    } catch { }
+  }, []);
+
   const ensureAudioCtx = useCallback((): AudioContext | null => {
     if (typeof window === 'undefined') return null;
     try {
@@ -604,6 +644,21 @@ export default function PracticePlayground({
       const ctx = audioCtxRef.current;
       if (ctx.state === 'suspended') {
         ctx.resume().catch(() => { });
+      }
+      const vid = videoRef.current;
+      if (vid && videoCorsReady && !hookedVideosRef.current.has(vid)) {
+        try {
+          const source = ctx.createMediaElementSource(vid);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(effectiveVideoVolumeRef.current, ctx.currentTime);
+          source.connect(gain);
+          gain.connect(ctx.destination);
+          hookedVideosRef.current.set(vid, { ctx, source, gain });
+          vid.volume = 1;
+          vid.muted = false;
+        } catch {
+          // Leave direct HTMLMediaElement audio untouched if element cannot be captured safely
+        }
       }
       if (!woodblockBufRef.current || woodblockBufRef.current.sampleRate !== ctx.sampleRate) {
         const sr = ctx.sampleRate;
@@ -672,7 +727,7 @@ export default function PracticePlayground({
     } catch {
       return null;
     }
-  }, []);
+  }, [videoCorsReady]);
 
   const playWoodblockClick = useCallback(
     (isDownbeat: boolean, atTime?: number) => {
@@ -727,6 +782,18 @@ export default function PracticePlayground({
     if (!vid) {
       onDone?.();
       return;
+    }
+    const hooked = hookedVideosRef.current.get(vid);
+    if (hooked && hooked.ctx === audioCtxRef.current) {
+      try {
+        const now = hooked.ctx.currentTime;
+        const clamped = Math.max(0, Math.min(1, toVol));
+        hooked.gain.gain.cancelScheduledValues(now);
+        hooked.gain.gain.setValueAtTime(hooked.gain.gain.value, now);
+        hooked.gain.gain.linearRampToValueAtTime(clamped, now + Math.max(0.005, durationMs / 1000));
+        window.setTimeout(() => onDone?.(), Math.max(1, durationMs));
+        return;
+      } catch { }
     }
     if (volumeFadeRafRef.current) {
       window.cancelAnimationFrame(volumeFadeRafRef.current);
@@ -818,12 +885,43 @@ export default function PracticePlayground({
     } catch { }
   }, [activeSongHash, targetRate, countInEnabled, countInSoundEnabled, metronomeEnabled, loopA, loopB, bookmarks, duration]);
 
+  const probeStreamCors = useCallback(async (url: string): Promise<boolean> => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const parsed = new URL(url, window.location.origin);
+      if (parsed.origin === window.location.origin) return true;
+      const cachedHost = corsHostCacheRef.current[parsed.origin];
+      if (cachedHost !== undefined) return cachedHost;
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), 1400);
+      try {
+        const resp = await fetch(url, {
+          method: 'GET',
+          headers: { Range: 'bytes=0-0' },
+          mode: 'cors',
+          signal: ctrl.signal,
+        });
+        const ok = resp.ok || resp.status === 206;
+        corsHostCacheRef.current[parsed.origin] = ok;
+        return ok;
+      } catch {
+        corsHostCacheRef.current[parsed.origin] = false;
+        return false;
+      } finally {
+        window.clearTimeout(timer);
+      }
+    } catch {
+      return false;
+    }
+  }, []);
+
   const fetchStreamUrl = useCallback(
     async (hashToLoad: string, modeToLoad: StreamSourceType, forceRefresh = false) => {
       if (!hashToLoad) return;
       const cacheKey = `${hashToLoad}:${modeToLoad}`;
       const cached = streamCacheRef.current[cacheKey];
       if (!forceRefresh && cached && Date.now() - cached.fetchedAt < STREAM_CACHE_TTL_MS) {
+        setVideoCorsReady(cached.cors);
         setStreamUrl(cached.url);
         setStreamSourceLoaded(modeToLoad);
         setLoadingStream(false);
@@ -852,18 +950,21 @@ export default function PracticePlayground({
           typeof data.url === 'string' && data.url.startsWith('/')
             ? `${apiBase}${data.url}`
             : data.url;
-        streamCacheRef.current[cacheKey] = { url: resolvedUrl, fetchedAt: Date.now() };
+        const corsOk = await probeStreamCors(resolvedUrl);
+        streamCacheRef.current[cacheKey] = { url: resolvedUrl, cors: corsOk, fetchedAt: Date.now() };
+        setVideoCorsReady(corsOk);
         setStreamUrl(resolvedUrl);
         setStreamSourceLoaded(modeToLoad);
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : t.streamError;
         setStreamUrl(null);
+        setVideoCorsReady(false);
         setStreamError(msg || t.streamError);
       } finally {
         setLoadingStream(false);
       }
     },
-    [apiBase, t.streamError]
+    [apiBase, probeStreamCors, t.streamError]
   );
 
   useEffect(() => {
@@ -871,22 +972,13 @@ export default function PracticePlayground({
   }, [activeSongHash, activeSource, fetchStreamUrl]);
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.volume = effectiveVideoVolumeRef.current;
-      videoRef.current.muted = effectiveVideoVolumeRef.current <= 0.001;
-    }
+    applyVideoVolumeGain(effectiveVideoVolumeRef.current);
     applyVideoPlaybackRate(computeEffectiveRate(targetRate, streamSourceLoaded));
-  }, [targetRate, streamSourceLoaded, computeEffectiveRate, applyVideoPlaybackRate]);
+  }, [targetRate, streamSourceLoaded, computeEffectiveRate, applyVideoPlaybackRate, applyVideoVolumeGain]);
 
   useEffect(() => {
     const eff = isVideoMuted ? 0 : videoVolume;
-    const vid = videoRef.current;
-    if (vid) {
-      try {
-        vid.volume = eff;
-        vid.muted = isVideoMuted || eff <= 0.001;
-      } catch { }
-    }
+    applyVideoVolumeGain(eff);
     try {
       localStorage.setItem(
         AUDIO_PREFS_KEY,
@@ -899,7 +991,7 @@ export default function PracticePlayground({
         })
       );
     } catch { }
-  }, [videoVolume, isVideoMuted, metronomeVolume, metronomeSyncMs]);
+  }, [videoVolume, isVideoMuted, metronomeVolume, metronomeSyncMs, applyVideoVolumeGain]);
 
   useEffect(() => {
     if (!showSettingsPopover) return;
@@ -1056,8 +1148,7 @@ export default function PracticePlayground({
                 videoRef.current.currentTime = firstNoteActiveSec;
                 setCurrentTime(firstNoteActiveSec);
               }
-              videoRef.current.volume = effectiveVideoVolumeRef.current;
-              videoRef.current.muted = effectiveVideoVolumeRef.current <= 0.001;
+              applyVideoVolumeGain(effectiveVideoVolumeRef.current, videoRef.current);
               applyVideoPlaybackRate(effRate);
               videoRef.current.play().catch(() => { });
             }
@@ -1075,8 +1166,7 @@ export default function PracticePlayground({
         return;
       }
 
-      vid.volume = effectiveVideoVolumeRef.current;
-      vid.muted = effectiveVideoVolumeRef.current <= 0.001;
+      applyVideoVolumeGain(effectiveVideoVolumeRef.current, vid);
       applyVideoPlaybackRate(effRate);
       vid.play().catch(() => { });
     },
@@ -1095,6 +1185,7 @@ export default function PracticePlayground({
       normSecToActiveVideoSec,
       normalOffsetSec,
       applyVideoPlaybackRate,
+      applyVideoVolumeGain,
       playWoodblockClick,
     ]
   );
@@ -1187,11 +1278,8 @@ export default function PracticePlayground({
     pendingLoopRatiosRef.current = null;
     setLoopA(null);
     setLoopB(null);
-    if (videoRef.current) {
-      videoRef.current.volume = effectiveVideoVolumeRef.current;
-      videoRef.current.muted = effectiveVideoVolumeRef.current <= 0.001;
-    }
-  }, []);
+    applyVideoVolumeGain(effectiveVideoVolumeRef.current);
+  }, [applyVideoVolumeGain]);
 
   // Guided 2-step loop flow with automatic Measure Snap
   const handleGuidedLoopAction = useCallback(() => {
@@ -1277,6 +1365,7 @@ export default function PracticePlayground({
     if (!metronomeEnabled || !isPlaying || !activeBeatEvents.length) {
       lastMetronomeBeatIdxRef.current = -1;
       metronomeAnchorRef.current = null;
+      lastSampledVidTimeRef.current = -1;
       return;
     }
 
@@ -1299,37 +1388,47 @@ export default function PracticePlayground({
       const vidNow = vid.currentTime;
       const ctxNow = ctx.currentTime;
       const observedOffset = ctxNow - vidNow / rate;
-
-      // Reset pointer & PLL anchor on seek, loop jump, rate switch, or initial start
-      if (
+      const isSeekOrJump =
         lastMetronomeBeatIdxRef.current === -1 ||
         !metronomeAnchorRef.current ||
         Math.abs(metronomeAnchorRef.current.rate - rate) > 0.005 ||
-        Math.abs(observedOffset - metronomeAnchorRef.current.offset) > 0.075 ||
         vidNow < lastMetronomeVideoTimeRef.current - 0.12 ||
-        vidNow > lastMetronomeVideoTimeRef.current + 0.5
-      ) {
+        vidNow > lastMetronomeVideoTimeRef.current + 0.5;
+
+      if (isSeekOrJump) {
         metronomeAnchorRef.current = { offset: observedOffset, rate };
+        lastSampledVidTimeRef.current = vidNow;
         let idx = 0;
         while (idx < activeBeatEvents.length && activeBeatEvents[idx].t < vidNow - 0.015 * rate) {
           idx += 1;
         }
         lastMetronomeBeatIdxRef.current = idx - 1;
-      } else {
-        // Gentle phase-lock removes Chrome's ~16-33ms video.currentTime step jitter
-        metronomeAnchorRef.current.offset +=
-          (observedOffset - metronomeAnchorRef.current.offset) * 0.07;
+      } else if (Math.abs(vidNow - lastSampledVidTimeRef.current) > 0.0005) {
+        // Only phase-lock when video.currentTime actually advances; never bias anchor upward on frozen frames
+        lastSampledVidTimeRef.current = vidNow;
+        if (Math.abs(observedOffset - metronomeAnchorRef.current.offset) > 0.16) {
+          metronomeAnchorRef.current = { offset: observedOffset, rate };
+        } else {
+          metronomeAnchorRef.current.offset +=
+            (observedOffset - metronomeAnchorRef.current.offset) * 0.08;
+        }
       }
       lastMetronomeVideoTimeRef.current = vidNow;
 
       const anchorOffset = metronomeAnchorRef.current.offset;
+      const hooked = hookedVideosRef.current.get(vid);
+      const isRoutedThroughCtx = Boolean(hooked && hooked.ctx === ctx);
+
       let ctxOutLead: number;
-      if (isMobileUa) {
+      if (isRoutedThroughCtx) {
+        // Video audio and metronome exit the exact same AudioContext destination buffer -> zero relative HW lag
+        ctxOutLead = 0;
+      } else if (isMobileUa) {
         let reportedOut =
           typeof ctx.outputLatency === 'number' && ctx.outputLatency > 0.015
             ? ctx.outputLatency
             : isAndroidUa
-              ? 0.068
+              ? 0.105
               : 0.042;
         if (typeof ctx.getOutputTimestamp === 'function') {
           try {
@@ -1369,6 +1468,7 @@ export default function PracticePlayground({
     const onSeeked = () => {
       lastMetronomeBeatIdxRef.current = -1;
       metronomeAnchorRef.current = null;
+      lastSampledVidTimeRef.current = -1;
       scheduleUpcomingBeats();
     };
     vidEl?.addEventListener('seeked', onSeeked);
@@ -1579,58 +1679,62 @@ export default function PracticePlayground({
             : 'relative rounded-2xl border border-white/10 bg-[#0e0e13]/95 backdrop-blur-xl text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] overflow-hidden transition-[box-shadow,border-color] duration-300'
       }
     >
-      {/* Top Studio Bar */}
-      <div className="px-4 sm:px-5 py-2.5 sm:py-3 border-b border-white/10 bg-[#14141a]/90 flex flex-col gap-2 shrink-0">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-[#00f5ff] shadow-[0_0_8px_#00f5ff] shrink-0" />
-            <h2 className="font-display font-bold text-sm sm:text-base text-white tracking-tight">
-              {t.studioTitle}
-            </h2>
-          </div>
+      {/* Top Studio Bar — Single Clean Row on Mobile & Desktop */}
+      <div className="px-3 sm:px-5 py-2 sm:py-2.5 border-b border-white/10 bg-[#14141a]/90 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-2 h-2 rounded-full bg-[#00f5ff] shadow-[0_0_8px_#00f5ff] shrink-0" />
+          <h2 className="font-display font-bold text-xs sm:text-base text-white tracking-tight whitespace-nowrap truncate">
+            {t.studioTitle}
+          </h2>
+        </div>
 
-          <div className="flex items-center gap-1.5 ml-auto relative">
-            <button
-              type="button"
-              onClick={() => setShowSheet((s) => !s)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${showSheet
-                ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
-                : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 hover:text-white'
-                }`}
-            >
-              {showSheet ? (
-                <PanelRightClose className="w-3.5 h-3.5" />
-              ) : (
-                <PanelRightOpen className="w-3.5 h-3.5" />
-              )}
-              <span>{showSheet ? t.hideSheet : t.showSheet}</span>
-            </button>
-
-            {!isFullscreen && (
-              <a
-                href={pdfInlineUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-gray-200 hover:border-[#00f5ff]/50 hover:text-[#00f5ff] text-xs font-medium transition-colors"
-              >
-                <FileText className="w-3.5 h-3.5 text-[#00f5ff]" />
-                <span>{t.openSheet}</span>
-                <ExternalLink className="w-3 h-3 opacity-70" />
-              </a>
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 relative">
+          <button
+            type="button"
+            onClick={() => setShowSheet((s) => !s)}
+            className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${showSheet
+              ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+              : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 hover:text-white'
+              }`}
+          >
+            {showSheet ? (
+              <PanelRightClose className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <PanelRightOpen className="w-3.5 h-3.5 shrink-0" />
             )}
+            <span className="sm:hidden">{showSheet ? t.hideSheetShort : t.showSheetShort}</span>
+            <span className="hidden sm:inline">{showSheet ? t.hideSheet : t.showSheet}</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              aria-pressed={isFullscreen}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${isFullscreen
-                ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
-                : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 hover:text-white'
-                }`}
+          {!isFullscreen && (
+            <a
+              href={pdfInlineUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t.openSheet}
+              aria-label={t.openSheet}
+              className="lg:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-gray-200 hover:border-[#00f5ff]/50 hover:text-[#00f5ff] text-[11px] font-medium transition-colors whitespace-nowrap"
             >
-              {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-              <span>{isFullscreen ? t.fullscreenExit : t.fullscreenEnter}</span>
-            </button>
+              <FileText className="w-3.5 h-3.5 text-[#00f5ff] shrink-0" />
+              <span>PDF</span>
+              <ExternalLink className="w-2.5 h-2.5 opacity-70 shrink-0" />
+            </a>
+          )}
+
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-pressed={isFullscreen}
+            title={isFullscreen ? t.fullscreenExit : t.fullscreenEnter}
+            aria-label={isFullscreen ? t.fullscreenExit : t.fullscreenEnter}
+            className={`inline-flex items-center gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${isFullscreen
+              ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+              : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 hover:text-white'
+              }`}
+          >
+            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{isFullscreen ? t.fullscreenExit : t.fullscreenEnter}</span>
+          </button>
 
             <div ref={settingsPopoverRef} className="relative">
               <button
@@ -1715,7 +1819,6 @@ export default function PracticePlayground({
             </div>
           </div>
         </div>
-      </div>
 
       {/* Main Studio Body — Uniform Outer Padding + 50/50 Grid Split */}
       <div
@@ -1776,8 +1879,9 @@ export default function PracticePlayground({
             ) : (
               <video
                 ref={videoRef}
-                key={`${activeSongHash}:${streamSourceLoaded}:${streamUrl}`}
+                key={`${activeSongHash}:${streamSourceLoaded}:${streamUrl}:${videoCorsReady ? 'cors' : 'nocors'}`}
                 src={streamUrl}
+                crossOrigin={videoCorsReady ? 'anonymous' : undefined}
                 playsInline
                 preload="metadata"
                 controlsList="nodownload noplaybackrate"
@@ -1820,8 +1924,7 @@ export default function PracticePlayground({
                     }
                   }
 
-                  vid.volume = effectiveVideoVolumeRef.current;
-                  vid.muted = effectiveVideoVolumeRef.current <= 0.001;
+                  applyVideoVolumeGain(effectiveVideoVolumeRef.current, vid);
                   const effRate = computeEffectiveRate(targetRate, streamSourceLoaded);
                   applyVideoPlaybackRate(effRate);
 
@@ -1831,7 +1934,10 @@ export default function PracticePlayground({
                   }
                 }}
                 onTimeUpdate={handleTimeCheck}
-                onPlay={() => setIsPlaying(true)}
+                onPlay={() => {
+                  ensureAudioCtx();
+                  setIsPlaying(true);
+                }}
                 onPause={() => setIsPlaying(false)}
                 onEnded={() => setIsPlaying(false)}
                 className="w-full h-full object-contain cursor-pointer"
@@ -2126,7 +2232,8 @@ export default function PracticePlayground({
                       className="min-h-[30px] px-1.5 lg:px-1 xl:px-2 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 text-[10px] xl:text-[11px] font-medium text-gray-300 inline-flex items-center gap-0.5 xl:gap-1 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <Repeat className="w-3 h-3 shrink-0" />
-                      <span>{t.loopSection}</span>
+                      <span className="sm:hidden">{t.loopSectionShort}</span>
+                      <span className="hidden sm:inline">{t.loopSection}</span>
                     </button>
                   ) : !hasActiveLoop ? (
                     <div className="inline-flex items-center rounded-lg border border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff] overflow-hidden">
