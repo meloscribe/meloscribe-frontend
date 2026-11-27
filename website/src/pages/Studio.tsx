@@ -166,7 +166,7 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
   if (lang === 'de') {
     return {
       title: 'Mein Klavier- & Audio-Equipment',
-      subtitle: 'Alles, was ich wirklich nutze, um nach Gehör zu spielen, zu üben und aufzunehmen – vom geschenkten Akustik-Klavier bis zum einfachen PC-Setup zum Nachbauen.',
+      subtitle: 'Genau das Digitalpiano-, Audio- und Software-Setup, mit dem ich zu Hause nach Gehör spiele, übe und aufnehme – plus eine einfache PC- und MIDI-Alternative für kleineres Budget.',
       disclosure:
         'Werbung / Transparenz: Einige Links auf dieser Seite sind Affiliate-Links. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen – für dich entstehen keine Mehrkosten. Eingestellte Geräte verlinken auf den aktuellen Nachfolger.',
       modeFull: 'Mein Full Setup (Digitalpiano)',
@@ -212,7 +212,7 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
   if (lang === 'fr') {
     return {
       title: 'Mon Matériel Piano & Audio',
-      subtitle: "Tout ce que j'utilise vraiment chez moi pour relever à l'oreille, travailler et enregistrer : du piano droit d'occasion gratuit au petit setup PC accessible.",
+      subtitle: "Le piano numérique, le matériel audio et les logiciels que j'utilise chez moi pour jouer à l'oreille, m'entraîner et enregistrer, avec une option PC et MIDI simple pour les petits budgets.",
       disclosure:
         'Transparence : Certains liens sur cette page sont des liens affiliés sans coût supplémentaire pour toi. En tant que Partenaire Amazon, je perçois une commission sur les achats éligibles. Les modèles arrêtés renvoient vers leur successeur.',
       modeFull: 'Mon Setup Complet (Numérique)',
@@ -258,7 +258,7 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
   if (lang === 'es') {
     return {
       title: 'Mi Equipo de Piano y Audio',
-      subtitle: 'Todo lo que uso de verdad en casa para sacar temas de oído, practicar y grabar: desde un piano vertical de segunda mano hasta un setup sencillo de PC.',
+      subtitle: 'El piano digital, el equipo de audio y el software que uso en casa para tocar de oído, practicar y grabar, junto con una opción sencilla de PC y MIDI para presupuestos ajustados.',
       disclosure:
         'Transparencia: Algunos enlaces son de afiliado sin coste extra para ti. Como Afiliado de Amazon recibo ingresos por compras elegibles. Los modelos descatalogados enlazan con su sucesor actual.',
       modeFull: 'Mi Setup Completo (Piano Digital)',
@@ -304,7 +304,7 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
   if (lang === 'it') {
     return {
       title: 'La Mia Attrezzatura Piano & Audio',
-      subtitle: 'Tutto quello che uso davvero a casa per suonare a orecchio, studiare e registrare: dal verticale trovato gratis al setup PC semplice per ogni budget.',
+      subtitle: "Il pianoforte digitale, il setup audio e i software che uso a casa per suonare a orecchio, studiare e registrare, più un'alternativa PC e MIDI semplice per ogni budget.",
       disclosure:
         "Trasparenza: Alcuni link sono affiliati senza alcun costo extra per te. In qualità di Affiliato Amazon ricevo un compenso sugli acquisti idonei. I prodotti fuori produzione rimandano al modello attuale.",
       modeFull: 'Setup Completo (Piano Digitale)',
@@ -350,7 +350,7 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
   // English default
   return {
     title: 'My Piano & Audio Gear',
-    subtitle: 'Everything I actually use to play by ear, practice, and record at home—from a free second-hand upright to a simple PC setup you can replicate on any budget.',
+    subtitle: 'The exact digital piano, audio gear, and software I use to play by ear, practice, and record at home, plus a simple PC and MIDI setup for a tighter budget.',
     disclosure:
       'Transparency: Some links are affiliate links at no extra cost to you. As an Amazon Associate I earn from qualifying purchases. Discontinued gear links to its current successor.',
     modeFull: 'My Full Setup (Digital Piano)',
@@ -363,7 +363,7 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
     keysightPriceLabel: c.keysightPriceEn,
     acousticCategory: 'Acoustic Room',
     acousticTitle: 'Acoustic Upright Piano (Classifieds Hack)',
-    acousticIntro: `A decent new upright piano costs ${c.newRetailEn} easily. Nothing beats real hammers for key feel and training your ear—and families regularly give solid uprights away for free on local classifieds just to clear out the room. Once you budget ${c.rangeAllInEn} all-in for inspection, moving, and tuning, you end up with a real piano for a fraction of dealer retail:`,
+    acousticIntro: `A decent new upright piano costs ${c.newRetailEn} easily. Nothing beats real hammers for key feel and training your ear, and families regularly give solid uprights away for free on local classifieds just to clear out the room. Once you budget ${c.rangeAllInEn} all-in for inspection, moving, and tuning, you end up with a real piano for a fraction of dealer retail:`,
     acousticSteps: [
       {
         title: '1. Test Every Single Key in Person',

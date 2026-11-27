@@ -18,7 +18,7 @@
       "ownedStatus": "discontinued",
       "title": "Casio Privia PX-870",
       "note": {
-        "en": "I play and write my sheets on a Casio AP-470, which isn't sold new anymore. The Privia PX-870 has the exact same weighted keys, sound engine, and speaker power—just in a slimmer cabinet for the same price.",
+        "en": "I play and write my sheets on a Casio AP-470, which isn't sold new anymore. The Privia PX-870 has the exact same weighted keys, sound engine, and speaker power, just in a slimmer cabinet for the same price.",
         "de": "Ich spiele und schreibe meine Noten auf einem Casio AP-470, das es neu nicht mehr gibt. Das Privia PX-870 hat dieselbe gewichtete Tastatur, Klangerzeugung und Lautsprecher – nur schmaler gebaut für denselben Preis.",
         "fr": "Je joue et j'écris mes partitions sur un Casio AP-470, qui n'est plus fabriqué. Le Privia PX-870 garde le même toucher lourd, le même moteur sonore et les mêmes haut-parleurs, dans un meuble plus compact.",
         "es": "Toco y escribo mis arreglos en un Casio AP-470, que ya no se fabrica. El Privia PX-870 lleva exactamente las mismas teclas contrapesadas, el mismo sonido y los mismos altavoces en un mueble más compacto.",
@@ -118,7 +118,7 @@
       },
       "noteByMode": {
         "budget_midi": {
-          "en": "If you only use regular PC headphones at first, you can start without one—but as soon as you want zero-latency VST playback without blocking browser audio (YouTube / Practice Studio) or want to connect studio monitors without PC ground-loop hum, a real ASIO interface is essential.",
+          "en": "If you only use regular PC headphones at first, you can start without one, but as soon as you want zero-latency VST playback without blocking browser audio (YouTube / Practice Studio) or want to connect studio monitors without PC ground-loop hum, a real ASIO interface is essential.",
           "de": "Wenn du anfangs nur normale PC-Kopfhörer nutzt, geht es zur Not ohne – sobald du aber ohne Verzögerung spielen willst, ohne dass der Browser-Ton (YouTube / Practice Studio) blockiert wird, oder echte Studiomonitore ohne PC-Störgeräusche anschließen möchtest, ist ein echtes ASIO-Interface Pflicht.",
           "fr": "Si tu joues d'abord avec un simple casque branché au PC, tu peux commencer sans – mais dès que tu veux jouer des pianos VST sans latence tout en gardant le son du navigateur (YouTube / Practice Studio) ou brancher des enceintes de studio sans bourdonnement du PC, une vraie interface ASIO devient indispensable.",
           "es": "Si al principio solo usas auriculares normales conectados al PC, puedes empezar sin ella; pero en cuanto quieras tocar pianos VST sin latencia sin bloquear el audio del navegador (YouTube / Practice Studio) o conectar monitores de estudio sin el zumbido de masa del PC, una interfaz ASIO de verdad es imprescindible.",
@@ -151,7 +151,7 @@
       "ownedStatus": "discontinued",
       "title": "PreSonus Eris E5 Pair (5.25\")",
       "note": {
-        "en": "I listen, practice, and mix strictly on speakers—I hate practicing in headphones. I use the older Eris E5 XT pair; since those were discontinued, this goes to PreSonus's current 5.25\" monitor pair.",
+        "en": "I listen, practice, and mix strictly on speakers, since I hate practicing in headphones. I use the older Eris E5 XT pair; since those were discontinued, this goes to PreSonus's current 5.25\" monitor pair.",
         "de": "Ich übe und mische ausschließlich über Boxen – mit Kopfhörern werde ich am Klavier nicht warm. Bei mir stehen noch die älteren Eris E5 XT; weil es die nicht mehr gibt, führt der Link zum aktuellen 5,25\"-Nachfolgepaar.",
         "fr": "Je joue et je règle mes sons uniquement sur enceintes – impossible pour moi de m'entraîner au casque. J'utilise une paire d'Eris E5 XT ; comme le modèle a été remplacé, ce lien pointe vers la paire 5,25\" actuelle de PreSonus.",
         "es": "Practico y mezclo siempre con altavoces, nunca me ha gustado estudiar con auriculares. Yo tengo los antiguos Eris E5 XT; como los retiraron, este enlace va directo a la pareja actual de 5,25\" de PreSonus.",
