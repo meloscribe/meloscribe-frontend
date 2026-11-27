@@ -116,6 +116,15 @@
         "es": "En mi mesa uso una M-Audio AIR 192|4 antigua para tocar pianos virtuales sin retardo y conectar los altavoces sin ruidos. Como ya está descatalogada, la Scarlett 2i2 (4.ª gen.) es la opción más fiable hoy en día por sus drivers.",
         "it": "Sulla scrivania ho una vecchia M-Audio AIR 192|4 per suonare i piano VST senza ritardo e mandare un segnale pulito alle casse. Siccome è uscita di produzione, oggi la Scarlett 2i2 (4ª gen.) è la scelta più affidabile."
       },
+      "noteByMode": {
+        "budget_midi": {
+          "en": "If you only use regular PC headphones at first, you can start without one—but as soon as you want zero-latency VST playback without blocking browser audio (YouTube / Practice Studio) or want to connect studio monitors without PC ground-loop hum, a real ASIO interface is essential.",
+          "de": "Wenn du anfangs nur normale PC-Kopfhörer nutzt, geht es zur Not ohne – sobald du aber ohne Verzögerung spielen willst, ohne dass der Browser-Ton (YouTube / Practice Studio) blockiert wird, oder echte Studiomonitore ohne PC-Störgeräusche anschließen möchtest, ist ein echtes ASIO-Interface Pflicht.",
+          "fr": "Si tu joues d'abord avec un simple casque branché au PC, tu peux commencer sans – mais dès que tu veux jouer des pianos VST sans latence tout en gardant le son du navigateur (YouTube / Practice Studio) ou brancher des enceintes de studio sans bourdonnement du PC, une vraie interface ASIO devient indispensable.",
+          "es": "Si al principio solo usas auriculares normales conectados al PC, puedes empezar sin ella; pero en cuanto quieras tocar pianos VST sin latencia sin bloquear el audio del navegador (YouTube / Practice Studio) o conectar monitores de estudio sin el zumbido de masa del PC, una interfaz ASIO de verdad es imprescindible.",
+          "it": "Se all'inizio usi solo delle normali cuffie sul PC puoi partire senza, ma appena vuoi suonare i piano VST senza latenza senza bloccare l'audio del browser (YouTube / Practice Studio) o collegare monitor da studio senza ronzii del PC, una vera interfaccia ASIO diventa essenziale."
+        }
+      },
       "connectedTo": ["monitors", "cables", "pc_software"],
       "amazonUrl": "https://www.amazon.com/Focusrite-Scarlett-USB-C-Audio-Interface/dp/B0C5JRTS3Y?crid=348SWIL4PXJXG&dib=eyJ2IjoiMSJ9.24a4_EfL0sZR-B4ZqgjPjhtlqWH40K-ddYYUrNBaNhRXJ4Ez4I2fqdtvu7U59f2CUW5WioQNkmvfgXNsDGulnLUFaJ6hFIZdq_oIidfLt6dA7lsGEE2fqlcVf6-zOaSmQxdchF0AR4MBvYOfvT5nlY1pI_qq3fT4gO755GkzWaUbRA0lj24OwE7ZwMJ9DzekfAPLFeZ7VVFY2JBrkxUc3Dn31p61SLda0tE1R6VA6CzpeqvVOp_i4PwWn3rLAG7sbQzN6PdUB4-UN9QW2OGxD-X4giN-PrM50ztWDOtZ6cc.G5u5gkfaHlIx5-ScnEI5NRuv1socPxN9PP6jVNm9oxg&dib_tag=se&keywords=Focusrite%2BScarlett%2B2i2%2B(4th%2BGen)&qid=1795801689&sprefix=focusrite%2Bscarlett%2B2i2%2B4th%2Bgen%2B%2Caps%2C323&sr=8-7&th=1&linkCode=ll2&tag=meloscribe-20&linkId=eb3f5181888b2ab78a94af4fdb5feb20&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
       "thomann": {

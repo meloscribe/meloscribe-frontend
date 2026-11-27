@@ -23,7 +23,7 @@ interface StudioMapBlueprintProps {
 const NODE_LABELS: Record<StudioLanguage, Record<StudioMapNodeId, { title: string; subtitle: string }>> = {
   en: {
     acoustic: { title: 'Acoustic Piano', subtitle: 'Classifieds Hack' },
-    piano: { title: 'Digital Piano', subtitle: 'Casio AP-470 -> PX-870' },
+    piano: { title: 'Digital Piano', subtitle: 'Casio PX-870' },
     pedal: { title: 'Sustain Pedal', subtitle: 'M-Audio SP-2' },
     interface: { title: 'Audio Interface', subtitle: 'Scarlett 2i2 4th Gen' },
     monitors: { title: 'Studio Monitors', subtitle: 'PreSonus Eris E5' },
@@ -33,7 +33,7 @@ const NODE_LABELS: Record<StudioLanguage, Record<StudioMapNodeId, { title: strin
   },
   de: {
     acoustic: { title: 'Akustik-Klavier', subtitle: 'Kleinanzeigen-Tipp' },
-    piano: { title: 'Digitalpiano', subtitle: 'Casio AP-470 -> PX-870' },
+    piano: { title: 'Digitalpiano', subtitle: 'Casio PX-870' },
     pedal: { title: 'Sustain-Pedal', subtitle: 'M-Audio SP-2' },
     interface: { title: 'Audio-Interface', subtitle: 'Scarlett 2i2 4. Gen.' },
     monitors: { title: 'Studiomonitore', subtitle: 'PreSonus Eris E5' },
@@ -43,7 +43,7 @@ const NODE_LABELS: Record<StudioLanguage, Record<StudioMapNodeId, { title: strin
   },
   fr: {
     acoustic: { title: 'Piano acoustique', subtitle: 'Astuce Leboncoin' },
-    piano: { title: 'Piano numérique', subtitle: 'Casio AP-470 -> PX-870' },
+    piano: { title: 'Piano numérique', subtitle: 'Casio PX-870' },
     pedal: { title: 'Pédale sustain', subtitle: 'M-Audio SP-2' },
     interface: { title: 'Interface audio', subtitle: 'Scarlett 2i2 4e gén.' },
     monitors: { title: 'Enceintes studio', subtitle: 'PreSonus Eris E5' },
@@ -53,7 +53,7 @@ const NODE_LABELS: Record<StudioLanguage, Record<StudioMapNodeId, { title: strin
   },
   es: {
     acoustic: { title: 'Piano acústico', subtitle: 'Truco Wallapop' },
-    piano: { title: 'Piano digital', subtitle: 'Casio AP-470 -> PX-870' },
+    piano: { title: 'Piano digital', subtitle: 'Casio PX-870' },
     pedal: { title: 'Pedal sustain', subtitle: 'M-Audio SP-2' },
     interface: { title: 'Interfaz audio', subtitle: 'Scarlett 2i2 4.ª gen.' },
     monitors: { title: 'Monitores estudio', subtitle: 'PreSonus Eris E5' },
@@ -63,7 +63,7 @@ const NODE_LABELS: Record<StudioLanguage, Record<StudioMapNodeId, { title: strin
   },
   it: {
     acoustic: { title: 'Piano acustico', subtitle: 'Trucco Subito' },
-    piano: { title: 'Piano digitale', subtitle: 'Casio AP-470 -> PX-870' },
+    piano: { title: 'Piano digitale', subtitle: 'Casio PX-870' },
     pedal: { title: 'Pedale sustain', subtitle: 'M-Audio SP-2' },
     interface: { title: 'Interfaccia audio', subtitle: 'Scarlett 2i2 4ª gen.' },
     monitors: { title: 'Monitor studio', subtitle: 'PreSonus Eris E5' },
@@ -79,14 +79,6 @@ const MIDI_CONTROLLER_TITLE: Record<StudioLanguage, string> = {
   fr: 'Clavier MIDI (88)',
   es: 'Teclado MIDI (88)',
   it: 'Tastiera MIDI (88)',
-};
-
-const OPTIONAL_TEXT: Record<StudioLanguage, string> = {
-  en: 'Optional',
-  de: 'Optional',
-  fr: 'Optionnel',
-  es: 'Opcional',
-  it: 'Opzionale',
 };
 
 const MAP_ARIA_LABEL: Record<StudioLanguage, string> = {
@@ -607,11 +599,6 @@ export default function StudioMapBlueprint({
           <text x="727" y="178" textAnchor="middle" fill="#e2e8f0" fontSize="13" fontWeight="600" fontFamily="Inter, sans-serif">
             {labels.interface.title}
           </text>
-          {mode === 'budget_midi' && (
-            <text x="727" y="194" textAnchor="middle" fill="#67e8f9" fontSize="10.5" fontWeight="600" fontFamily="Inter, sans-serif">
-              {OPTIONAL_TEXT[lang]}
-            </text>
-          )}
         </g>
 
         {/* ---------------------------------------------------------------

@@ -45,6 +45,7 @@ interface GearItem {
   title: string;
   anchorTitle?: string;
   note: LocalizedString;
+  noteByMode?: Partial<Record<StudioMode, LocalizedString>>;
   connectedTo?: Array<StudioMapNodeId | 'pc_software'>;
   amazonUrl?: string;
   thomann?: {
@@ -171,8 +172,6 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
       modeFull: 'Mein Full Setup (Digitalpiano)',
       modeBudget: 'Budget PC / MIDI Setup',
       bestForPc: 'Ideal am PC',
-      myDeskLabel: 'Auf meinem Tisch:',
-      discontinuedTag: 'Eingestellt',
       connectedToLabel: 'Verbunden mit:',
       checkAmazonCta: 'Aktuellen Preis auf Amazon prüfen',
       thomannCta: 'Thomann (EU)',
@@ -219,8 +218,6 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
       modeFull: 'Mon Setup Complet (Numérique)',
       modeBudget: 'Setup PC / MIDI Budget',
       bestForPc: 'Idéal sur PC',
-      myDeskLabel: 'Sur mon bureau :',
-      discontinuedTag: 'Arrêté',
       connectedToLabel: 'Relié à :',
       checkAmazonCta: 'Voir le prix actuel sur Amazon',
       thomannCta: 'Thomann (UE)',
@@ -267,8 +264,6 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
       modeFull: 'Mi Setup Completo (Piano Digital)',
       modeBudget: 'Setup PC / MIDI Económico',
       bestForPc: 'Ideal en PC',
-      myDeskLabel: 'En mi mesa:',
-      discontinuedTag: 'Descatalogado',
       connectedToLabel: 'Conectado a:',
       checkAmazonCta: 'Ver precio actual en Amazon',
       thomannCta: 'Thomann (UE)',
@@ -315,8 +310,6 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
       modeFull: 'Setup Completo (Piano Digitale)',
       modeBudget: 'Setup PC / MIDI Budget',
       bestForPc: 'Ottimo per PC',
-      myDeskLabel: 'Sulla mia scrivania:',
-      discontinuedTag: 'Fuori produzione',
       connectedToLabel: 'Collegato a:',
       checkAmazonCta: 'Verifica prezzo su Amazon',
       thomannCta: 'Thomann (UE)',
@@ -363,8 +356,6 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
     modeFull: 'My Full Setup (Digital Piano)',
     modeBudget: 'Budget PC / MIDI Setup',
     bestForPc: 'Best for PC',
-    myDeskLabel: 'My Desk:',
-    discontinuedTag: 'Discontinued',
     connectedToLabel: 'Connected to:',
     checkAmazonCta: 'Check Current Price on Amazon',
     thomannCta: 'Thomann (EU)',
@@ -848,23 +839,12 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  {inspectedHardwareItem.ownedModel && (
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-gray-400">
-                      <span>{t.myDeskLabel}</span>
-                      <span className="text-gray-300 font-medium">{inspectedHardwareItem.ownedModel}</span>
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/[0.04] border border-white/[0.08] text-gray-500">
-                        {t.discontinuedTag}
-                      </span>
-                    </div>
-                  )}
-                  <h2 className="font-display text-lg font-bold text-white leading-snug">
-                    {inspectedHardwareItem.title}
-                  </h2>
-                </div>
+                <h2 className="font-display text-lg font-bold text-white leading-snug">
+                  {inspectedHardwareItem.title}
+                </h2>
 
                 <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  {inspectedHardwareItem.note[lang]}
+                  {(inspectedHardwareItem.noteByMode?.[activeMode] || inspectedHardwareItem.note)[lang]}
                 </p>
 
                 {inspectedHardwareItem.connectedTo && inspectedHardwareItem.connectedTo.length > 0 && (
