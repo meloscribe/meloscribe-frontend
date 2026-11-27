@@ -1203,6 +1203,7 @@ export default function InteractiveScorePane({
             className={`relative w-full min-h-[320px] transition-opacity duration-200 ease-out ${
               isThemeFading ? 'opacity-0' : 'opacity-100'
             }`}
+            style={{ contain: 'layout style', willChange: 'transform', transform: 'translate3d(0, 0, 0)' }}
           >
             {/* Subtle Cyan Active A-B Loop Measure Highlight */}
             {loopHighlightBoxes.map((box) => (
@@ -1230,6 +1231,7 @@ export default function InteractiveScorePane({
               ref={osmdMountRef}
               id="interactive-score-canvas"
               className="w-full min-h-[320px] select-none"
+              style={{ contain: 'layout style paint' }}
             />
           </div>
         </div>
