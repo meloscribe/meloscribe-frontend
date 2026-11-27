@@ -13,6 +13,7 @@ import Suggestions from './pages/Suggestions';
 import Success from './pages/Success';
 import OrderDetails from './pages/OrderDetails';
 import Studio from './pages/Studio';
+import Library from './pages/Library';
 
 // Format auto-detection helper removed: all items are Full Arrangements
 
@@ -95,8 +96,8 @@ const translations = {
     allArrangementsDesc: 'Explore our full catalog of premium piano sheets and learning packages.',
     searchPlaceholder: 'Search songs or artists...',
     difficulty: 'Difficulty:',
-    missingSongTitle: "Looking for a piece from my videos that isn't here yet?",
-    missingSongDesc: 'I am currently migrating my entire catalog to this new platform. If the song you want is missing, just click the button below to suggest it, and I will prioritize uploading it for you!',
+    missingSongTitle: 'Missing a song you want to play?',
+    missingSongDesc: "Whether it's an arrangement from one of my videos or a brand-new piece you'd love to learn—submit it below and I'll prioritize arranging and uploading it next.",
     suggestSongBtn: 'Suggest Song',
     switchLight: 'Switch to Light Mode',
     switchDark: 'Switch to Dark Mode',
@@ -109,7 +110,10 @@ const translations = {
     taglineSubtitle: 'Arranged by ear. Played by you.',
     navSheets: 'Sheets',
     navSuggestions: 'Suggestions',
-    navStudio: 'Studio',
+    navStudio: 'Gear',
+    navStudioShort: 'Gear',
+    navLibrary: 'My Library',
+    navLibraryShort: 'Library',
     muteAudio: 'Mute Audio Preview',
     unmuteAudio: 'Unmute Audio Preview',
     trending: 'Trending',
@@ -158,8 +162,8 @@ const translations = {
     allArrangementsDesc: 'Entdecke unseren gesamten Katalog an Premium-Klaviernoten und Lernpaketen.',
     searchPlaceholder: 'Suche nach Liedern oder Künstlern...',
     difficulty: 'Schwierigkeit:',
-    missingSongTitle: 'Suchst du ein Stück aus meinen Videos, das noch nicht hier ist?',
-    missingSongDesc: 'Ich migriere derzeit meinen gesamten Katalog auf diese neue Plattform. Wenn der gewünschte Song fehlt, klicke einfach auf den Button unten und schlage ihn mir vor. Ich werde den Upload priorisieren!',
+    missingSongTitle: 'Fehlt dir ein bestimmter Song?',
+    missingSongDesc: 'Egal ob ein Arrangement aus meinen Videos oder ein komplett neuer Wunschsong – schlag ihn unten vor und ich priorisiere ihn für die nächsten Uploads.',
     suggestSongBtn: 'Song vorschlagen',
     switchLight: 'In den hellen Modus wechseln',
     switchDark: 'In den dunklen Modus wechseln',
@@ -172,7 +176,10 @@ const translations = {
     taglineSubtitle: 'Arranged by ear. Played by you.',
     navSheets: 'Noten',
     navSuggestions: 'Wunschliste',
-    navStudio: 'Studio',
+    navStudio: 'Equipment',
+    navStudioShort: 'Equipment',
+    navLibrary: 'Meine Bibliothek',
+    navLibraryShort: 'Bibliothek',
     muteAudio: 'Audio-Vorschau stummschalten',
     unmuteAudio: 'Audio-Vorschau aktivieren',
     trending: 'Trending',
@@ -221,8 +228,8 @@ const translations = {
     allArrangementsDesc: 'Explorez notre catalogue complet de partitions de piano haut de gamme et de packs d\'apprentissage.',
     searchPlaceholder: 'Rechercher des chansons ou des artistes...',
     difficulty: 'Difficulté :',
-    missingSongTitle: 'Vous cherchez un morceau de mes vidéos qui n\'est pas encore là ?',
-    missingSongDesc: 'Je migre actuellement tout mon catalogue vers cette nouvelle plateforme. Si la chanson que vous souhaitez manque, cliquez simplement sur le bouton ci-dessous pour la suggérer, et je donnerai la priorité au téléchargement pour vous !',
+    missingSongTitle: 'Il te manque un morceau à jouer ?',
+    missingSongDesc: "Qu'il s'agisse d'un arrangement de mes vidéos ou d'une toute nouvelle envie, propose-le ci-dessous et je le mettrai en priorité pour les prochains ajouts.",
     suggestSongBtn: 'Suggérer une chanson',
     switchLight: 'Passer en mode clair',
     switchDark: 'Passer en mode sombre',
@@ -235,7 +242,10 @@ const translations = {
     taglineSubtitle: 'Arranged by ear. Played by you.',
     navSheets: 'Partitions',
     navSuggestions: 'Suggestions',
-    navStudio: 'Studio',
+    navStudio: 'Matériel',
+    navStudioShort: 'Matériel',
+    navLibrary: 'Ma Bibliothèque',
+    navLibraryShort: 'Bibliothèque',
     muteAudio: 'Couper l\'aperçu audio',
     unmuteAudio: 'Activer l\'aperçu audio',
     trending: 'Tendance',
@@ -284,8 +294,8 @@ const translations = {
     allArrangementsDesc: 'Explora nuestro catálogo completo de partituras de piano premium y paquetes de aprendizaje.',
     searchPlaceholder: 'Buscar canciones o artistas...',
     difficulty: 'Dificultad:',
-    missingSongTitle: '¿Buscas una pieza de mis videos que aún no esté aquí?',
-    missingSongDesc: 'Actualmente estoy migrando todo mi catálogo a esta nueva plataforma. Si falta la canción que deseas, simplemente haz clic en el botón de abajo para sugerirla, ¡y priorizaré subirla para ti!',
+    missingSongTitle: '¿Te falta alguna canción que quieras tocar?',
+    missingSongDesc: 'Tanto si es un arreglo de mis vídeos como si es un tema nuevo que te apetece aprender, propónlo abajo y le daré prioridad en los próximos lanzamientos.',
     suggestSongBtn: 'Sugerir canción',
     switchLight: 'Cambiar a modo claro',
     switchDark: 'Cambiar a modo oscuro',
@@ -298,7 +308,10 @@ const translations = {
     taglineSubtitle: 'Arranged by ear. Played by you.',
     navSheets: 'Partituras',
     navSuggestions: 'Sugerencias',
-    navStudio: 'Studio',
+    navStudio: 'Equipo',
+    navStudioShort: 'Equipo',
+    navLibrary: 'Mi Biblioteca',
+    navLibraryShort: 'Biblioteca',
     muteAudio: 'Silenciar vista previa de audio',
     unmuteAudio: 'Activar vista previa de audio',
     trending: 'Tendencia',
@@ -347,8 +360,8 @@ const translations = {
     allArrangementsDesc: 'Esplora il nostro catalogo completo di spartiti per pianoforte premium e pacchetti di abbandono.',
     searchPlaceholder: 'Cerca canzoni o artisti...',
     difficulty: 'Difficoltà:',
-    missingSongTitle: 'Cerchi un pezzo dei miei video che non c\'è ancora?',
-    missingSongDesc: 'Sto attualmente migrando tutto il mio catalogo su questa nuova piattaforma. Si la canzone che desideri manca, basta fare clic sul pulsante qui sotto per suggerirla e darò la priorità al caricamento per te!',
+    missingSongTitle: 'Manca un brano che vorresti suonare?',
+    missingSongDesc: 'Che sia un arrangiamento preso dai miei video o un pezzo nuovo che sogni di imparare, suggeriscilo qui sotto e gli darò priorità nei prossimi caricamenti.',
     suggestSongBtn: 'Suggerisci canzone',
     switchLight: 'Passa alla modalità chiara',
     switchDark: 'Passa alla modalità scura',
@@ -361,7 +374,10 @@ const translations = {
     taglineSubtitle: 'Arranged by ear. Played by you.',
     navSheets: 'Spartiti',
     navSuggestions: 'Suggerimenti',
-    navStudio: 'Studio',
+    navStudio: 'Attrezzatura',
+    navStudioShort: 'Gear',
+    navLibrary: 'La mia libreria',
+    navLibraryShort: 'Libreria',
     muteAudio: 'Disattiva l\'anteprima audio',
     unmuteAudio: 'Attiva l\'anteprima audio',
     trending: 'Popolare',
@@ -519,7 +535,7 @@ function LanguageDropdown({ language, setLanguage }: { language: Language; setLa
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1 sm:gap-2 px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-gray-100 border border-gray-300 text-gray-600 hover:text-gray-900 hover:border-gray-400 dark:bg-dark-700/50 dark:border-dark-500/50 dark:text-gray-300 dark:hover:text-white dark:hover:border-dark-400 transition-all duration-300"
+        className="flex items-center gap-1 sm:gap-2 px-1.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-gray-100 border border-gray-300 text-gray-600 hover:text-gray-900 hover:border-gray-400 dark:bg-dark-700/50 dark:border-dark-500/50 dark:text-gray-300 dark:hover:text-white dark:hover:border-dark-400 transition-all duration-300"
       >
         <Globe className="w-4 h-4" />
         <span className="text-sm font-medium hidden sm:inline">{language.toUpperCase()}</span>
@@ -1036,6 +1052,12 @@ function App() {
 
 
 
+  const isGearPath = (p: string) => ['/studio', '/gear', '/setup'].includes(p.replace(/\/+$/, ''));
+  const isSheetsPath = (p: string) => {
+    const norm = p.replace(/\/+$/, '');
+    return norm === '/sheets' || norm.startsWith('/sheets/');
+  };
+
   // Sync state with back/forward history buttons
   useEffect(() => {
     const handlePopState = () => {
@@ -1046,12 +1068,15 @@ function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Auto-open product modal based on query parameter
+  // Auto-open product modal based on query parameter (?song=...) or path (/sheets/[song-slug])
   useEffect(() => {
     const normPath = currentPath.length > 1 ? currentPath.replace(/\/+$/, '') : currentPath;
-    if ((normPath === '/sheets' || normPath === '/') && allSongs.length > 0) {
+    if ((normPath === '/sheets' || normPath.startsWith('/sheets/') || normPath === '/') && allSongs.length > 0) {
       const params = new URLSearchParams(window.location.search);
-      const rawSongSlug = params.get('song');
+      const pathSlug = normPath.startsWith('/sheets/')
+        ? decodeURIComponent(normPath.slice('/sheets/'.length)).split('/')[0]
+        : null;
+      const rawSongSlug = params.get('song') || pathSlug;
       if (rawSongSlug) {
         const toSlug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
         let versionParam = params.get('version')?.toLowerCase() || null;
@@ -1087,9 +1112,11 @@ function App() {
   useEffect(() => {
     if (selectedSong) {
       document.title = `${selectedSong.title} — meloscribe`;
-    } else if (currentPath === '/studio' && isLocalhost) {
-      document.title = 'Studio & Learning Stack — meloscribe';
-    } else if (currentPath === '/sheets') {
+    } else if (currentPath.replace(/\/+$/, '') === '/library') {
+      document.title = 'My Library — meloscribe';
+    } else if (isGearPath(currentPath)) {
+      document.title = 'My Piano & Audio Gear — meloscribe';
+    } else if (isSheetsPath(currentPath)) {
       document.title = 'Sheet Music Catalog — meloscribe';
     } else if (currentPath === '/suggestions') {
       document.title = 'Song Suggestions — meloscribe';
@@ -1138,27 +1165,27 @@ function App() {
 
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 border-b header-blur bg-white/80 border-gray-200/50 dark:bg-dark-900/80 dark:border-dark-700/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 sm:h-20 gap-1.5">
             {/* Logo and Nav links */}
-            <div className="flex items-center gap-6 sm:gap-8">
+            <div className="flex items-center gap-2 sm:gap-8 min-w-0">
               <a 
                 href="/" 
                 onClick={(e) => { e.preventDefault(); navigate('/'); }}
-                className="flex items-baseline gap-1.5 sm:gap-2 group"
+                className="flex items-baseline gap-1 sm:gap-2 group shrink-0"
               >
                 <MeloLogo className="w-[11px] h-[10.5px] sm:w-[14px] sm:h-[13.2px] logo-m-icon" fill="#00f5ff" />
-                <span className="font-display text-lg sm:text-2xl font-bold tracking-tight">
+                <span className="font-display text-[15px] sm:text-2xl font-bold tracking-tight">
                   <span className="text-gradient">{t.brand}</span>
                 </span>
               </a>
 
-              <nav className="flex items-center gap-3.5 sm:gap-6 ml-1 sm:ml-0">
+              <nav className="flex items-center gap-1.5 sm:gap-6">
                 <a 
                   href="/sheets" 
                   onClick={(e) => { e.preventDefault(); navigate('/sheets'); }}
-                  className={`text-xs sm:text-sm font-semibold transition-colors duration-300 ${
-                    currentPath === '/sheets'
+                  className={`text-[10.5px] sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
+                    isSheetsPath(currentPath)
                       ? 'text-neon-cyan'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
@@ -1168,7 +1195,7 @@ function App() {
                 <a 
                   href="/suggestions" 
                   onClick={(e) => { e.preventDefault(); navigate('/suggestions'); }}
-                  className={`text-xs sm:text-sm font-semibold transition-colors duration-300 ${
+                  className={`text-[10.5px] sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
                     currentPath === '/suggestions'
                       ? 'text-neon-cyan'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
@@ -1176,19 +1203,30 @@ function App() {
                 >
                   {t.navSuggestions}
                 </a>
-                {isLocalhost && (
-                  <a 
-                    href="/studio" 
-                    onClick={(e) => { e.preventDefault(); navigate('/studio'); }}
-                    className={`text-xs sm:text-sm font-semibold transition-colors duration-300 ${
-                      currentPath === '/studio'
-                        ? 'text-neon-cyan'
-                        : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {t.navStudio || 'Studio'}
-                  </a>
-                )}
+                <a 
+                  href="/library" 
+                  onClick={(e) => { e.preventDefault(); navigate('/library'); }}
+                  className={`text-[10.5px] sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
+                    currentPath.replace(/\/+$/, '') === '/library'
+                      ? 'text-neon-cyan'
+                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                  }`}
+                >
+                  <span className="sm:hidden">{t.navLibraryShort || t.navLibrary || 'Library'}</span>
+                  <span className="hidden sm:inline">{t.navLibrary || 'My Library'}</span>
+                </a>
+                <a 
+                  href="/studio" 
+                  onClick={(e) => { e.preventDefault(); navigate('/studio'); }}
+                  className={`text-[10.5px] sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
+                    isGearPath(currentPath)
+                      ? 'text-neon-cyan'
+                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                  }`}
+                >
+                  <span className="sm:hidden">{t.navStudioShort || t.navStudio || 'Gear'}</span>
+                  <span className="hidden sm:inline">{t.navStudio || 'Gear'}</span>
+                </a>
               </nav>
             </div>
 
@@ -1485,7 +1523,7 @@ function App() {
             </div>
           </section>
         </>
-      ) : currentPath === '/sheets' ? (
+      ) : isSheetsPath(currentPath) ? (
         /* Render All Sheets Catalog Page */
         <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-[75vh]">
           <div className="max-w-7xl mx-auto">
@@ -1733,7 +1771,9 @@ function App() {
             )}
           </div>
         </section>
-      ) : (currentPath.replace(/\/+$/, '') === '/studio' && isLocalhost) ? (
+      ) : currentPath.replace(/\/+$/, '') === '/library' ? (
+        <Library onBack={() => navigate('/')} language={language} showToast={showToast} />
+      ) : isGearPath(currentPath) ? (
         <Studio onBack={() => navigate('/')} language={language} />
       ) : currentPath.replace(/\/+$/, '') === '/imprint' ? (
         <Impressum onBack={() => navigate('/')} language={language} />
@@ -1785,22 +1825,6 @@ function App() {
                 &copy; {new Date().getFullYear()} {t.brand}. {t.copyright}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-6">
-                {isLocalhost && (
-                  <a 
-                    href="/studio" 
-                    onClick={(e) => { e.preventDefault(); navigate('/studio'); }}
-                    className="link-underline text-gray-500 dark:text-gray-400 hover:text-neon-cyan transition-colors text-sm"
-                  >
-                    {t.navStudio || 'Studio'}
-                  </a>
-                )}
-                <a 
-                  href="/suggestions" 
-                  onClick={(e) => { e.preventDefault(); navigate('/suggestions'); }}
-                  className="link-underline text-gray-500 dark:text-gray-400 hover:text-neon-cyan transition-colors text-sm"
-                >
-                  {t.suggestions}
-                </a>
                 <a 
                   href="/imprint" 
                   onClick={(e) => { e.preventDefault(); navigate('/imprint'); }}

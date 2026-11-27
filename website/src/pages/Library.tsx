@@ -1,0 +1,494 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Library as LibraryIcon, Loader2, LogOut, Mail, Music, Send } from 'lucide-react';
+import PurchasedSongsSection, { PurchasedSongItem } from '../components/PurchasedSongsSection';
+import { trackStudioEvent } from '../lib/outboundTracker';
+
+interface LibraryProps {
+  onBack: () => void;
+  language: string;
+  showToast: (message: string) => void;
+}
+
+const TOKEN_STORAGE_KEY = 'meloscribe_library_token';
+
+const translations = {
+  en: {
+    pageTitle: 'My Library',
+    loginTitle: 'Your Sheet Music Library',
+    loginSubtitle:
+      'Enter the email you used at checkout to access all your sheets and the Practice Studio — no password needed.',
+    emailPlaceholder: 'you@example.com',
+    sendMagicLink: 'Send Magic Link',
+    sending: 'Sending...',
+    sentMessage:
+      'Check your inbox — if you have purchased sheets with this email, your 1-click access link is on the way.',
+    sendAnother: 'Use a different email',
+    loadingLibrary: 'Loading your sheet music library...',
+    songCountOne: '1 arrangement',
+    songCountMany: '{count} arrangements',
+    signOut: 'Sign out',
+    emptyTitle: 'No sheets in your library yet',
+    emptyDesc: 'Browse the catalog to grab your first piano arrangement.',
+    browseCatalog: 'Browse Sheets',
+    backHome: 'Back to Home',
+    supportLink: 'Email support',
+    invalidEmailErr: 'Please enter a valid email address.',
+    requestErr: 'Could not send link right now. Please try again.',
+    studioHintText: 'Curious what piano, audio setup, or ear-training tools I use?',
+    studioHintCta: 'Explore My Gear',
+  },
+  de: {
+    pageTitle: 'Meine Bibliothek',
+    loginTitle: 'Deine Noten-Bibliothek',
+    loginSubtitle:
+      'Gib die E-Mail-Adresse von deinem Kauf ein, um alle deine Noten und das Practice Studio zu öffnen — ganz ohne Passwort.',
+    emailPlaceholder: 'deine@email.de',
+    sendMagicLink: 'Magic Link senden',
+    sending: 'Sende...',
+    sentMessage:
+      'Prüfe dein Postfach — falls zu dieser E-Mail-Adresse Noten gekauft wurden, ist dein 1-Klick-Zugangslink unterwegs.',
+    sendAnother: 'Andere E-Mail-Adresse eingeben',
+    loadingLibrary: 'Lade deine Noten-Bibliothek...',
+    songCountOne: '1 Arrangement',
+    songCountMany: '{count} Arrangements',
+    signOut: 'Abmelden',
+    emptyTitle: 'Noch keine Noten in deiner Bibliothek',
+    emptyDesc: 'Entdecke den Katalog und hol dir dein erstes Klavier-Arrangement.',
+    browseCatalog: 'Noten entdecken',
+    backHome: 'Zurück zur Startseite',
+    supportLink: 'Support anschreiben',
+    invalidEmailErr: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+    requestErr: 'Link konnte gerade nicht gesendet werden. Bitte versuche es erneut.',
+    studioHintText: 'Neugierig, welches Piano, Audio-Setup oder Gehörbildungs-Tool ich nutze?',
+    studioHintCta: 'Mein Equipment ansehen',
+  },
+  fr: {
+    pageTitle: 'Ma Bibliothèque',
+    loginTitle: 'Votre Bibliothèque Musicale',
+    loginSubtitle:
+      'Entrez l’e-mail utilisé lors de votre achat pour accéder à toutes vos partitions et au Practice Studio — sans mot de passe.',
+    emailPlaceholder: 'vous@exemple.com',
+    sendMagicLink: 'Envoyer le lien magique',
+    sending: 'Envoi...',
+    sentMessage:
+      'Vérifiez votre boîte de réception — si vous avez acheté des partitions avec cet e-mail, votre lien d’accès en 1 clic est en route.',
+    sendAnother: 'Utiliser un autre e-mail',
+    loadingLibrary: 'Chargement de votre bibliothèque...',
+    songCountOne: '1 arrangement',
+    songCountMany: '{count} arrangements',
+    signOut: 'Déconnexion',
+    emptyTitle: 'Aucune partition pour le moment',
+    emptyDesc: 'Parcourez le catalogue pour obtenir votre premier arrangement piano.',
+    browseCatalog: 'Voir les partitions',
+    backHome: "Retour à l'accueil",
+    supportLink: 'Contacter le support',
+    invalidEmailErr: 'Veuillez entrer une adresse e-mail valide.',
+    requestErr: "Impossible d'envoyer le lien pour le moment. Veuillez réessayer.",
+    studioHintText: 'Curieux de découvrir mon piano, mon setup audio ou mes outils d’oreille musicale ?',
+    studioHintCta: 'Voir mon matériel',
+  },
+  es: {
+    pageTitle: 'Mi Biblioteca',
+    loginTitle: 'Tu Biblioteca de Partituras',
+    loginSubtitle:
+      'Introduce el correo usado en tu compra para acceder a todas tus partituras y al Practice Studio — sin contraseña.',
+    emailPlaceholder: 'tu@ejemplo.com',
+    sendMagicLink: 'Enviar Magic Link',
+    sending: 'Enviando...',
+    sentMessage:
+      'Revisa tu correo — si compraste partituras con esta dirección, tu enlace de acceso en 1 clic ya está en camino.',
+    sendAnother: 'Usar otro correo',
+    loadingLibrary: 'Cargando tu biblioteca de partituras...',
+    songCountOne: '1 arreglo',
+    songCountMany: '{count} arreglos',
+    signOut: 'Cerrar sesión',
+    emptyTitle: 'Aún no hay partituras en tu biblioteca',
+    emptyDesc: 'Explora el catálogo para conseguir tu primer arreglo de piano.',
+    browseCatalog: 'Explorar partituras',
+    backHome: 'Volver al inicio',
+    supportLink: 'Contactar soporte',
+    invalidEmailErr: 'Por favor, introduce un correo electrónico válido.',
+    requestErr: 'No se pudo enviar el enlace ahora mismo. Inténtalo de nuevo.',
+    studioHintText: '¿Tienes curiosidad por el piano, setup de audio o herramientas de oído que uso?',
+    studioHintCta: 'Ver mi equipo',
+  },
+  it: {
+    pageTitle: 'La mia libreria',
+    loginTitle: 'La tua Libreria di Spartiti',
+    loginSubtitle:
+      'Inserisci l’email usata al momento dell’acquisto per accedere a tutti i tuoi spartiti e al Practice Studio — senza password.',
+    emailPlaceholder: 'tu@esempio.com',
+    sendMagicLink: 'Invia Magic Link',
+    sending: 'Invio...',
+    sentMessage:
+      'Controlla la tua casella di posta — se hai acquistato spartiti con questa email, il tuo link di accesso con 1 clic è in arrivo.',
+    sendAnother: 'Usa un’altra email',
+    loadingLibrary: 'Caricamento della tua libreria...',
+    songCountOne: '1 arrangiamento',
+    songCountMany: '{count} arrangiamenti',
+    signOut: 'Esci',
+    emptyTitle: 'Nessuno spartito nella tua libreria',
+    emptyDesc: 'Sfoglia il catalogo per ottenere il tuo primo arrangiamento per pianoforte.',
+    browseCatalog: 'Sfoglia spartiti',
+    backHome: 'Torna alla home',
+    supportLink: 'Contatta supporto',
+    invalidEmailErr: 'Inserisci un indirizzo email valido.',
+    requestErr: 'Impossibile inviare il link in questo momento. Riprova.',
+    studioHintText: 'Curioso di scoprire il piano, il setup audio e gli strumenti per l’orecchio che uso?',
+    studioHintCta: 'Scopri la mia attrezzatura',
+  },
+};
+
+export default function Library({ onBack, language, showToast }: LibraryProps) {
+  const cleanLang = (language || '').toLowerCase().split('-')[0].split('_')[0];
+  const activeLang = (['de', 'en', 'fr', 'es', 'it'].includes(cleanLang)
+    ? cleanLang
+    : 'en') as keyof typeof translations;
+  const t = translations[activeLang];
+
+  const API_BASE =
+    import.meta.env.VITE_API_URL ||
+    (typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname.startsWith('192.168.') ||
+      window.location.hostname.startsWith('10.') ||
+      window.location.hostname.startsWith('172.'))
+      ? `http://${window.location.hostname}:8787`
+      : 'https://api.meloscribe.dev');
+
+  const [loading, setLoading] = useState<boolean>(true);
+  const [libraryEmail, setLibraryEmail] = useState<string | null>(null);
+  const [items, setItems] = useState<PurchasedSongItem[]>([]);
+  const [activePracticeHash, setActivePracticeHash] = useState<string>('');
+
+  const [emailInput, setEmailInput] = useState<string>('');
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [linkSent, setLinkSent] = useState<boolean>(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const loadLibraryWithToken = useCallback(
+    async (token: string) => {
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_BASE}/api/library/${encodeURIComponent(token)}`);
+        if (!res.ok) {
+          try {
+            localStorage.removeItem(TOKEN_STORAGE_KEY);
+          } catch {}
+          setLibraryEmail(null);
+          setItems([]);
+          return;
+        }
+        const data = await res.json();
+        const loadedItems: PurchasedSongItem[] = Array.isArray(data?.items) ? data.items : [];
+        setLibraryEmail(data?.email || null);
+        setItems(loadedItems);
+        if (loadedItems.length > 0) {
+          setActivePracticeHash((prev) =>
+            prev && loadedItems.some((it) => it.download_hash === prev)
+              ? prev
+              : loadedItems[0].download_hash
+          );
+        }
+      } catch {
+        setLibraryEmail(null);
+        setItems([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [API_BASE]
+  );
+
+  useEffect(() => {
+    let token: string | null = null;
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = (params.get('token') || '').trim();
+      if (urlToken) {
+        token = urlToken;
+        try {
+          localStorage.setItem(TOKEN_STORAGE_KEY, urlToken);
+        } catch {}
+        try {
+          window.history.replaceState({}, '', '/library');
+        } catch {}
+      } else {
+        try {
+          token = localStorage.getItem(TOKEN_STORAGE_KEY);
+        } catch {}
+      }
+    }
+
+    if (token) {
+      loadLibraryWithToken(token);
+    } else {
+      setLoading(false);
+    }
+  }, [loadLibraryWithToken]);
+
+  const handleRequestMagicLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = emailInput.trim();
+    if (!trimmed || !trimmed.includes('@') || !trimmed.split('@')[1]?.includes('.')) {
+      setFormError(t.invalidEmailErr);
+      return;
+    }
+    setFormError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/library/request-link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmed, locale: activeLang }),
+      });
+      if (!res.ok) {
+        setFormError(t.requestErr);
+        return;
+      }
+      setLinkSent(true);
+    } catch {
+      setFormError(t.requestErr);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSignOut = () => {
+    let existingToken: string | null = null;
+    try {
+      existingToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+    } catch {}
+    if (existingToken) {
+      fetch(`${API_BASE}/api/library/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: existingToken }),
+        keepalive: true,
+      }).catch(() => {});
+    }
+    setLibraryEmail(null);
+    setItems([]);
+    setActivePracticeHash('');
+    setLinkSent(false);
+    setFormError(null);
+  };
+
+  const handleUpdateItemCount = (itemHash: string, nextCount: number) => {
+    setItems((prev) =>
+      prev.map((it) =>
+        it.download_hash === itemHash
+          ? { ...it, download_count: Math.max(it.download_count, nextCount) }
+          : it
+      )
+    );
+  };
+
+  if (loading) {
+    return (
+      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <Loader2 className="w-8 h-8 text-neon-cyan animate-spin" />
+          <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
+            {t.loadingLibrary}
+          </span>
+        </div>
+      </section>
+    );
+  }
+
+  // Unauthenticated view: clean Magic-Link access card
+  if (!libraryEmail) {
+    return (
+      <section className="relative pt-28 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh] flex items-center justify-center">
+        <div className="max-w-md w-full mx-auto">
+          <div className="rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/80 dark:bg-[#111117]/90 backdrop-blur-xl p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.45)] text-center">
+            <div className="inline-flex p-3.5 rounded-full bg-neon-cyan/10 border border-neon-cyan/25 mb-5 relative">
+              <div className="absolute inset-0 bg-neon-cyan/10 rounded-full blur-xl animate-pulse" />
+              <LibraryIcon className="w-7 h-7 text-neon-cyan relative z-10" />
+            </div>
+
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-2.5">
+              {t.loginTitle}
+            </h1>
+            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm leading-relaxed mb-6">
+              {t.loginSubtitle}
+            </p>
+
+            {linkSent ? (
+              <div className="space-y-4">
+                <div className="p-4 rounded-xl border border-[#00f5ff]/30 bg-[#00f5ff]/10 text-left flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-[#00f5ff] shrink-0 mt-0.5" />
+                  <p className="text-xs sm:text-sm text-gray-800 dark:text-gray-100 leading-relaxed">
+                    {t.sentMessage}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLinkSent(false);
+                    setEmailInput('');
+                  }}
+                  className="text-xs text-gray-400 hover:text-[#00f5ff] transition-colors cursor-pointer"
+                >
+                  {t.sendAnother}
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleRequestMagicLink} className="space-y-3 text-left">
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="email"
+                    required
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    placeholder={t.emailPlaceholder}
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 dark:border-white/15 bg-white/90 dark:bg-[#09090d]/90 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:border-[#00f5ff] transition-colors"
+                  />
+                </div>
+
+                {formError && <p className="text-xs text-neon-pink px-1">{formError}</p>}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#00f5ff] to-[#38bdf8] text-black font-bold text-sm inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-50 transition-opacity cursor-pointer shadow-[0_0_20px_rgba(0,245,255,0.28)]"
+                >
+                  {submitting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                  <span>{submitting ? t.sending : t.sendMagicLink}</span>
+                </button>
+              </form>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-neon-cyan mx-auto mt-8 cursor-pointer transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>{t.backHome}</span>
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  const songCountLabel =
+    items.length === 1
+      ? t.songCountOne
+      : t.songCountMany.replace('{count}', String(items.length));
+
+  // Authenticated view: shared PurchasedSongsSection + PracticePlayground inside uniform max-w-7xl layout
+  return (
+    <section className="relative pt-28 sm:pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh]">
+      <div className="max-w-7xl w-full mx-auto space-y-8 md:space-y-10">
+        {/* Compact Library Header */}
+        <div className="text-center">
+          <div className="inline-flex p-3 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 mb-4 relative">
+            <div className="absolute inset-0 bg-neon-cyan/10 rounded-full blur-xl animate-pulse" />
+            <Music className="w-7 h-7 text-neon-cyan relative z-10" />
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-3">
+            {t.pageTitle}
+          </h1>
+
+          <div className="inline-flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 px-4 py-2 rounded-xl border border-gray-200/70 dark:border-white/10 bg-white/60 dark:bg-[#14141a]/80 backdrop-blur-md text-xs text-gray-600 dark:text-gray-300">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <Mail className="w-3.5 h-3.5 text-neon-pink" />
+              <span>{libraryEmail}</span>
+            </span>
+            <span className="text-gray-400">·</span>
+            <span className="text-[#00f5ff] font-semibold tabular-nums">{songCountLabel}</span>
+            <span className="text-gray-400">·</span>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1 text-gray-400 hover:text-white transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3 h-3" />
+              <span>{t.signOut}</span>
+            </button>
+          </div>
+        </div>
+
+        {items.length === 0 ? (
+          <div className="rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-[#111117]/85 p-8 text-center">
+            <h2 className="font-display text-lg font-bold text-gray-900 dark:text-white mb-2">
+              {t.emptyTitle}
+            </h2>
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-5">{t.emptyDesc}</p>
+            <a
+              href="/sheets"
+              onClick={(e) => {
+                e.preventDefault();
+                window.history.pushState(null, '', '/sheets');
+                window.dispatchEvent(new PopStateEvent('popstate'));
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00f5ff] to-[#38bdf8] text-black font-bold text-xs"
+            >
+              {t.browseCatalog}
+            </a>
+          </div>
+        ) : (
+          <PurchasedSongsSection
+            items={items}
+            activePracticeHash={activePracticeHash}
+            onSelectPracticeHash={(nextHash) => setActivePracticeHash(nextHash)}
+            onUpdateItemCount={handleUpdateItemCount}
+            language={language}
+            apiBase={API_BASE}
+            showToast={showToast}
+          />
+        )}
+
+        {/* Subtle Single-Row Studio Context Bar */}
+        <div
+          id="library-studio-hint"
+          className="rounded-2xl border border-white/[0.08] bg-[#0c1219]/85 backdrop-blur-xl px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:border-neon-cyan/35 transition-colors"
+        >
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm text-gray-300">
+            <span className="w-2 h-2 rounded-full bg-neon-cyan shadow-[0_0_8px_#00f5ff] shrink-0" />
+            <span>{t.studioHintText}</span>
+          </div>
+          <a
+            href="/studio?src=library"
+            onClick={(e) => {
+              e.preventDefault();
+              trackStudioEvent({
+                event_type: 'node_inspect',
+                item_slug: 'library_teaser',
+                active_mode: 'full_setup',
+                source_page: '/library',
+              });
+              window.history.pushState(null, '', '/studio?src=library');
+              window.dispatchEvent(new PopStateEvent('popstate'));
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-neon-cyan hover:text-white transition-colors whitespace-nowrap shrink-0 self-end sm:self-auto cursor-pointer"
+          >
+            <span>{t.studioHintCta}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+
+        <div className="flex items-center justify-center">
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-neon-cyan cursor-pointer transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>{t.backHome}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

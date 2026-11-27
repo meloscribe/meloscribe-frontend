@@ -7,7 +7,7 @@ export interface OutboundClickLog {
 
 const LOCAL_STORAGE_KEY = 'meloscribe_outbound_events';
 
-const getApiBase = () => {
+export const getApiBase = () => {
   if (typeof window !== 'undefined') {
     const h = window.location.hostname;
     if (h === 'localhost' || h === '127.0.0.1' || h.startsWith('192.168.') || h.startsWith('10.') || h.startsWith('172.')) {
@@ -16,6 +16,76 @@ const getApiBase = () => {
   }
   return import.meta.env.VITE_API_URL || 'https://api.meloscribe.dev';
 };
+
+export type ClickSurface = 'map_inspector' | 'gear_list' | 'library_teaser';
+export type StudioMode = 'full_setup' | 'budget_midi';
+export type StudioEventType = 'page_view' | 'mode_switch' | 'node_inspect' | 'acoustic_tip_open';
+
+export interface NativeClickTrackPayload {
+  slug: string;
+  partner: string;
+  target_url: string;
+  click_surface?: ClickSurface;
+  active_mode?: StudioMode;
+  source_page: string;
+}
+
+export interface StudioFunnelEventPayload {
+  event_type: StudioEventType;
+  item_slug?: string;
+  active_mode?: StudioMode;
+  source_page?: string;
+}
+
+function sendNonBlockingBeacon(endpoint: string, bodyObj: Record<string, unknown>): void {
+  try {
+    const url = `${getApiBase()}${endpoint}`;
+    const body = JSON.stringify(bodyObj);
+
+    if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+      const blob = new Blob([body], { type: 'application/json' });
+      if (navigator.sendBeacon(url, blob)) return;
+    }
+
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: true,
+    }).catch(() => {
+      // Non-blocking fail-safe
+    });
+  } catch {
+    // Non-blocking fail-safe
+  }
+}
+
+/**
+ * Logs privacy-first cookie-free Studio funnel events (page_view, mode_switch, node_inspect, acoustic_tip_open).
+ */
+export function trackStudioEvent(payload: StudioFunnelEventPayload): void {
+  sendNonBlockingBeacon('/api/track-studio-event', {
+    event_type: payload.event_type,
+    item_slug: payload.item_slug || undefined,
+    active_mode: payload.active_mode || undefined,
+    source_page: payload.source_page || (typeof window !== 'undefined' ? window.location.pathname : '/studio'),
+  });
+}
+
+/**
+ * Logs native affiliate clicks (e.g. Amazon direct links without /go/ redirect)
+ * via non-blocking sendBeacon / keepalive fetch to /api/track-click.
+ */
+export function trackAmazonClick(payload: NativeClickTrackPayload): void {
+  sendNonBlockingBeacon('/api/track-click', {
+    slug: payload.slug,
+    partner: payload.partner || 'amazon',
+    target_url: payload.target_url,
+    click_surface: payload.click_surface || 'gear_list',
+    active_mode: payload.active_mode || undefined,
+    source_page: payload.source_page || (typeof window !== 'undefined' ? window.location.pathname : '/studio'),
+  });
+}
 
 /**
  * Dispatches an outbound recommendation click asynchronously and non-blockingly.

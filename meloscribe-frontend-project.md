@@ -196,6 +196,12 @@ npm run dev
   - Bereinigung der Live-Datenbank: Bestehende Datensätze auf Oracle VM und lokal bereinigt (*Experience* & *River Flows in You* auf `completed`; *Aria Math* auf Interpret `C418`; *Welcome to the Black Parade* Rechtschreibkorrektur).
   - Backend Auto-Sync in `routes_public.py`: Beim Abruf und Erstellen von Vorschlägen gleicht auch das Backend automatisch gegen `songs.json` ab und fängt Dubletten mit Klammern- und Interpreten-Toleranz ab.
   - Social Proof Phrasing (Solo Creator): Leisten-Titel von formalem "Recently Arranged (Community Requests)" auf direkte Solo-Creator-Perspektive umgestellt: `"You Voted, I Arranged"` (DE: `"Von euch gewünscht – von mir arrangiert"`, FR: `"Vous avez voté, j'ai arrangé"`, ES: `"Ustedes votaron, yo lo arreglé"`, IT: `"Avete votato, l'ho arrangiato"`).
+- [x] **`/studio` (`/gear`, `/setup`) Interactive Gear Map, `/sheets/[slug]` Routing & `My Library` Context Bar (2026-11-27):**
+  - Legacy affiliate files (`affiliates.ts`, `PracticeGearStack.tsx`, `affiliateTracker.ts`) and old promo images purged.
+  - Navbar label updated across all 5 languages (`Gear` / `Equipment` / `Matériel` / `Equipo` / `Attrezzatura`, short mobile label `Gear`), route aliases `/gear` and `/setup` wired alongside `/studio`, `/sheets/[song-slug]` opens song checkout modals directly, and `Explore My Gear` link CTA updated in `Library.tsx`.
+  - `website/src/data/studioGear.json` & `website/src/pages/Studio.tsx` humanized across all 5 languages (`en`, `de`, `fr`, `es`, `it`) with zero AI clichés or leaked currency symbols (`Keysight` scales dynamically `~$20` / `~€18` / `~£16` alongside `StudioMapBlueprint.tsx`).
+  - Cookie-free first-party funnel & traffic source tracking (`?src=youtube`, `?src=library`, referrer fallback) wired through `outboundTracker.ts` (`/api/track-studio-event`, `/api/track-click`, `/go/earmaster?surface=...&mode=...&src=...`) with native Amazon links (`rel="noopener noreferrer sponsored"`).
+  - Main nav order: `Sheets | Suggestions | My Library | Gear`; footer cleaned to legal links only; `Suggest Song` copy replaced with timeless wish wording across all 5 languages.
 
 ## Active Blockers / Next Steps
 

@@ -72,12 +72,15 @@ const translations = {
     checkoutGate: 'Secure Checkout Gate',
     title: 'Unlock Sheet Music & Practice Assets',
     included: 'Included in this learning bundle:',
+    studioTitle: 'Interactive Practice Studio',
+    studioLibraryTag: 'My Library',
+    studioDesc: 'Auto-scrolling score, measure loops, speed control & count-in in',
     pdfTitle: 'Complete sheet music (PDF)',
     pdfDesc: 'Accurately transcribed piano sheets for printing or tablets.',
     midiTitle: 'High-Quality MIDI Files (Normal + Slow)',
     midiDesc: 'Load the MIDIs into Synthesia, your DAW, or your digital piano.',
     videoTitle: '2K HD Practice Videos',
-    videoDesc: 'Includes the original performance and a slowed-down version with a metronome track for easy practicing.',
+    videoDesc: 'Includes normal and slowed-down practice videos synced with the live score.',
     buttonPay: 'Secure Payment with Stripe',
     buttonOpening: 'Opening secure checkout...',
     errorLoad: 'The payment system could not be loaded. Please disable your adblocker and try again.',
@@ -90,19 +93,19 @@ const translations = {
     fullArrangementTitle: 'Full Arrangement',
     fullArrangementDesc: 'This learning package contains the complete arrangement of the song from start to finish.',
     packageIncludes: 'Package Includes:',
-    packageIncludesDesc: 'Piano Sheets (PDF) + MIDI Files (Normal/Slow) + HD Video Tutorials',
+    packageIncludesDesc: 'Interactive Practice Studio (My Library) + Piano Sheets (PDF) + MIDI Files (Normal/Slow) + Synced 2K HD Videos',
     fairTradeTitle: 'Free Sheet Music Pack',
-    fairTradeDesc: "Get the full arrangement (PDF + 2x MIDI + Practice Videos). We'll send the download link straight to your inbox and keep you posted on new releases.",
-    fairTradeSubmit: 'Send Download Link',
+    fairTradeDesc: "Unlock the Interactive Practice Studio (My Library) + full files (PDF + 2x MIDI + 2K HD Videos). We'll send your personal access link straight to your inbox and keep you posted on new releases.",
+    fairTradeSubmit: 'Send Access Link',
     fairTradeNotice: 'Unsubscribe anytime with 1 click. No spam, ever.',
     freeDownloadTitle: 'Free Sheet Music Pack',
-    freeDownloadDesc: "Get the full arrangement (PDF + 2x MIDI + Practice Videos). We'll send the download link straight to your inbox and keep you posted on new releases.",
+    freeDownloadDesc: "Unlock the Interactive Practice Studio (My Library) + full files (PDF + 2x MIDI + 2K HD Videos). We'll send your personal access link straight to your inbox and keep you posted on new releases.",
     freeDownloadEmailPlaceholder: 'Enter your email...',
-    freeDownloadSubmit: 'Send Download Link',
+    freeDownloadSubmit: 'Send Access Link',
     freeDownloadNotice: 'Unsubscribe anytime with 1 click. No spam, ever.',
-    freeDownloadSending: 'Sending download link...',
+    freeDownloadSending: 'Sending access link...',
     freeDownloadSuccessTitle: 'Check your inbox!',
-    freeDownloadSuccessDesc: 'We sent your confirmation and download link to {email}. Please check your inbox (and spam folder) to access your files.',
+    freeDownloadSuccessDesc: 'We sent your confirmation and access link to {email}. Confirm once to unlock the Interactive Practice Studio, My Library & all files.',
     freeDownloadConsent: 'I agree to receive the download link and occasional piano arrangement updates. You can unsubscribe anytime with one click.',
     freeDownloadTypoSuggestion: 'Did you mean {suggestion}?',
     freeDownloadInvalidEmail: 'Please enter a valid email address.',
@@ -174,12 +177,15 @@ const translations = {
     checkoutGate: 'Sicherer Checkout',
     title: 'Noten & Lernpakete freischalten',
     included: 'In diesem Lernpaket enthalten:',
+    studioTitle: 'Interaktives Practice Studio',
+    studioLibraryTag: 'Meine Bibliothek',
+    studioDesc: 'Mitlaufende Noten mit Takt-Loops, Tempo-Regler & Einzähler über',
     pdfTitle: 'Vollständige Noten (PDF)',
     pdfDesc: 'Präzise transkribierte Klaviernoten zum Ausdrucken oder für Tablets.',
     midiTitle: 'High-Quality MIDI-Dateien (Normal + Langsam)',
     midiDesc: 'Lade die MIDIs in Synthesia, deine DAW oder dein Digitalpiano.',
     videoTitle: '2K HD Übungsvideos',
-    videoDesc: 'Enthält die Originalversion und eine verlangsamte Version mit Metronom-Spur zum einfachen Üben.',
+    videoDesc: 'Enthält Performance- und Slow-Practice-Videos, synchronisiert mit dem Live-Score.',
     buttonPay: 'Sicher bezahlen mit Stripe',
     buttonOpening: 'Öffne sicheren Checkout...',
     errorLoad: 'Das Zahlungssystem konnte nicht geladen werden. Bitte deaktiviere deinen Werbeblocker und versuche es erneut.',
@@ -192,19 +198,19 @@ const translations = {
     fullArrangementTitle: 'Vollständiges Arrangement',
     fullArrangementDesc: 'Dieses Lernpaket beinhaltet das vollständige Arrangement des Songs von Anfang bis Ende.',
     packageIncludes: 'Inbegriffen im Paket:',
-    packageIncludesDesc: 'Klaviernoten (PDF) + MIDI-Dateien (Normal/Langsam) + HD-Video-Tutorials',
+    packageIncludesDesc: 'Interaktives Practice Studio (Meine Bibliothek) + Klaviernoten (PDF) + MIDI-Dateien (Normal/Langsam) + Synchronisierte 2K-HD-Videos',
     fairTradeTitle: 'Kostenloses Notenpaket',
-    fairTradeDesc: 'Hol dir das komplette Arrangement (PDF + 2x MIDI + Übe-Videos). Wir senden den Download-Link direkt in dein Postfach und halten dich über neue Releases auf dem Laufenden.',
-    fairTradeSubmit: 'Download-Link senden',
+    fairTradeDesc: 'Schalte das interaktive Practice Studio (Meine Bibliothek) + alle Dateien (PDF + 2x MIDI + 2K-HD-Videos) frei. Wir senden deinen Zugangslink direkt in dein Postfach und informieren dich über neue Releases.',
+    fairTradeSubmit: 'Zugangslink senden',
     fairTradeNotice: 'Jederzeit mit 1 Klick abmelden. Kein Spam, garantiert.',
     freeDownloadTitle: 'Kostenloses Notenpaket',
-    freeDownloadDesc: 'Hol dir das komplette Arrangement (PDF + 2x MIDI + Übe-Videos). Wir senden den Download-Link direkt in dein Postfach und halten dich über neue Releases auf dem Laufenden.',
+    freeDownloadDesc: 'Schalte das interaktive Practice Studio (Meine Bibliothek) + alle Dateien (PDF + 2x MIDI + 2K-HD-Videos) frei. Wir senden deinen Zugangslink direkt in dein Postfach und informieren dich über neue Releases.',
     freeDownloadEmailPlaceholder: 'E-Mail-Adresse eingeben...',
-    freeDownloadSubmit: 'Download-Link senden',
+    freeDownloadSubmit: 'Zugangslink senden',
     freeDownloadNotice: 'Jederzeit mit 1 Klick abmelden. Kein Spam, garantiert.',
-    freeDownloadSending: 'Download-Link wird gesendet...',
+    freeDownloadSending: 'Zugangslink wird gesendet...',
     freeDownloadSuccessTitle: 'Prüfe dein Postfach!',
-    freeDownloadSuccessDesc: 'Wir haben deinen Bestätigungs- und Download-Link an {email} gesendet. Bitte prüfe deinen Posteingang (und Spam-Ordner), um auf deine Dateien zuzugreifen.',
+    freeDownloadSuccessDesc: 'Wir haben deinen Bestätigungs- und Zugangslink an {email} gesendet. Nach 1 Klick sind das Practice Studio, Meine Bibliothek & alle Dateien für dich frei.',
     freeDownloadConsent: 'Ich stimme zu, den Download-Link und gelegentliche Updates zu neuen Klavier-Arrangements zu erhalten. Eine Abmeldung ist jederzeit mit einem Klick möglich.',
     freeDownloadTypoSuggestion: 'Meintest du {suggestion}?',
     freeDownloadInvalidEmail: 'Bitte gib eine gültige E-Mail-Adresse ein.',
@@ -276,12 +282,15 @@ const translations = {
     checkoutGate: 'Paiement Sécurisé',
     title: 'Débloquer les partitions et ressources',
     included: 'Inclus dans ce pack d\'apprentissage :',
+    studioTitle: 'Studio de pratique interactif',
+    studioLibraryTag: 'Ma Bibliothèque',
+    studioDesc: 'Partitions défilantes avec boucles, tempo et décompte dans',
     pdfTitle: 'Partitions complètes (PDF)',
     pdfDesc: 'Partitions de piano précisément transcrites pour impression ou tablettes.',
     midiTitle: 'Fichiers MIDI haute qualité (Normal + Lent)',
     midiDesc: 'Chargez les fichiers MIDI dans Synthesia, votre DAW ou votre piano numérique.',
     videoTitle: 'Vidéos de pratique 2K HD',
-    videoDesc: 'Comprend la performance originale et une version ralentie avec une piste de métronome pour s\'entraîner facilement.',
+    videoDesc: 'Inclut les vidéos normale et ralentie synchronisées avec la partition live.',
     buttonPay: 'Paiement sécurisé avec Stripe',
     buttonOpening: 'Ouverture du paiement sécurisé...',
     errorLoad: 'Le système de paiement n\'a pas pu être chargé. Veuillez désactiver votre bloqueur de publicité et réessayer.',
@@ -294,19 +303,19 @@ const translations = {
     fullArrangementTitle: 'Arrangement Complet',
     fullArrangementDesc: 'Ce pack d\'apprentissage contient l\'arrangement complet de la chanson du début à la fin.',
     packageIncludes: 'Inclus dans le pack :',
-    packageIncludesDesc: 'Partitions de piano (PDF) + Fichiers MIDI (Normal/Lent) + Tutoriels vidéo HD',
+    packageIncludesDesc: 'Practice Studio interactif (Ma Bibliothèque) + Partitions de piano (PDF) + Fichiers MIDI (Normal/Lent) + Vidéos 2K HD synchronisées',
     fairTradeTitle: 'Pack de Partitions Gratuites',
-    fairTradeDesc: "Obtenez l'arrangement complet (PDF + 2x MIDI + Vidéos d'entraînement). Nous vous envoyons le lien de téléchargement directement par e-mail et vous tenons informé des nouveautés.",
-    fairTradeSubmit: 'Envoyer le lien de téléchargement',
+    fairTradeDesc: "Débloquez le Practice Studio interactif (Ma Bibliothèque) + tous les fichiers (PDF + 2x MIDI + Vidéos 2K HD). Nous vous envoyons votre lien d'accès par e-mail et vous tenons informé des nouveautés.",
+    fairTradeSubmit: 'Recevoir le lien d’accès',
     fairTradeNotice: 'Désinscription en 1 clic à tout moment. Garanti sans spam.',
     freeDownloadTitle: 'Pack de Partitions Gratuites',
-    freeDownloadDesc: "Obtenez l'arrangement complet (PDF + 2x MIDI + Vidéos d'entraînement). Nous vous envoyons le lien de téléchargement directement par e-mail et vous tenons informé des nouveautés.",
+    freeDownloadDesc: "Débloquez le Practice Studio interactif (Ma Bibliothèque) + tous les fichiers (PDF + 2x MIDI + Vidéos 2K HD). Nous vous envoyons votre lien d'accès par e-mail et vous tenons informé des nouveautés.",
     freeDownloadEmailPlaceholder: 'Entrez votre e-mail...',
-    freeDownloadSubmit: 'Envoyer le lien de téléchargement',
+    freeDownloadSubmit: 'Recevoir le lien d’accès',
     freeDownloadNotice: 'Désinscription en 1 clic à tout moment. Garanti sans spam.',
     freeDownloadSending: 'Envoi du lien en cours...',
     freeDownloadSuccessTitle: 'Vérifiez votre boîte de réception !',
-    freeDownloadSuccessDesc: 'Nous avons envoyé votre confirmation et lien de téléchargement à {email}. Veuillez vérifier votre boîte de réception (et vos spams) pour accéder à vos fichiers.',
+    freeDownloadSuccessDesc: 'Nous avons envoyé votre lien de confirmation et d’accès à {email}. Confirmez en 1 clic pour ouvrir le Practice Studio, Ma Bibliothèque et vos fichiers.',
     freeDownloadConsent: 'J\'accepte de recevoir le lien de téléchargement et des informations occasionnelles sur les arrangements de piano. Vous pouvez vous désabonner à tout moment en un clic.',
     freeDownloadTypoSuggestion: 'Vouliez-vous dire {suggestion} ?',
     freeDownloadInvalidEmail: 'Veuillez saisir une adresse e-mail valide.',
@@ -378,12 +387,15 @@ const translations = {
     checkoutGate: 'Pago Seguro',
     title: 'Desbloquear partituras y recursos',
     included: 'Incluido en este paquete de aprendizaje:',
+    studioTitle: 'Estudio de práctica interactivo',
+    studioLibraryTag: 'Mi Biblioteca',
+    studioDesc: 'Partituras con desplazamiento, bucles, velocidad y conteo en',
     pdfTitle: 'Partituras completas (PDF)',
     pdfDesc: 'Partituras de piano transcritas con precisión para imprimir o usar en tabletas.',
     midiTitle: 'Archivos MIDI de alta calidad (Normal + Lento)',
     midiDesc: 'Carga los MIDIs en Synthesia, tu DAW o tu piano digital.',
     videoTitle: 'Videos de práctica 2K HD',
-    videoDesc: 'Incluye la interpretación original y una versión más lenta con pista de metrónomo para practicar fácilmente.',
+    videoDesc: 'Incluye vídeos a velocidad normal y lenta sincronizados con la partitura en vivo.',
     buttonPay: 'Pago seguro con Stripe',
     buttonOpening: 'Abriendo pago seguro...',
     errorLoad: 'No se pudo cargar el sistema de pago. Desactiva tu bloqueador de anuncios e inténtalo de nuevo.',
@@ -396,19 +408,19 @@ const translations = {
     fullArrangementTitle: 'Arreglo Completo',
     fullArrangementDesc: 'Este paquete de aprendizaje contiene el arreglo completo de la canción de principio a fin.',
     packageIncludes: 'Incluido en el paquete:',
-    packageIncludesDesc: 'Partituras de piano (PDF) + Archivos MIDI (Normal/Lento) + Tutoriales en video HD',
+    packageIncludesDesc: 'Practice Studio interactivo (Mi Biblioteca) + Partituras de piano (PDF) + Archivos MIDI (Normal/Lento) + Videos 2K HD sincronizados',
     fairTradeTitle: 'Pack de Partituras Gratis',
-    fairTradeDesc: 'Consigue el arreglo completo (PDF + 2x MIDI + Vídeos de práctica). Te enviamos el enlace de descarga directo a tu correo y te avisamos de nuevos lanzamientos.',
-    fairTradeSubmit: 'Enviar enlace de descarga',
+    fairTradeDesc: 'Desbloquea el Practice Studio interactivo (Mi Biblioteca) + todos los archivos (PDF + 2x MIDI + Vídeos 2K HD). Te enviamos tu enlace personal por correo y te avisamos de nuevos lanzamientos.',
+    fairTradeSubmit: 'Enviar enlace de acceso',
     fairTradeNotice: 'Cancela tu suscripción con 1 clic en cualquier momento. Cero spam.',
     freeDownloadTitle: 'Pack de Partituras Gratis',
-    freeDownloadDesc: 'Consigue el arreglo completo (PDF + 2x MIDI + Vídeos de práctica). Te enviamos el enlace de descarga directo a tu correo y te avisamos de nuevos lanzamientos.',
+    freeDownloadDesc: 'Desbloquea el Practice Studio interactivo (Mi Biblioteca) + todos los archivos (PDF + 2x MIDI + Vídeos 2K HD). Te enviamos tu enlace personal por correo y te avisamos de nuevos lanzamientos.',
     freeDownloadEmailPlaceholder: 'Introduce tu correo...',
-    freeDownloadSubmit: 'Enviar enlace de descarga',
+    freeDownloadSubmit: 'Enviar enlace de acceso',
     freeDownloadNotice: 'Cancela tu suscripción con 1 clic en cualquier momento. Cero spam.',
-    freeDownloadSending: 'Enviando enlace de descarga...',
+    freeDownloadSending: 'Enviando enlace de acceso...',
     freeDownloadSuccessTitle: '¡Revisa tu bandeja de entrada!',
-    freeDownloadSuccessDesc: 'Hemos enviado tu confirmación y enlace de descarga a {email}. Revisa tu bandeja de entrada (y la carpeta de spam) para acceder a tus archivos.',
+    freeDownloadSuccessDesc: 'Hemos enviado tu enlace de confirmación a {email}. Confirma una vez para abrir el Practice Studio, Mi Biblioteca y tus archivos.',
     freeDownloadConsent: 'Acepto recibir el enlace de descarga y actualizaciones ocasionales sobre arreglos de piano. Puedes darte de baja en cualquier momento con un solo clic.',
     freeDownloadTypoSuggestion: '¿Quisiste decir {suggestion}?',
     freeDownloadInvalidEmail: 'Por favor ingresa un correo electrónico válido.',
@@ -480,12 +492,15 @@ const translations = {
     checkoutGate: 'Pagamento Sicuro',
     title: 'Sblocca gli spartiti e le risorse',
     included: 'Incluso in questo pacchetto di apprendimento:',
+    studioTitle: 'Studio di pratica interattivo',
+    studioLibraryTag: 'La mia libreria',
+    studioDesc: 'Spartiti scorrevoli con loop, velocità e conteggio su',
     pdfTitle: 'Spartiti completi (PDF)',
     pdfDesc: 'Spartiti per pianoforte trascritti con precisione per la stampa o tablet.',
     midiTitle: 'File MIDI di alta qualità (Normale + Lento)',
     midiDesc: 'Carica i MIDI in Synthesia, nella tua DAW o sul tuo pianoforte digitale.',
     videoTitle: 'Video di pratica 2K HD',
-    videoDesc: 'Include l\'esecuzione originale e una versione rallentata con traccia metronomo per esercitarsi facilmente.',
+    videoDesc: 'Include video a velocità normale e rallentata sincronizzati con lo spartito live.',
     buttonPay: 'Pagamento sicuro con Stripe',
     buttonOpening: 'Apertura del pagamento sicuro...',
     errorLoad: 'Il sistema di pagamento non può essere caricato. Disattiva il blocco degli annunci e riprova.',
@@ -498,19 +513,19 @@ const translations = {
     fullArrangementTitle: 'Arrangiamento Completo',
     fullArrangementDesc: 'Questo pacchetto di apprendimento contiene l\'arrangiamento completo della canzone dall\'inizio alla fine.',
     packageIncludes: 'Incluso nel pacchetto:',
-    packageIncludesDesc: 'Spartiti per pianoforte (PDF) + File MIDI (Normale/Lento) + Video tutorial HD',
+    packageIncludesDesc: 'Practice Studio interattivo (La mia libreria) + Spartiti per pianoforte (PDF) + File MIDI (Normale/Lento) + Video 2K HD sincronizzati',
     fairTradeTitle: 'Pacchetto Spartiti Gratuiti',
-    fairTradeDesc: "Ottieni l'arrangiamento completo (PDF + 2x MIDI + Video di pratica). Inviamo il link di download direttamente nella tua casella e ti aggiorniamo sulle nuove uscite.",
-    fairTradeSubmit: 'Invia link di download',
+    fairTradeDesc: "Sblocca il Practice Studio interattivo (La mia libreria) + tutti i file (PDF + 2x MIDI + Video 2K HD). Inviamo il tuo link di accesso personale nella tua casella e ti aggiorniamo sulle nuove uscite.",
+    fairTradeSubmit: 'Invia link di accesso',
     fairTradeNotice: 'Disiscriviti in qualsiasi momento con 1 clic. Zero spam.',
     freeDownloadTitle: 'Pacchetto Spartiti Gratuiti',
-    freeDownloadDesc: "Ottieni l'arrangiamento completo (PDF + 2x MIDI + Video di pratica). Inviamo il link di download direttamente nella tua casella e ti aggiorniamo sulle nuove uscite.",
+    freeDownloadDesc: "Sblocca il Practice Studio interattivo (La mia libreria) + tutti i file (PDF + 2x MIDI + Video 2K HD). Inviamo il tuo link di accesso personale nella tua casella e ti aggiorniamo sulle nuove uscite.",
     freeDownloadEmailPlaceholder: 'Inserisci la tua email...',
-    freeDownloadSubmit: 'Invia link di download',
+    freeDownloadSubmit: 'Invia link di accesso',
     freeDownloadNotice: 'Disiscriviti in qualsiasi momento con 1 clic. Zero spam.',
     freeDownloadSending: 'Invio link in corso...',
     freeDownloadSuccessTitle: 'Controlla la tua casella di posta!',
-    freeDownloadSuccessDesc: 'Abbiamo inviato la conferma e il link di download a {email}. Controlla la tua casella di posta (e la cartella spam) per accedere ai tuoi file.',
+    freeDownloadSuccessDesc: 'Abbiamo inviato il link di conferma e accesso a {email}. Conferma con 1 clic per aprire il Practice Studio, La mia libreria e tutti i file.',
     freeDownloadConsent: 'Accetto di ricevere il link di download e aggiornamenti occasionali sugli arrangiamenti per pianoforte. Puoi disiscriverti in qualsiasi momento con un clic.',
     freeDownloadTypoSuggestion: 'Intendevi {suggestion}?',
     freeDownloadInvalidEmail: 'Inserisci un indirizzo email valido.',
@@ -1022,16 +1037,27 @@ export default function PaddleModal({
     const pageStr = `${currentPdfPages} ${currentPdfPages === 1 ? 'Page' : 'Pages'}`;
     switch (activeLang) {
       case 'de':
-        return `Klaviernoten (${currentPdfPages} ${currentPdfPages === 1 ? 'Seite' : 'Seiten'} PDF) + MIDI-Dateien (Normal/Langsam) + HD-Video-Tutorials`;
+        return `Interaktives Practice Studio (Meine Bibliothek) + Klaviernoten (${currentPdfPages} ${currentPdfPages === 1 ? 'Seite' : 'Seiten'} PDF) + MIDI-Dateien (Normal/Langsam) + Synchronisierte 2K-HD-Videos`;
       case 'fr':
-        return `Partitions de piano (PDF ${currentPdfPages} ${currentPdfPages === 1 ? 'page' : 'pages'}) + Fichiers MIDI (Normal/Lent) + Tutoriels vidéo HD`;
+        return `Practice Studio interactif (Ma Bibliothèque) + Partitions de piano (PDF ${currentPdfPages} ${currentPdfPages === 1 ? 'page' : 'pages'}) + Fichiers MIDI (Normal/Lent) + Vidéos 2K HD synchronisées`;
       case 'es':
-        return `Partituras de piano (PDF de ${currentPdfPages} ${currentPdfPages === 1 ? 'página' : 'páginas'}) + Archivos MIDI (Normal/Lento) + Tutoriales en video HD`;
+        return `Practice Studio interactivo (Mi Biblioteca) + Partituras de piano (PDF de ${currentPdfPages} ${currentPdfPages === 1 ? 'página' : 'páginas'}) + Archivos MIDI (Normal/Lento) + Videos 2K HD sincronizados`;
       case 'it':
-        return `Spartiti per pianoforte (PDF di ${currentPdfPages} ${currentPdfPages === 1 ? 'pagina' : 'pagine'}) + File MIDI (Normale/Lento) + Video tutorial HD`;
+        return `Practice Studio interattivo (La mia libreria) + Spartiti per pianoforte (PDF di ${currentPdfPages} ${currentPdfPages === 1 ? 'pagina' : 'pagine'}) + File MIDI (Normale/Lento) + Video 2K HD sincronizzati`;
       case 'en':
       default:
-        return `Piano Sheets (${pageStr} PDF) + MIDI Files (Normal/Slow) + HD Video Tutorials`;
+        return `Interactive Practice Studio (My Library) + Piano Sheets (${pageStr} PDF) + MIDI Files (Normal/Slow) + Synced 2K HD Videos`;
+    }
+  };
+
+  /** Navigates via SPA popstate to /library and closes the checkout modal cleanly. */
+  const handleGoToLibrary = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    onClose();
+    if (typeof window !== 'undefined') {
+      window.history.pushState(null, '', '/library');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      window.scrollTo({ top: 0 });
     }
   };
 
@@ -1732,6 +1758,30 @@ export default function PaddleModal({
                   </div>
                 )}
 
+                {!isArrangeMe && (
+                  <div className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
+                    <div className="w-5 h-5 rounded-full bg-neon-cyan/15 border border-neon-cyan/40 flex items-center justify-center mt-0.5 flex-shrink-0">
+                      <Play className="w-3 h-3 text-neon-cyan fill-current ml-0.5" />
+                    </div>
+                    <div>
+                      <span className="font-semibold text-gray-900 dark:text-white">
+                        {t.studioTitle}
+                      </span>
+                      <p className="text-gray-500 dark:text-gray-500 text-xs mt-0.5">
+                        {t.studioDesc}{' '}
+                        <a
+                          href="/library"
+                          onClick={handleGoToLibrary}
+                          className="text-neon-cyan font-semibold underline decoration-neon-cyan/50 underline-offset-2 hover:text-white hover:decoration-white transition-colors cursor-pointer"
+                        >
+                          {t.studioLibraryTag}
+                        </a>
+                        .
+                      </p>
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
                   <div className="w-5 h-5 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 flex items-center justify-center mt-0.5 flex-shrink-0">
                     <FileText className="w-3.5 h-3.5 text-neon-cyan" />
@@ -2053,6 +2103,26 @@ export default function PaddleModal({
                     </div>
                   ) : (
                     <form onSubmit={handleFreeEmailSubmit} className="w-full space-y-4">
+                      {/* Mobile Only: Compact Package Summary incl. Practice Studio & My Library */}
+                      <div className="md:hidden w-full text-center bg-gray-50 dark:bg-dark-800/40 border border-gray-200 dark:border-dark-600/50 p-3 rounded-xl text-sm leading-relaxed">
+                        <p className="font-semibold text-gray-900 dark:text-white text-xs mb-1.5 uppercase tracking-wider">
+                          {t.packageIncludes}
+                        </p>
+                        <p className="text-xs font-semibold text-gray-900 dark:text-white mb-1">
+                          {t.studioTitle} <span className="text-gray-400">·</span>{' '}
+                          <a
+                            href="/library"
+                            onClick={handleGoToLibrary}
+                            className="text-neon-cyan underline decoration-neon-cyan/50 underline-offset-2 hover:text-white hover:decoration-white transition-colors cursor-pointer"
+                          >
+                            {t.studioLibraryTag}
+                          </a>
+                        </p>
+                        <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-relaxed">
+                          {getPackageIncludesDesc()}
+                        </p>
+                      </div>
+
                       {/* Eyebrow with Song Title as Visual Anchor & Headline */}
                       <div className="text-center">
                         <span className="inline-block text-[11px] font-bold tracking-widest text-neon-cyan uppercase drop-shadow-[0_0_8px_rgba(0,245,255,0.4)] mb-1">
@@ -2217,6 +2287,16 @@ export default function PaddleModal({
                     <div className="md:hidden w-full text-center bg-gray-50 dark:bg-dark-800/40 border border-gray-200 dark:border-dark-600/50 p-3 rounded-xl text-sm leading-relaxed">
                       <p className="font-semibold text-gray-900 dark:text-white text-xs mb-1.5 uppercase tracking-wider">
                         {t.packageIncludes}
+                      </p>
+                      <p className="text-xs font-semibold text-gray-900 dark:text-white mb-1">
+                        {t.studioTitle} <span className="text-gray-400">·</span>{' '}
+                        <a
+                          href="/library"
+                          onClick={handleGoToLibrary}
+                          className="text-neon-cyan underline decoration-neon-cyan/50 underline-offset-2 hover:text-white hover:decoration-white transition-colors cursor-pointer"
+                        >
+                          {t.studioLibraryTag}
+                        </a>
                       </p>
                       <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-relaxed">
                         {getPackageIncludesDesc()}

@@ -1,0 +1,357 @@
+{
+  "gear": [
+    {
+      "slug": "casio-px-870",
+      "mapNode": "piano",
+      "modes": ["full_setup"],
+      "isAffiliate": true,
+      "enabled": true,
+      "icon": "piano",
+      "categoryLabel": {
+        "en": "Digital Piano",
+        "de": "Digitalpiano",
+        "fr": "Piano numérique",
+        "es": "Piano digital",
+        "it": "Pianoforte digitale"
+      },
+      "ownedModel": "Casio Celviano AP-470",
+      "ownedStatus": "discontinued",
+      "title": "Casio Privia PX-870",
+      "note": {
+        "en": "I play and write my sheets on a Casio AP-470, which isn't sold new anymore. The Privia PX-870 has the exact same weighted keys, sound engine, and speaker power—just in a slimmer cabinet for the same price.",
+        "de": "Ich spiele und schreibe meine Noten auf einem Casio AP-470, das es neu nicht mehr gibt. Das Privia PX-870 hat dieselbe gewichtete Tastatur, Klangerzeugung und Lautsprecher – nur schmaler gebaut für denselben Preis.",
+        "fr": "Je joue et j'écris mes partitions sur un Casio AP-470, qui n'est plus fabriqué. Le Privia PX-870 garde le même toucher lourd, le même moteur sonore et les mêmes haut-parleurs, dans un meuble plus compact.",
+        "es": "Toco y escribo mis arreglos en un Casio AP-470, que ya no se fabrica. El Privia PX-870 lleva exactamente las mismas teclas contrapesadas, el mismo sonido y los mismos altavoces en un mueble más compacto.",
+        "it": "Suono e trascrivo su un Casio AP-470, che ormai non si trova più nuovo. Il Privia PX-870 ha gli stessi tasti pesati, lo stesso suono e gli stessi altoparlanti, solo in un mobile più compatto."
+      },
+      "connectedTo": ["pc_software", "interface"],
+      "amazonUrl": "https://www.amazon.com/Casio-PX-870-Privia-Digital-Black/dp/B074FTLNK3?crid=25IE0Z2EYJPVY&dib=eyJ2IjoiMSJ9.wuSa5KFJimQMwacMP99lnohWYG85eEG1KoYo755bO0oG6t8vkOFfIT_K9ZrIt5OTvQs7ynrr3IKWZT0ja04AtKLl3Wa7cMJbtaRB2k3xzC6b4ioOCJv1U3Cjb8p9uGTosfGbmQr4aPZEToVTojMO4avCNyE5ARvgTV3wtAsJTmerGihkCWjogdEzOjo6XlLk87V6EgWJ_4yIBVrzPLl2HI4dLIzxZEarNspm5SX-EGp1Cgd_ozhCikuHBeT51ltat8Q9a4Ak99_HP9J-uGvN9xf0m53YSeJ992pB3Yixfnk.MrvRNtM0wQUoOYMWKsJMc5AkD6iI6kHyTiQ13uYa54E&dib_tag=se&keywords=Casio%2BPrivia%2BPX-870&qid=1795801017&sprefix=casio%2Bprivia%2Bpx-870%2Caps%2C339&sr=8-5&th=1&linkCode=ll2&tag=meloscribe-20&linkId=070e3aafac7ff4ff262cfb43af36b45a&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "thomann": {
+        "enabled": false,
+        "slug": "thomann-casio-px870",
+        "targetUrl": ""
+      }
+    },
+    {
+      "slug": "m-audio-keystation-88",
+      "mapNode": "piano",
+      "modes": ["budget_midi"],
+      "isAffiliate": true,
+      "enabled": true,
+      "icon": "piano",
+      "categoryLabel": {
+        "en": "88-Key USB MIDI Controller",
+        "de": "88-Tasten USB-MIDI-Keyboard",
+        "fr": "Clavier maître USB 88 touches",
+        "es": "Teclado controlador MIDI USB 88",
+        "it": "Tastiera controller USB MIDI 88"
+      },
+      "title": "M-Audio Keystation 88 MK3",
+      "note": {
+        "en": "Don't need built-in speakers? If you play plugged straight into your PC with VSTs or my Practice Studio, a simple 88-key USB keyboard saves you a ton of money. Just keep in mind the keys are semi-weighted (lighter than a real piano), and grab a sustain pedal with it.",
+        "de": "Du brauchst keine eingebauten Lautsprecher? Wenn du eh direkt am PC mit VSTs oder dem Practice Studio übst, sparst du mit einem 88-Tasten-USB-Keyboard ordentlich Geld. Bedenke nur: Die Tasten sind halbgewichtet (leichter als beim echten Klavier) – und bestell direkt ein Sustain-Pedal dazu.",
+        "fr": "Pas besoin d'enceintes intégrées ? Si tu joues directement sur ton PC avec des VST ou mon Practice Studio, un clavier USB 88 touches simple te fait économiser gros. Sache juste que le toucher est semi-lesté (plus léger qu'un vrai piano) et qu'il te faudra une pédale de sustain.",
+        "es": "¿No necesitas altavoces integrados? Si vas a tocar conectado al PC con VSTs o con mi Practice Studio, un teclado USB de 88 teclas te ahorra bastante dinero. Eso sí, sus teclas son semicontrapesadas (más blandas que un piano real) y necesitas comprar el pedal aparte.",
+        "it": "Non ti servono casse integrate? Se suoni collegato al PC con i VST o con il mio Practice Studio, una tastiera USB a 88 tasti ti fa risparmiare parecchio. Tieni solo conto che i tasti sono semipesati (più leggeri di un piano vero) e va abbinato un pedale sustain."
+      },
+      "connectedTo": ["pedal", "pc_software", "interface"],
+      "amazonUrl": "https://www.amazon.com/M-Audio-Keystation-88-MK3-Synthesizers/dp/B08HDCY2D3?crid=RYV0Q3Y6XZ95&dib=eyJ2IjoiMSJ9.aBoRT6PG0yNJ26Jiy2EX0DtN1oqYu-z0btFD0JallDqyM3c4iMiUXUG4YKA2LXDQwJ0XHCZq5gjBgCOwQO87mhC7i-rL96PbbR25-PMzrCjY5TMz8Ljn2MhzPHbYK81tP8C9wcFky6kEkJXw5fqPFa0EeGs1DfEl_cfKMmynMApiebo1MT2fhLUoluPrGe_ACcFfqnETJ7E1iJmm3oSFIF0QS4w-d3sFMpCqvh8Iv2Xw77johhqxo1g0bWobEyFB0z0yy6N2r7wkViULswIwwca-iCQw_VyNuM50UVRuq4.zCuXqfKltECVIBFYvW9XA2rupINg5rYmHbCQzdBLy5w&dib_tag=se&keywords=M-Audio%2BKeystation%2B88%2BMK3&qid=1795801164&sprefix=m-audio%2Bkeystation%2B88%2Bmk3%2Caps%2C283&sr=8-1&th=1&linkCode=ll2&tag=meloscribe-20&linkId=6e92cd5f593c7f713c4cccb6cec8fba4&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "thomann": {
+        "enabled": false,
+        "slug": "thomann-keystation-88",
+        "targetUrl": ""
+      }
+    },
+    {
+      "slug": "m-audio-sp2-pedal",
+      "mapNode": "pedal",
+      "modes": ["budget_midi"],
+      "isAffiliate": true,
+      "enabled": true,
+      "icon": "cable",
+      "categoryLabel": {
+        "en": "Sustain Pedal",
+        "de": "Sustain-Pedal",
+        "fr": "Pédale de sustain",
+        "es": "Pedal de sustain",
+        "it": "Pedale sustain"
+      },
+      "title": "M-Audio SP-2 Universal Sustain Pedal",
+      "note": {
+        "en": "USB keyboards almost never ship with a sustain pedal, and honestly you can't play real piano pieces without one. This metal pedal feels like an acoustic upright pedal, stays put on the floor, and has a polarity switch so it works on any keyboard.",
+        "de": "Bei USB-Keyboards liegt fast nie ein Pedal dabei – ohne Sustain kannst du echte Klavierstücke aber vergessen. Dieses Metallpedal fühlt sich an wie beim richtigen Klavier, rutscht auf dem Boden nicht weg und passt dank Polaritätsschalter an jedes Keyboard.",
+        "fr": "Les claviers USB sont presque toujours vendus sans pédale, alors qu'aucun morceau de piano ne sonne sans sustain. Celle-ci est en métal, bien lourde, ne glisse pas sur le sol et son switch de polarité la rend compatible avec n'importe quel clavier.",
+        "es": "Casi ningún teclado USB trae pedal incluido, y sin sustain no puedes tocar piezas de piano de verdad. Este pedal metálico tiene el peso y tacto de un piano acústico, no se mueve del sitio y lleva selector de polaridad para cualquier teclado.",
+        "it": "Le tastiere USB arrivano quasi sempre senza pedale, ma senza sustain i brani per piano non suonano proprio. Questo in metallo ha la risposta di un vero pianoforte, non scivola e grazie all'interruttore di polarità va bene su qualsiasi tastiera."
+      },
+      "connectedTo": ["piano"],
+      "amazonUrl": "https://www.amazon.com/M-Audio-SP-2-Universal-Electronic-Keyboards/dp/B00063678K?crid=3F3STA4HRKXIU&dib=eyJ2IjoiMSJ9.rN2glWwv3NfyzqZFx1rEwWkziXBHuLF5EojUtDw0Hg-IAFDEPaIjf_Uua6Je357JsC79Lh3lKoAnECCSjASFqJH808zjopvRkxQjdHPaI9dDge6fJ2zRr2ouIX2J5_gIR4YaBIZl8wLbmHlZGm44Ej4Qyx4nAm4aH6VL9KC6jOXR0mDkWP7rgaboI8JRM51Qm9-ShRovn05SYN2IVuNWhggth3IHMIZGUNWlFzy2PZNLSFTmxXF4MOdyXoE6W7N1GpoiVEmUCdw1Mc7LmIe96wxcfUo5fK60RMEmSvVFdok.K_f8f_weINV8e1pX97AJgvjdDocats32KsVCPerzZbI&dib_tag=se&keywords=M-Audio%2BSP-2%2Bpedal&qid=1795802084&sprefix=m-audio%2Bsp-2%2Bped%2Caps%2C274&sr=8-1&th=1&linkCode=ll2&tag=meloscribe-20&linkId=cca78a80f2ea8d34d04d5723806d326e&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "thomann": {
+        "enabled": false,
+        "slug": "thomann-sp2-pedal",
+        "targetUrl": ""
+      }
+    },
+    {
+      "slug": "focusrite-scarlett-2i2",
+      "mapNode": "interface",
+      "modes": ["full_setup", "budget_midi"],
+      "isAffiliate": true,
+      "enabled": true,
+      "icon": "sliders",
+      "categoryLabel": {
+        "en": "USB-C Audio Interface",
+        "de": "USB-C Audio-Interface",
+        "fr": "Interface audio USB-C",
+        "es": "Interfaz de audio USB-C",
+        "it": "Interfaccia audio USB-C"
+      },
+      "ownedModel": "M-Audio AIR 192|4",
+      "ownedStatus": "discontinued",
+      "title": "Focusrite Scarlett 2i2 (4th Gen)",
+      "note": {
+        "en": "On my desk I have an old M-Audio AIR 192|4 so VST pianos play with zero delay and plug cleanly into my speakers. Since M-Audio discontinued that model, the Scarlett 2i2 (4th Gen) is the reliable modern go-to with stable Windows and Mac drivers.",
+        "de": "Auf meinem Tisch steht ein älteres M-Audio AIR 192|4, damit VST-Pianos ohne spürbare Verzögerung laufen und sauber in die Boxen gehen. Da es nicht mehr gebaut wird, ist das Scarlett 2i2 (4. Gen.) die beste aktuelle Alternative mit stabilen Treibern.",
+        "fr": "Sur mon bureau j'ai une ancienne M-Audio AIR 192|4 pour jouer mes pianos virtuels sans décalage et sortir proprement sur mes enceintes. Comme elle ne se fait plus, la Scarlett 2i2 (4e gén.) est le choix sûr aujourd'hui avec des pilotes stables.",
+        "es": "En mi mesa uso una M-Audio AIR 192|4 antigua para tocar pianos virtuales sin retardo y conectar los altavoces sin ruidos. Como ya está descatalogada, la Scarlett 2i2 (4.ª gen.) es la opción más fiable hoy en día por sus drivers.",
+        "it": "Sulla scrivania ho una vecchia M-Audio AIR 192|4 per suonare i piano VST senza ritardo e mandare un segnale pulito alle casse. Siccome è uscita di produzione, oggi la Scarlett 2i2 (4ª gen.) è la scelta più affidabile."
+      },
+      "connectedTo": ["monitors", "cables", "pc_software"],
+      "amazonUrl": "https://www.amazon.com/Focusrite-Scarlett-USB-C-Audio-Interface/dp/B0C5JRTS3Y?crid=348SWIL4PXJXG&dib=eyJ2IjoiMSJ9.24a4_EfL0sZR-B4ZqgjPjhtlqWH40K-ddYYUrNBaNhRXJ4Ez4I2fqdtvu7U59f2CUW5WioQNkmvfgXNsDGulnLUFaJ6hFIZdq_oIidfLt6dA7lsGEE2fqlcVf6-zOaSmQxdchF0AR4MBvYOfvT5nlY1pI_qq3fT4gO755GkzWaUbRA0lj24OwE7ZwMJ9DzekfAPLFeZ7VVFY2JBrkxUc3Dn31p61SLda0tE1R6VA6CzpeqvVOp_i4PwWn3rLAG7sbQzN6PdUB4-UN9QW2OGxD-X4giN-PrM50ztWDOtZ6cc.G5u5gkfaHlIx5-ScnEI5NRuv1socPxN9PP6jVNm9oxg&dib_tag=se&keywords=Focusrite%2BScarlett%2B2i2%2B(4th%2BGen)&qid=1795801689&sprefix=focusrite%2Bscarlett%2B2i2%2B4th%2Bgen%2B%2Caps%2C323&sr=8-7&th=1&linkCode=ll2&tag=meloscribe-20&linkId=eb3f5181888b2ab78a94af4fdb5feb20&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "thomann": {
+        "enabled": false,
+        "slug": "thomann-scarlett-2i2",
+        "targetUrl": ""
+      }
+    },
+    {
+      "slug": "presonus-eris-e5",
+      "mapNode": "monitors",
+      "modes": ["full_setup", "budget_midi"],
+      "isAffiliate": true,
+      "enabled": true,
+      "icon": "speaker",
+      "categoryLabel": {
+        "en": "Near-Field Studio Monitors",
+        "de": "Nahfeld-Studiomonitore",
+        "fr": "Enceintes de monitoring",
+        "es": "Monitores de estudio cercanos",
+        "it": "Monitor da studio near-field"
+      },
+      "ownedModel": "PreSonus Eris E5 XT",
+      "ownedStatus": "discontinued",
+      "title": "PreSonus Eris E5 Pair (5.25\")",
+      "note": {
+        "en": "I listen, practice, and mix strictly on speakers—I hate practicing in headphones. I use the older Eris E5 XT pair; since those were discontinued, this goes to PreSonus's current 5.25\" monitor pair.",
+        "de": "Ich übe und mische ausschließlich über Boxen – mit Kopfhörern werde ich am Klavier nicht warm. Bei mir stehen noch die älteren Eris E5 XT; weil es die nicht mehr gibt, führt der Link zum aktuellen 5,25\"-Nachfolgepaar.",
+        "fr": "Je joue et je règle mes sons uniquement sur enceintes – impossible pour moi de m'entraîner au casque. J'utilise une paire d'Eris E5 XT ; comme le modèle a été remplacé, ce lien pointe vers la paire 5,25\" actuelle de PreSonus.",
+        "es": "Practico y mezclo siempre con altavoces, nunca me ha gustado estudiar con auriculares. Yo tengo los antiguos Eris E5 XT; como los retiraron, este enlace va directo a la pareja actual de 5,25\" de PreSonus.",
+        "it": "Studio e sistemo i suoni solo dalle casse, odio suonare con le cuffie. Io uso la vecchia coppia Eris E5 XT; siccome non la producono più, questo link porta al modello attuale da 5,25\" di PreSonus."
+      },
+      "connectedTo": ["cables", "interface"],
+      "amazonUrl": "https://www.amazon.com/PreSonus-2-Way-Field-Studio-Monitors/dp/B0GT2JFDD1?crid=4ZO2DSCWJ3UT&dib=eyJ2IjoiMSJ9.qWv5SWhSh_sME0ZvMhzeHkRgWZMsVXIphPIJHwC2Q4Dr4coa01DLcfwmWxPg0VsZHemB1FVWXbIlvWe3ADvHWRBnK3hzP1eRs-B5AmLKxVMe9XPjEvSCfyI9ij_fs-aATBqUhqh5TlMZYfK1u3mKxAMDY3VyBIeSRQwCTXj3OQgY-5T7Eptbuk99kv3zei2lQsL7Ygiyhk6seCy3NxSvY19Ap6IWPtB2i3fcgwtMhqA4TpxNqkAHx3v8DFBXo6O2vzO0WG2TlzerZDjeKY3OFuXubXCPn3xFpQeSPWw7UCI.Q05vBguV6Q4xn_-r66uWzAh9dPhycdOrfXKQT55fkDE&dib_tag=se&keywords=PreSonus%2BEris%2BE5%2BXT&qid=1795800604&sprefix=presonus%2Beris%2Be5%2Bxt%2Caps%2C349&sr=8-9&th=1&linkCode=ll2&tag=meloscribe-20&linkId=e193e01284c2b448ad9790cd0f8a2c4e&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "thomann": {
+        "enabled": false,
+        "slug": "thomann-eris-e5",
+        "targetUrl": ""
+      }
+    },
+    {
+      "slug": "hosa-css-202-cables",
+      "mapNode": "cables",
+      "modes": ["full_setup", "budget_midi"],
+      "isAffiliate": true,
+      "enabled": true,
+      "icon": "cable",
+      "categoryLabel": {
+        "en": "Signal Path Wiring",
+        "de": "Signalweg-Verkabelung",
+        "fr": "Câblage audio symétrique",
+        "es": "Cableado balanceado",
+        "it": "Cablaggio bilanciato"
+      },
+      "title": "Hosa CSS-202 Dual 1/4\" TRS Balanced Cable (2m)",
+      "note": {
+        "en": "Audio speakers come out of the box without audio cables. One dual balanced TRS lead hooks up both left and right monitors to your interface without buzzing.",
+        "de": "Studiomonitore kommen ab Werk ohne Audiokabel im Karton. Ein einziges symmetrisches Doppel-TRS-Kabel verbindet linke und rechte Box sauber mit dem Interface – ganz ohne Brummen.",
+        "fr": "Les enceintes de studio sont livrées sans aucun câble audio. Ce double câble TRS symétrique branche tes deux côtés gauche et droite proprement à l'interface sans bruit parasite.",
+        "es": "Las cajas de estudio vienen sin cables en la caja. Con un único cable doble TRS balanceado conectas el lado izquierdo y derecho a tu interfaz sin ningún zumbido.",
+        "it": "I monitor da studio arrivano senza cavi audio nella scatola. Con un solo cavo doppio TRS bilanciato colleghi cassa destra e sinistra all'interfaccia senza alcun ronzio."
+      },
+      "connectedTo": ["interface", "monitors"],
+      "amazonUrl": "https://www.amazon.com/Hosa-CSS-202-Stereo-Interconnect-Meters/dp/B000068O1G?crid=1CPO7MV78O6T7&dib=eyJ2IjoiMSJ9.c_OK5xTHzp0sc8cD7X3HHyWKsHQA98H9pmrzcKInymIigazex5h41RoMiLa33KnO5rJkoFFn2sW97SoJAwpbso-_gszhRh5VmvDIV7qnwm36l1lzvyf42ELOtq5uHyL9fiWmvodZsg3GjBbiBjyS2nxvpVxUUZNWnnOQ-tRnH_3pNJjOEBFMMPC3vk16tEQTEwutxraFt-83Wx5gn0mtFvCdX-Eok3-bYj9VxO2XzHMYtFXOL2tYxlREk-B-TRaBEYWWAdcIYZ_l5Zh1Bl2Ts_ny1YT3Ji18TZ9bs1M5cZM.0WUg4JFPJC1OJuXisLW_As1irYWZWF4dIPq7GV38ky0&dib_tag=se&keywords=1%2F4%2BTRS%2Bto%2B1%2F4%2BTRS%2Bbalanced%2Bcable%2B2%2Bpack&nsdOptOutParam=true&qid=1795801841&sprefix=1%2F4%2Btrs%2Bto%2B1%2F4%2Btrs%2Bbalanced%2Bcable%2B2%2Bpack%2Caps%2C337&sr=8-18&th=1&linkCode=ll2&tag=meloscribe-20&linkId=8005c04789470bb212a0c57f7027688f&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+      "thomann": {
+        "enabled": false,
+        "slug": "thomann-trs-cables",
+        "targetUrl": ""
+      }
+    },
+    {
+      "slug": "earmaster",
+      "mapNode": "pc_software",
+      "modes": ["full_setup", "budget_midi"],
+      "isAffiliate": true,
+      "enabled": true,
+      "icon": "ear",
+      "categoryLabel": {
+        "en": "Ear Training & Sight-Reading",
+        "de": "Gehörbildung & Vom-Blatt-Spielen",
+        "fr": "Oreille musicale & déchiffrage",
+        "es": "Educación auditiva y lectura",
+        "it": "Ear training e lettura a prima vista"
+      },
+      "title": "EarMaster",
+      "anchorTitle": "EarMaster — Ear Training & Sight-Singing",
+      "note": {
+        "en": "Every arrangement I write starts by ear. If you actually want to pick up melodies and chords on your own instead of copying falling notes, training intervals and sight-reading in EarMaster helps a lot.",
+        "de": "Jedes meiner Arrangements entsteht komplett nach Gehör. Wenn du irgendwann selbst Melodien und Akkorde heraushören willst statt nur fallende Balken nachzudrücken, bringt dir Intervall- und Gehörtraining mit EarMaster richtig viel.",
+        "fr": "Tous mes arrangements sont faits à l'oreille. Si tu veux vraiment apprendre à retrouver les accords et mélodies par toi-même plutôt que suivre des barres qui tombent, travailler ton oreille avec EarMaster change tout.",
+        "es": "Todos mis arreglos los saco de oído. Si quieres empezar a sacar melodías y acordes por tu cuenta sin depender siempre de barritas que caen, entrenar el oído y los intervalos con EarMaster ayuda muchísimo.",
+        "it": "Tutti i miei arrangiamenti nascono a orecchio. Se vuoi imparare davvero a riconoscere accordi e melodie da solo invece di seguire solo barrette che cadono, allenarti con EarMaster fa la differenza."
+      },
+      "connectedTo": ["piano"],
+      "goSlug": "earmaster",
+      "partner": "earmaster",
+      "ctaLabel": {
+        "en": "Try EarMaster",
+        "de": "EarMaster testen",
+        "fr": "Tester EarMaster",
+        "es": "Probar EarMaster",
+        "it": "Prova EarMaster"
+      }
+    },
+    {
+      "slug": "musescore-4",
+      "mapNode": "pc_software",
+      "modes": ["full_setup", "budget_midi"],
+      "isAffiliate": false,
+      "enabled": true,
+      "icon": "music",
+      "categoryLabel": {
+        "en": "Workflow Software",
+        "de": "Workflow-Software",
+        "fr": "Logiciels de travail",
+        "es": "Software de trabajo",
+        "it": "Software di lavoro"
+      },
+      "priceType": "free",
+      "title": "MuseScore 4",
+      "note": {
+        "en": "I engrave every printable PDF and interactive Practice Studio sheet cleanly inside MuseScore 4.",
+        "de": "Jede druckbare PDF-Partitur und jedes interaktive Practice-Studio-Sheet setze ich von Hand in MuseScore 4.",
+        "fr": "Je grave toutes les partitions PDF et fiches interactives du Practice Studio à la main dans MuseScore 4.",
+        "es": "Todas las partituras PDF y las hojas interactivas del Practice Studio están maquetadas a mano con MuseScore 4.",
+        "it": "Impagino a mano ogni spartito PDF e ogni foglio interattivo del Practice Studio dentro MuseScore 4."
+      },
+      "connectedTo": ["piano"]
+    },
+    {
+      "slug": "cakewalk",
+      "mapNode": "pc_software",
+      "modes": ["full_setup", "budget_midi"],
+      "isAffiliate": false,
+      "enabled": true,
+      "icon": "sliders",
+      "categoryLabel": {
+        "en": "Workflow Software",
+        "de": "Workflow-Software",
+        "fr": "Logiciels de travail",
+        "es": "Software de trabajo",
+        "it": "Software di lavoro"
+      },
+      "priceType": "free",
+      "title": "Cakewalk",
+      "note": {
+        "en": "I record raw MIDI here and adjust note velocities, sustain pedaling, and natural tempo slows before turning a song into sheet music.",
+        "de": "Damit nehme ich meine rohen MIDI-Einspielungen auf und passe Anschlag, Sustain-Pedal und langsames Ausklingen genau an, bevor die Noten daraus entstehen.",
+        "fr": "C'est là que j'enregistre mes prises MIDI et que j'ajuste l'intensité des notes, la pédale sustain et les ralentis avant de créer la partition.",
+        "es": "Aquí grabo mis pistas MIDI en bruto y ajusto la fuerza de cada nota, el pedal de sustain y los rubatos antes de pasar el tema a partitura.",
+        "it": "Qui registro le mie tracce MIDI e sistemo tocco, pedale sustain e rallentandi prima di trasformare il brano in spartito."
+      },
+      "connectedTo": ["piano", "interface"]
+    },
+    {
+      "slug": "keysight",
+      "mapNode": "pc_software",
+      "modes": ["full_setup", "budget_midi"],
+      "isAffiliate": false,
+      "enabled": true,
+      "icon": "sparkles",
+      "categoryLabel": {
+        "en": "Workflow Software",
+        "de": "Workflow-Software",
+        "fr": "Logiciels de travail",
+        "es": "Software de trabajo",
+        "it": "Software di lavoro"
+      },
+      "priceType": "paid_keysight",
+      "title": "Keysight",
+      "note": {
+        "en": "One-time Steam purchase used to render the 4K visual piano-roll overlays in my Practice Studio videos and social previews.",
+        "de": "Einmalkauf auf Steam — rendert die 4K-Piano-Roll-Visualisierungen für meine Practice-Studio-Videos und Song-Vorschauen.",
+        "fr": "Achat unique sur Steam utilisé pour générer les rendus piano-roll 4K des vidéos Practice Studio.",
+        "es": "Compra única en Steam con la que renderizo las animaciones piano-roll en 4K para los vídeos del Practice Studio.",
+        "it": "Acquisto singolo su Steam con cui renderizzo le animazioni piano-roll in 4K per i video del Practice Studio."
+      },
+      "connectedTo": ["piano"]
+    },
+    {
+      "slug": "piano-vst-placeholder",
+      "mapNode": "pc_software",
+      "modes": ["full_setup", "budget_midi"],
+      "isAffiliate": true,
+      "enabled": false,
+      "icon": "waves",
+      "categoryLabel": {
+        "en": "Piano VSTs & Sound",
+        "de": "Piano-VSTs & Sound",
+        "fr": "Piano VST & Son",
+        "es": "Piano VST y Sonido",
+        "it": "Piano VST e Suono"
+      },
+      "title": "Virtual Concert Grand VST",
+      "note": {
+        "en": "Prepared VST sound slot once Loopmasters / Plugin Boutique onboarding is approved.",
+        "de": "Vorbereiteter VST-Slot, sobald Loopmasters / Plugin Boutique freigeschaltet sind.",
+        "fr": "Emplacement VST préparé en attendant l'activation Loopmasters / Plugin Boutique.",
+        "es": "Espacio VST preparado para cuando se apruebe Loopmasters / Plugin Boutique.",
+        "it": "Slot VST pronto non appena verrà attivato Loopmasters / Plugin Boutique."
+      },
+      "connectedTo": ["interface", "piano"],
+      "goSlug": "loopmasters-piano-vst",
+      "partner": "loopmasters",
+      "ctaLabel": {
+        "en": "Loopmasters",
+        "de": "Loopmasters",
+        "fr": "Loopmasters",
+        "es": "Loopmasters",
+        "it": "Loopmasters"
+      }
+    },
+    {
+      "slug": "usb-midi-cable",
+      "mapNode": "cables",
+      "modes": ["full_setup", "budget_midi"],
+      "isAffiliate": true,
+      "enabled": false,
+      "icon": "cable",
+      "categoryLabel": {
+        "en": "Signal Path Wiring",
+        "de": "Signalweg-Verkabelung",
+        "fr": "Câblage audio symétrique",
+        "es": "Cableado balanceado",
+        "it": "Cablaggio bilanciato"
+      },
+      "title": "USB-B to PC MIDI Cable",
+      "note": {
+        "en": "Prepared optional USB-B cable slot for connecting digital pianos directly to the PC.",
+        "de": "Vorbereiteter optionaler Slot für die direkte USB-B-MIDI-Verbindung zum PC.",
+        "fr": "Emplacement optionnel préparé pour la liaison directe USB-B MIDI vers le PC.",
+        "es": "Espacio opcional preparado para la conexión MIDI USB-B directa al PC.",
+        "it": "Slot opzionale pronto per il collegamento diretto USB-B MIDI al PC."
+      },
+      "connectedTo": ["piano", "pc_software"],
+      "amazonUrl": ""
+    }
+  ]
+}
