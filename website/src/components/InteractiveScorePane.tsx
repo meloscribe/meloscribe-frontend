@@ -446,6 +446,7 @@ export default function InteractiveScorePane({
   const osmdRef = useRef<OpenSheetMusicDisplay | null>(null);
   const stepsRef = useRef<ScoreCursorStep[]>([]);
   const hitBoxesRef = useRef<MeasureHitBox[]>([]);
+  const hitBoxByMeasureIdxRef = useRef<Map<number, MeasureHitBox>>(new Map());
   const svgOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const cursorStepIdxRef = useRef<number>(-1);
   const lastCursorRowTopRef = useRef<number>(-9999);
@@ -589,6 +590,11 @@ export default function InteractiveScorePane({
         console.warn('[InteractiveScore] Failed indexing measure boxes:', err);
       }
       hitBoxesRef.current = boxes;
+      const boxMap = new Map<number, MeasureHitBox>();
+      for (const b of boxes) {
+        boxMap.set(b.measureIndex, b);
+      }
+      hitBoxByMeasureIdxRef.current = boxMap;
       setScoreRenderVersion((v) => v + 1);
 
       if (playheadRef.current && steps.length > 0) {
@@ -911,32 +917,39 @@ export default function InteractiveScorePane({
       }
 
       const curStep = steps[lo];
-      const nextStep = lo + 1 < steps.length ? steps[lo + 1] : null;
+      let nextDiffIdx = lo + 1;
+      while (nextDiffIdx < steps.length && steps[nextDiffIdx].wholeNotes <= curStep.wholeNotes + 0.0001) {
+        nextDiffIdx += 1;
+      }
+      const nextStep = nextDiffIdx < steps.length ? steps[nextDiffIdx] : null;
+      const sameSystem =
+        Boolean(nextStep) &&
+        Math.abs((nextStep as ScoreCursorStep).y - curStep.y) < 16 &&
+        (nextStep as ScoreCursorStep).x >= curStep.x - 4;
 
       let smoothX = curStep.x;
-      if (
-        nextStep &&
-        nextStep.wholeNotes > curStep.wholeNotes &&
-        Math.abs(nextStep.y - curStep.y) < 16 &&
-        nextStep.x >= curStep.x
-      ) {
+      if (nextStep && sameSystem && nextStep.wholeNotes > curStep.wholeNotes) {
         const frac = Math.max(
           0,
           Math.min(1, (targetWholeNotes - curStep.wholeNotes) / (nextStep.wholeNotes - curStep.wholeNotes))
         );
         smoothX = curStep.x + frac * (nextStep.x - curStep.x);
       } else {
-        const mBox = hitBoxesRef.current[curStep.measureIndex];
-        if (mBox && mBox.durationBeats > 0) {
-          const mEndWholeNotes = (mBox.startBeat + mBox.durationBeats) / 4;
-          const measureRightX = svgOffsetRef.current.x + mBox.x + mBox.width - 4;
-          if (measureRightX > curStep.x && mEndWholeNotes > curStep.wholeNotes) {
-            const frac = Math.max(
-              0,
-              Math.min(1, (targetWholeNotes - curStep.wholeNotes) / (mEndWholeNotes - curStep.wholeNotes))
-            );
-            smoothX = curStep.x + frac * (measureRightX - curStep.x);
-          }
+        const mBox = hitBoxByMeasureIdxRef.current.get(curStep.measureIndex) || hitBoxesRef.current[curStep.measureIndex];
+        const mEndWholeNotes = mBox && mBox.durationBeats > 0 ? (mBox.startBeat + mBox.durationBeats) / 4 : curStep.wholeNotes + 0.25;
+        const measureRightX = mBox
+          ? Math.max(curStep.x + 10, svgOffsetRef.current.x + mBox.x + mBox.width - 2)
+          : curStep.x + 18;
+        const spanEndWholeNotes =
+          nextStep && nextStep.wholeNotes > curStep.wholeNotes
+            ? nextStep.wholeNotes
+            : Math.max(curStep.wholeNotes + 0.25, mEndWholeNotes);
+        if (measureRightX > curStep.x && spanEndWholeNotes > curStep.wholeNotes) {
+          const frac = Math.max(
+            0,
+            Math.min(1, (targetWholeNotes - curStep.wholeNotes) / (spanEndWholeNotes - curStep.wholeNotes))
+          );
+          smoothX = curStep.x + frac * (measureRightX - curStep.x);
         }
       }
 
@@ -964,11 +977,20 @@ export default function InteractiveScorePane({
 
         if (allowAutoScroll && Math.abs(curStep.y - lastCursorRowTopRef.current) > 18) {
           lastCursorRowTopRef.current = curStep.y;
-          playhead.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-            inline: 'nearest',
-          });
+          const container = scrollContainerRef.current;
+          if (container && container.scrollHeight > container.clientHeight + 4) {
+            const targetTop = Math.max(
+              0,
+              Math.min(
+                container.scrollHeight - container.clientHeight,
+                curStep.y + curStep.height / 2 - container.clientHeight * 0.42
+              )
+            );
+            container.scrollTo({
+              top: targetTop,
+              behavior: 'smooth',
+            });
+          }
         }
       }
     },

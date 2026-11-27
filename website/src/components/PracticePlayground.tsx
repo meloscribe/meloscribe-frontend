@@ -946,11 +946,22 @@ export default function PracticePlayground({
         }
         const data = await res.json();
         if (!data?.url) throw new Error(t.streamError);
-        const resolvedUrl =
+        let resolvedUrl =
           typeof data.url === 'string' && data.url.startsWith('/')
             ? `${apiBase}${data.url}`
             : data.url;
-        const corsOk = await probeStreamCors(resolvedUrl);
+        let corsOk = await probeStreamCors(resolvedUrl);
+        if (!corsOk && data?.cors_url) {
+          const resolvedCorsUrl =
+            typeof data.cors_url === 'string' && data.cors_url.startsWith('/')
+              ? `${apiBase}${data.cors_url}`
+              : data.cors_url;
+          const proxyCorsOk = await probeStreamCors(resolvedCorsUrl);
+          if (proxyCorsOk) {
+            resolvedUrl = resolvedCorsUrl;
+            corsOk = true;
+          }
+        }
         streamCacheRef.current[cacheKey] = { url: resolvedUrl, cors: corsOk, fetchedAt: Date.now() };
         setVideoCorsReady(corsOk);
         setStreamUrl(resolvedUrl);
