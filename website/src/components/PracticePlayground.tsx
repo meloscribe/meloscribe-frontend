@@ -85,7 +85,7 @@ const loadStudioAudioPrefs = (): StudioAudioPrefs => {
           ? p.metronomeVolume
           : 0.75,
       metronomeSyncMs:
-        typeof p.metronomeSyncMs === 'number' && p.metronomeSyncMs >= -60 && p.metronomeSyncMs <= 60
+        typeof p.metronomeSyncMs === 'number' && p.metronomeSyncMs >= -200 && p.metronomeSyncMs <= 100
           ? p.metronomeSyncMs
           : 0,
     };
@@ -583,7 +583,11 @@ export default function PracticePlayground({
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!Ctx) return null;
       if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
-        audioCtxRef.current = new Ctx();
+        try {
+          audioCtxRef.current = new Ctx({ latencyHint: 'interactive' });
+        } catch {
+          audioCtxRef.current = new Ctx();
+        }
         woodblockBufRef.current = null;
         metronomeAnchorRef.current = null;
       }
@@ -1213,9 +1217,13 @@ export default function PracticePlayground({
 
     ensureAudioCtx();
 
-    const LOOKAHEAD_REAL_SEC = 0.12;
     // Matches verified speaker alignment (vidNow - 0.028 * rate) minus AudioContext buffer lead
     const VIDEO_SPEAKER_OFFSET_SEC = 0.028;
+    const isMobileUa =
+      typeof navigator !== 'undefined' &&
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isAndroidUa =
+      typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
     const scheduleUpcomingBeats = () => {
       const vid = videoRef.current;
@@ -1250,10 +1258,34 @@ export default function PracticePlayground({
       lastMetronomeVideoTimeRef.current = vidNow;
 
       const anchorOffset = metronomeAnchorRef.current.offset;
-      const ctxOutLead = Math.max(0.01, (ctx.baseLatency || 0.01) + (ctx.outputLatency || 0.012));
+      let ctxOutLead: number;
+      if (isMobileUa) {
+        let reportedOut =
+          typeof ctx.outputLatency === 'number' && ctx.outputLatency > 0.015
+            ? ctx.outputLatency
+            : isAndroidUa
+              ? 0.068
+              : 0.042;
+        if (typeof ctx.getOutputTimestamp === 'function') {
+          try {
+            const ts = ctx.getOutputTimestamp();
+            if (ts && typeof ts.contextTime === 'number' && typeof ts.performanceTime === 'number' && ts.contextTime > 0 && ts.performanceTime > 0) {
+              const perfDeltaSec = Math.max(0, (performance.now() - ts.performanceTime) / 1000);
+              const tsLag = Math.max(0, ctxNow - ts.contextTime - perfDeltaSec);
+              if (tsLag > 0.015 && tsLag < 0.35) {
+                reportedOut = Math.max(reportedOut, tsLag);
+              }
+            }
+          } catch { }
+        }
+        ctxOutLead = Math.min(0.35, Math.max(0.01, (ctx.baseLatency || 0.01) + reportedOut));
+      } else {
+        ctxOutLead = Math.max(0.01, (ctx.baseLatency || 0.01) + (ctx.outputLatency || 0.012));
+      }
       const netShiftReal = VIDEO_SPEAKER_OFFSET_SEC - ctxOutLead + metronomeSyncMsRef.current / 1000;
 
-      const horizonVid = vidNow + LOOKAHEAD_REAL_SEC * rate;
+      const lookaheadSec = 0.14 + Math.max(0, -netShiftReal);
+      const horizonVid = vidNow + lookaheadSec * rate;
       while (
         lastMetronomeBeatIdxRef.current + 1 < activeBeatEvents.length &&
         activeBeatEvents[lastMetronomeBeatIdxRef.current + 1].t <= horizonVid
@@ -1589,8 +1621,8 @@ export default function PracticePlayground({
                     </div>
                     <input
                       type="range"
-                      min={-50}
-                      max={50}
+                      min={-200}
+                      max={100}
                       step={5}
                       value={metronomeSyncMs}
                       onChange={(e) => setMetronomeSyncMs(parseInt(e.target.value, 10) || 0)}

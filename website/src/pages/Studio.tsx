@@ -633,7 +633,7 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
       : ['acoustic', 'piano', 'interface', 'monitors', 'cables', 'earmaster', 'software'];
 
   return (
-    <section className="relative pt-24 sm:pt-28 pb-12 px-4 sm:px-6 lg:px-8 min-h-[85vh] overflow-hidden bg-[#0a0d12]">
+    <section className="relative pt-28 pb-12 px-4 sm:px-6 lg:px-8 min-h-[85vh] overflow-hidden bg-[#0a0d12]">
       {/* Radial Ambient Dark-Glass Glows matching My Library */}
       <div
         aria-hidden="true"

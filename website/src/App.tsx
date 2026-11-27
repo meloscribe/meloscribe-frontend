@@ -1166,25 +1166,25 @@ function App() {
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 border-b header-blur bg-white/80 border-gray-200/50 dark:bg-dark-900/80 dark:border-dark-700/50">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20 gap-1.5">
-            {/* Logo and Nav links */}
-            <div className="flex items-center gap-2 sm:gap-8 min-w-0">
+          <div className="flex items-center justify-between h-12 sm:h-20 gap-2">
+            {/* Logo and Desktop Nav links */}
+            <div className="flex items-center gap-3 sm:gap-8 min-w-0">
               <a 
                 href="/" 
                 onClick={(e) => { e.preventDefault(); navigate('/'); }}
-                className="flex items-baseline gap-1 sm:gap-2 group shrink-0"
+                className="flex items-baseline gap-1.5 sm:gap-2 group shrink-0"
               >
-                <MeloLogo className="w-[11px] h-[10.5px] sm:w-[14px] sm:h-[13.2px] logo-m-icon" fill="#00f5ff" />
-                <span className="font-display text-[15px] sm:text-2xl font-bold tracking-tight">
+                <MeloLogo className="w-[12.5px] h-[12px] sm:w-[14px] sm:h-[13.2px] logo-m-icon" fill="#00f5ff" />
+                <span className="font-display text-lg sm:text-2xl font-bold tracking-tight">
                   <span className="text-gradient">{t.brand}</span>
                 </span>
               </a>
 
-              <nav className="flex items-center gap-1.5 sm:gap-6">
+              <nav className="hidden sm:flex items-center gap-6">
                 <a 
                   href="/sheets" 
                   onClick={(e) => { e.preventDefault(); navigate('/sheets'); }}
-                  className={`text-[10.5px] sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
+                  className={`text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
                     isSheetsPath(currentPath)
                       ? 'text-neon-cyan'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
@@ -1195,7 +1195,7 @@ function App() {
                 <a 
                   href="/suggestions" 
                   onClick={(e) => { e.preventDefault(); navigate('/suggestions'); }}
-                  className={`text-[10.5px] sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
+                  className={`text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
                     currentPath === '/suggestions'
                       ? 'text-neon-cyan'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
@@ -1206,26 +1206,24 @@ function App() {
                 <a 
                   href="/library" 
                   onClick={(e) => { e.preventDefault(); navigate('/library'); }}
-                  className={`text-[10.5px] sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
+                  className={`text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
                     currentPath.replace(/\/+$/, '') === '/library'
                       ? 'text-neon-cyan'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
-                  <span className="sm:hidden">{t.navLibraryShort || t.navLibrary || 'Library'}</span>
-                  <span className="hidden sm:inline">{t.navLibrary || 'My Library'}</span>
+                  {t.navLibrary || 'My Library'}
                 </a>
                 <a 
                   href="/studio" 
                   onClick={(e) => { e.preventDefault(); navigate('/studio'); }}
-                  className={`text-[10.5px] sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
+                  className={`text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
                     isGearPath(currentPath)
                       ? 'text-neon-cyan'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
-                  <span className="sm:hidden">{t.navStudioShort || t.navStudio || 'Gear'}</span>
-                  <span className="hidden sm:inline">{t.navStudio || 'Gear'}</span>
+                  {t.navStudio || 'Gear'}
                 </a>
               </nav>
             </div>
@@ -1265,6 +1263,54 @@ function App() {
 
             </div>
           </div>
+
+          {/* Mobile 2nd Row Navigation — Spacious gaps between links */}
+          <nav className="sm:hidden border-t border-gray-200/50 dark:border-white/[0.06] h-10 flex items-center justify-around gap-3 px-1">
+            <a
+              href="/sheets"
+              onClick={(e) => { e.preventDefault(); navigate('/sheets'); }}
+              className={`text-xs font-semibold whitespace-nowrap transition-colors duration-300 ${
+                isSheetsPath(currentPath)
+                  ? 'text-neon-cyan'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+              }`}
+            >
+              {t.navSheets}
+            </a>
+            <a
+              href="/suggestions"
+              onClick={(e) => { e.preventDefault(); navigate('/suggestions'); }}
+              className={`text-xs font-semibold whitespace-nowrap transition-colors duration-300 ${
+                currentPath === '/suggestions'
+                  ? 'text-neon-cyan'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+              }`}
+            >
+              {t.navSuggestions}
+            </a>
+            <a
+              href="/library"
+              onClick={(e) => { e.preventDefault(); navigate('/library'); }}
+              className={`text-xs font-semibold whitespace-nowrap transition-colors duration-300 ${
+                currentPath.replace(/\/+$/, '') === '/library'
+                  ? 'text-neon-cyan'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+              }`}
+            >
+              {t.navLibraryShort || t.navLibrary || 'Library'}
+            </a>
+            <a
+              href="/studio"
+              onClick={(e) => { e.preventDefault(); navigate('/studio'); }}
+              className={`text-xs font-semibold whitespace-nowrap transition-colors duration-300 ${
+                isGearPath(currentPath)
+                  ? 'text-neon-cyan'
+                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+              }`}
+            >
+              {t.navStudioShort || t.navStudio || 'Gear'}
+            </a>
+          </nav>
         </div>
       </header>
 
@@ -1278,7 +1324,7 @@ function App() {
       {currentPath === '/' ? (
         <>
           {/* Hero */}
-          <section className="relative min-h-screen flex items-center justify-center pt-20 pb-16 px-4 sm:px-6 lg:px-8">
+          <section className="relative min-h-screen flex items-center justify-center pt-28 sm:pt-20 pb-16 px-4 sm:px-6 lg:px-8">
             <div className="max-w-5xl mx-auto text-center">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 border border-gray-300 dark:bg-dark-700/50 dark:border-dark-500/50 mb-8 animate-float">
                 <span className="relative flex h-2 w-2">

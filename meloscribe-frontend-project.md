@@ -202,6 +202,7 @@ npm run dev
   - `website/src/data/studioGear.json` & `website/src/pages/Studio.tsx` humanized across all 5 languages (`en`, `de`, `fr`, `es`, `it`) with zero AI clichés or leaked currency symbols (`Keysight` scales dynamically `~$20` / `~€18` / `~£16` alongside `StudioMapBlueprint.tsx`).
   - Cookie-free first-party funnel & traffic source tracking (`?src=youtube`, `?src=library`, referrer fallback) wired through `outboundTracker.ts` (`/api/track-studio-event`, `/api/track-click`, `/go/earmaster?surface=...&mode=...&src=...`) with native Amazon links (`rel="noopener noreferrer sponsored"`).
   - Main nav order: `Sheets | Suggestions | My Library | Gear`; footer cleaned to legal links only; `Suggest Song` copy replaced with timeless wish wording across all 5 languages.
+  - Mobile 2-row responsive header (`< sm`): Row 1 logo + language selector, Row 2 spacious `justify-around` navigation links; `StudioMapBlueprint.tsx` simplified (`Casio PX-870`, removed `Optional`), removed `My Desk: ... Discontinued` row, added `noteByMode.budget_midi` ASIO explanation in `studioGear.json`, and added mobile `AudioContext` `latencyHint: 'interactive'` + `getOutputTimestamp` / Android-iOS output latency compensation + `-200..+100 ms` click sync trim in `PracticePlayground.tsx`.
 
 ## Active Blockers / Next Steps
 
