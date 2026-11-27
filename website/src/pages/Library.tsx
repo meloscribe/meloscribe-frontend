@@ -182,7 +182,13 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
         }
         const data = await res.json();
         const loadedItems: PurchasedSongItem[] = Array.isArray(data?.items) ? data.items : [];
-        setLibraryEmail(data?.email || null);
+        const resolvedEmail = data?.email || null;
+        setLibraryEmail(resolvedEmail);
+        if (resolvedEmail) {
+          try {
+            localStorage.setItem('meloscribe_verified_email', String(resolvedEmail).trim().toLowerCase());
+          } catch {}
+        }
         setItems(loadedItems);
         if (loadedItems.length > 0) {
           setActivePracticeHash((prev) =>
@@ -260,6 +266,7 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
     try {
       existingToken = localStorage.getItem(TOKEN_STORAGE_KEY);
       localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem('meloscribe_verified_email');
     } catch {}
     if (existingToken) {
       fetch(`${API_BASE}/api/library/logout`, {

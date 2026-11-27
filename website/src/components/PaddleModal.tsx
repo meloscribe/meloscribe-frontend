@@ -111,6 +111,10 @@ const translations = {
     freeDownloadInvalidEmail: 'Please enter a valid email address.',
     freeDownloadConsentRequired: 'Please agree to receive the download link to continue.',
     freeDownloadDone: 'Done',
+    freeDownloadUnlockNow: 'Unlock Now',
+    freeDownloadUnlocking: 'Unlocking...',
+    freeDownloadChangeEmail: 'Use a different email',
+    freeDownloadSignedInAs: 'Verified email:',
     freeDownloadSpamAlertTitle: 'Important: Check your Spam Folder!',
     freeDownloadSpamAlertDesc: 'Automated confirmation emails often land in Spam or Promotions. Please check there and mark as "Not Spam" to receive your files and future sheets.',
     freeDownloadSpamTip: 'Tip: If not in your inbox within 1–2 min, check your spam/junk folder.',
@@ -216,6 +220,10 @@ const translations = {
     freeDownloadInvalidEmail: 'Bitte gib eine gültige E-Mail-Adresse ein.',
     freeDownloadConsentRequired: 'Bitte stimme dem Erhalt des Download-Links zu, um fortzufahren.',
     freeDownloadDone: 'Fertig',
+    freeDownloadUnlockNow: 'Jetzt freischalten',
+    freeDownloadUnlocking: 'Wird freigeschaltet...',
+    freeDownloadChangeEmail: 'Andere E-Mail verwenden',
+    freeDownloadSignedInAs: 'Bestätigte E-Mail:',
     freeDownloadSpamAlertTitle: 'Wichtig: Prüfe deinen Spam-Ordner!',
     freeDownloadSpamAlertDesc: 'Bestätigungs-Mails landen oft im Spam- oder Werbe-Ordner. Bitte schau dort nach und markiere unsere Mail als „Kein Spam“, um deine Noten und zukünftige Arrangements sicher zu erhalten.',
     freeDownloadSpamTip: 'Tipp: Falls nicht innerhalb von 1–2 Min. im Postfach, bitte Spam-Ordner prüfen.',
@@ -321,6 +329,10 @@ const translations = {
     freeDownloadInvalidEmail: 'Veuillez saisir une adresse e-mail valide.',
     freeDownloadConsentRequired: 'Veuillez accepter de recevoir le lien de téléchargement pour continuer.',
     freeDownloadDone: 'Terminé',
+    freeDownloadUnlockNow: 'Débloquer maintenant',
+    freeDownloadUnlocking: 'Déblocage...',
+    freeDownloadChangeEmail: 'Utiliser un autre e-mail',
+    freeDownloadSignedInAs: 'E-mail vérifié :',
     freeDownloadSpamAlertTitle: 'Important : Vérifiez votre dossier Spams !',
     freeDownloadSpamAlertDesc: 'Les e-mails de confirmation atterrissent souvent dans les spams ou promotions. Ouvrez vos spams et marquez notre e-mail comme "Non spam" pour recevoir vos fichiers et futures partitions.',
     freeDownloadSpamTip: 'Astuce : Si rien après 1–2 min, vérifiez votre dossier de spams.',
@@ -426,6 +438,10 @@ const translations = {
     freeDownloadInvalidEmail: 'Por favor ingresa un correo electrónico válido.',
     freeDownloadConsentRequired: 'Por favor acepta recibir el enlace de descarga para continuar.',
     freeDownloadDone: 'Listo',
+    freeDownloadUnlockNow: 'Desbloquear ahora',
+    freeDownloadUnlocking: 'Desbloqueando...',
+    freeDownloadChangeEmail: 'Usar otro correo',
+    freeDownloadSignedInAs: 'Correo verificado:',
     freeDownloadSpamAlertTitle: '¡Importante: Revisa tu carpeta de spam!',
     freeDownloadSpamAlertDesc: 'Los correos de confirmación a menudo van a la carpeta de spam o promociones. Abre tu carpeta de spam y marca nuestro correo como "No es spam" para recibir tus partituras.',
     freeDownloadSpamTip: 'Consejo: Si no llega en 1–2 min, revisa tu carpeta de spam o no deseados.',
@@ -531,6 +547,10 @@ const translations = {
     freeDownloadInvalidEmail: 'Inserisci un indirizzo email valido.',
     freeDownloadConsentRequired: 'Accetta di ricevere il link di download per continuare.',
     freeDownloadDone: 'Fatto',
+    freeDownloadUnlockNow: 'Sblocca ora',
+    freeDownloadUnlocking: 'Sblocco in corso...',
+    freeDownloadChangeEmail: "Usa un'altra email",
+    freeDownloadSignedInAs: 'Email verificata:',
     freeDownloadSpamAlertTitle: 'Importante: Controlla la cartella Spam!',
     freeDownloadSpamAlertDesc: 'Le email di conferma spesso finiscono nello Spam o in Promozioni. Controlla e contrassegna la nostra email come "Non spam" per ricevere i file e i futuri spartiti.',
     freeDownloadSpamTip: 'Suggerimento: se non arriva entro 1–2 min, controlla la cartella spam.',
@@ -646,6 +666,8 @@ export default function PaddleModal({
   const [freeEmailSubmitted, setFreeEmailSubmitted] = useState(false);
   const [freeEmailError, setFreeEmailError] = useState<string | null>(null);
   const [typoSuggestion, setTypoSuggestion] = useState<string | null>(null);
+  const [verifiedEmail, setVerifiedEmail] = useState<string>('');
+  const [useDifferentEmail, setUseDifferentEmail] = useState(false);
 
   const stripeRef = useRef<Stripe | null>(null);
   const elementsRef = useRef<StripeElements | null>(null);
@@ -725,6 +747,13 @@ export default function PaddleModal({
     if (isOpen) {
       // Eagerly pre-warm Stripe.js in browser cache when modal opens
       loadStripe(DEFAULT_STRIPE_PK).catch(() => {});
+      try {
+        const savedVerified = (localStorage.getItem('meloscribe_verified_email') || '').trim().toLowerCase();
+        setVerifiedEmail(savedVerified);
+        setUseDifferentEmail(false);
+      } catch {
+        setVerifiedEmail('');
+      }
     } else {
       cleanupEmbeddedCheckout();
       sessionCacheRef.current = {};
@@ -735,6 +764,7 @@ export default function PaddleModal({
       setFreeEmailSubmitted(false);
       setFreeEmailError(null);
       setTypoSuggestion(null);
+      setUseDifferentEmail(false);
     }
   }, [isOpen]);
 
@@ -795,9 +825,12 @@ export default function PaddleModal({
   const parsedPriceNum = parseFloat(priceStr.replace(',', '.').replace(/[^0-9.]/g, ''));
   const isFree = !priceStr || priceStr === 'free' || priceStr.startsWith('free') || (!isNaN(parsedPriceNum) && parsedPriceNum <= 0);
 
-  const handleFreeEmailSubmit = async (e?: React.FormEvent) => {
+  const handleFreeEmailSubmit = async (e?: React.FormEvent, overrideEmail?: string) => {
     if (e) e.preventDefault();
-    const emailToSubmit = (typoSuggestion && typoSuggestion === freeEmail ? typoSuggestion : freeEmail).trim().toLowerCase();
+    const rawCandidate = overrideEmail !== undefined
+      ? overrideEmail
+      : (typoSuggestion && typoSuggestion === freeEmail ? typoSuggestion : freeEmail);
+    const emailToSubmit = rawCandidate.trim().toLowerCase();
     
     if (!emailToSubmit) {
       setFreeEmailError(t.freeDownloadInvalidEmail);
@@ -829,6 +862,16 @@ export default function PaddleModal({
 
       const data = await res.json();
       if (res.ok) {
+        if (data?.status === 'unlocked' && data?.download_hash) {
+          try {
+            localStorage.setItem('meloscribe_verified_email', emailToSubmit);
+          } catch {}
+          setVerifiedEmail(emailToSubmit);
+          handleModalClose();
+          window.location.href = `/order/${data.download_hash}`;
+          return;
+        }
+        setFreeEmail(emailToSubmit);
         setFreeEmailSubmitted(true);
       } else {
         setFreeEmailError(data.error || t.freeDownloadInvalidEmail);
@@ -2136,6 +2179,54 @@ export default function PaddleModal({
                         </p>
                       </div>
 
+                      {/* Email or 1-Click Verified Unlock */}
+                      {verifiedEmail && !useDifferentEmail ? (
+                        <div className="space-y-3 text-center">
+                          <div className="rounded-xl bg-white/[0.04] border border-neon-cyan/30 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                            <span className="text-gray-400 shrink-0">{t.freeDownloadSignedInAs}</span>
+                            <span className="font-mono text-neon-cyan font-semibold truncate">{verifiedEmail}</span>
+                          </div>
+
+                          {freeEmailError && (
+                            <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-xl p-3 text-xs flex items-center gap-2 text-left animate-in fade-in duration-200">
+                              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                              <span>{freeEmailError}</span>
+                            </div>
+                          )}
+
+                          <button
+                            type="button"
+                            disabled={freeEmailLoading}
+                            data-free-instant-unlock="true"
+                            onClick={() => handleFreeEmailSubmit(undefined, verifiedEmail)}
+                            className="w-full py-4 px-6 rounded-xl font-extrabold tracking-wide uppercase bg-gradient-to-r from-neon-cyan via-[#00f5d4] to-emerald-400 text-black flex items-center justify-center gap-2.5 transition-all duration-300 shadow-[0_0_25px_rgba(0,245,255,0.45)] hover:shadow-[0_0_35px_rgba(0,245,212,0.75)] hover:brightness-105 active:scale-[0.98] cursor-pointer disabled:opacity-75 disabled:cursor-wait text-sm sm:text-base"
+                          >
+                            {freeEmailLoading ? (
+                              <>
+                                <Loader2 className="w-5 h-5 animate-spin text-black" />
+                                <span className="text-black font-extrabold">{t.freeDownloadUnlocking}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles className="w-5 h-5 text-black stroke-[2.5]" />
+                                <span className="text-black font-extrabold">{t.freeDownloadUnlockNow}</span>
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setUseDifferentEmail(true);
+                              setFreeEmailError(null);
+                            }}
+                            className="text-xs text-gray-400 hover:text-neon-cyan underline underline-offset-2 transition-colors cursor-pointer"
+                          >
+                            {t.freeDownloadChangeEmail}
+                          </button>
+                        </div>
+                      ) : (
+                        <>
                       {/* Email input without bureaucratic label */}
                       <div className="space-y-1.5 text-left">
                         <div className="relative">
@@ -2214,6 +2305,8 @@ export default function PaddleModal({
                           {t.freeDownloadSpamTip}
                         </p>
                       </div>
+                        </>
+                      )}
                     </form>
                   )
                 ) : isArrangeMe ? (

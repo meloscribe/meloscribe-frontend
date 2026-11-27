@@ -13,8 +13,6 @@ import {
   Pause,
   Play,
   Repeat,
-  RotateCcw,
-  RotateCw,
   Settings,
   Timer,
   Volume1,
@@ -60,25 +58,30 @@ interface StudioAudioPrefs {
   videoMuted: boolean;
   metronomeVolume: number;
   metronomeSyncMs: number;
+  volCalibratedV2?: boolean;
 }
 
 const loadStudioAudioPrefs = (): StudioAudioPrefs => {
   const defaults: StudioAudioPrefs = {
-    videoVolume: 1.0,
+    videoVolume: 0.5,
     videoMuted: false,
     metronomeVolume: 0.75,
     metronomeSyncMs: 0,
+    volCalibratedV2: true,
   };
   if (typeof window === 'undefined') return defaults;
   try {
     const raw = localStorage.getItem(AUDIO_PREFS_KEY);
     if (!raw) return defaults;
     const p = JSON.parse(raw);
+    const rawVol =
+      typeof p.videoVolume === 'number' && p.videoVolume >= 0 && p.videoVolume <= 1
+        ? p.videoVolume
+        : 0.5;
+    // Calibrate once when transitioning to +6 dB boosted practice streams so old 80–100% users aren't blasted
+    const calibratedVol = !p.volCalibratedV2 && rawVol > 0.65 ? 0.5 : rawVol;
     return {
-      videoVolume:
-        typeof p.videoVolume === 'number' && p.videoVolume >= 0 && p.videoVolume <= 1
-          ? p.videoVolume
-          : 1.0,
+      videoVolume: calibratedVol,
       videoMuted: Boolean(p.videoMuted),
       metronomeVolume:
         typeof p.metronomeVolume === 'number' && p.metronomeVolume >= 0.1 && p.metronomeVolume <= 1
@@ -88,6 +91,7 @@ const loadStudioAudioPrefs = (): StudioAudioPrefs => {
         typeof p.metronomeSyncMs === 'number' && p.metronomeSyncMs >= -200 && p.metronomeSyncMs <= 100
           ? p.metronomeSyncMs
           : 0,
+      volCalibratedV2: true,
     };
   } catch {
     return defaults;
@@ -392,9 +396,15 @@ export default function PracticePlayground({
   const [metronomeVolume, setMetronomeVolume] = useState<number>(initialAudioPrefs.metronomeVolume);
   const [metronomeSyncMs, setMetronomeSyncMs] = useState<number>(initialAudioPrefs.metronomeSyncMs);
   const [showSettingsPopover, setShowSettingsPopover] = useState<boolean>(false);
+  const [seekFeedback, setSeekFeedback] = useState<{ dir: 'left' | 'right'; totalSec: number } | null>(null);
+  const [stageHoverActive, setStageHoverActive] = useState<boolean>(false);
 
   const studioSectionRef = useRef<HTMLElement | null>(null);
   const settingsPopoverRef = useRef<HTMLDivElement | null>(null);
+  const lastStageTapRef = useRef<{ time: number; side: 'left' | 'right' | 'center' }>({ time: 0, side: 'center' });
+  const singleTapTimerRef = useRef<number | null>(null);
+  const seekFeedbackTimerRef = useRef<number | null>(null);
+  const stageActiveTimerRef = useRef<number | null>(null);
   const metronomeVolumeRef = useRef<number>(metronomeVolume);
   metronomeVolumeRef.current = metronomeVolume;
   const metronomeSyncMsRef = useRef<number>(metronomeSyncMs);
@@ -885,6 +895,7 @@ export default function PracticePlayground({
           videoMuted: isVideoMuted,
           metronomeVolume,
           metronomeSyncMs,
+          volCalibratedV2: true,
         })
       );
     } catch { }
@@ -906,6 +917,9 @@ export default function PracticePlayground({
     return () => {
       clearCountIn();
       if (volumeFadeRafRef.current) window.cancelAnimationFrame(volumeFadeRafRef.current);
+      if (singleTapTimerRef.current) window.clearTimeout(singleTapTimerRef.current);
+      if (seekFeedbackTimerRef.current) window.clearTimeout(seekFeedbackTimerRef.current);
+      if (stageActiveTimerRef.current) window.clearTimeout(stageActiveTimerRef.current);
     };
   }, [clearCountIn]);
 
@@ -1107,6 +1121,57 @@ export default function PracticePlayground({
     vid.currentTime = next;
     setCurrentTime(next);
   }, []);
+
+  const flashStageControls = useCallback(() => {
+    setStageHoverActive(true);
+    if (stageActiveTimerRef.current) window.clearTimeout(stageActiveTimerRef.current);
+    stageActiveTimerRef.current = window.setTimeout(() => {
+      setStageHoverActive(false);
+    }, 2000);
+  }, []);
+
+  const handleVideoStageTap = useCallback(
+    (clientX: number, rect: DOMRect) => {
+      if (!streamUrl) return;
+      ensureAudioCtx();
+      const rel = rect.width > 0 ? (clientX - rect.left) / rect.width : 0.5;
+      const side: 'left' | 'right' | 'center' = rel < 0.35 ? 'left' : rel > 0.65 ? 'right' : 'center';
+      const now = performance.now();
+      const prev = lastStageTapRef.current;
+
+      if (now - prev.time < 280 && (side === 'left' || side === 'right') && prev.side === side) {
+        if (singleTapTimerRef.current) {
+          window.clearTimeout(singleTapTimerRef.current);
+          singleTapTimerRef.current = null;
+        }
+        lastStageTapRef.current = { time: now, side };
+        seekBy(side === 'left' ? -5 : 5);
+        setSeekFeedback((cur) => ({
+          dir: side,
+          totalSec: cur && cur.dir === side ? cur.totalSec + 5 : 5,
+        }));
+        if (seekFeedbackTimerRef.current) window.clearTimeout(seekFeedbackTimerRef.current);
+        seekFeedbackTimerRef.current = window.setTimeout(() => {
+          setSeekFeedback(null);
+        }, 650);
+        return;
+      }
+
+      lastStageTapRef.current = { time: now, side };
+      flashStageControls();
+
+      if (singleTapTimerRef.current) window.clearTimeout(singleTapTimerRef.current);
+      if (side === 'center') {
+        togglePlayPause();
+      } else {
+        singleTapTimerRef.current = window.setTimeout(() => {
+          singleTapTimerRef.current = null;
+          togglePlayPause();
+        }, 230);
+      }
+    },
+    [streamUrl, ensureAudioCtx, seekBy, flashStageControls, togglePlayPause]
+  );
 
   const seekTo = useCallback((targetSec: number) => {
     const vid = videoRef.current;
@@ -1668,8 +1733,20 @@ export default function PracticePlayground({
           className={`w-full flex flex-col min-h-0 rounded-xl border border-white/10 overflow-hidden bg-[#14141a]/75 ${isFullscreen ? 'h-full' : ''
             }`}
         >
-          {/* Video Stage */}
+          {/* Video Stage (YouTube-style Center Play/Pause + Double-Tap Left/Right ±5s + No Download/Context Menu) */}
           <div
+            onContextMenu={(e) => e.preventDefault()}
+            onMouseEnter={() => setStageHoverActive(true)}
+            onMouseLeave={() => setStageHoverActive(false)}
+            onClick={(e) => {
+              if (loadingStream || streamError || !streamUrl || countInDisplay !== null) return;
+              handleVideoStageTap(e.clientX, e.currentTarget.getBoundingClientRect());
+            }}
+            style={{
+              WebkitTouchCallout: 'none',
+              userSelect: 'none',
+              WebkitUserSelect: 'none',
+            } as React.CSSProperties}
             className={`relative bg-black w-full overflow-hidden select-none flex items-center justify-center ${isFullscreen
               ? showSheet
                 ? 'aspect-video max-h-[36dvh] [@media(orientation:landscape)]:aspect-auto [@media(orientation:landscape)]:max-h-none [@media(orientation:landscape)]:flex-1 min-h-0'
@@ -1703,7 +1780,16 @@ export default function PracticePlayground({
                 src={streamUrl}
                 playsInline
                 preload="metadata"
-                onClick={togglePlayPause}
+                controlsList="nodownload noplaybackrate"
+                disablePictureInPicture
+                disableRemotePlayback
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
+                style={{
+                  WebkitTouchCallout: 'none',
+                  userSelect: 'none',
+                  WebkitUserSelect: 'none',
+                } as React.CSSProperties}
                 onDurationChange={(e) => {
                   syncDurationFromVideo(e.currentTarget);
                 }}
@@ -1752,21 +1838,52 @@ export default function PracticePlayground({
               />
             )}
 
-            {/* Center Video Play Overlay (when paused and ready) */}
-            {!loadingStream && !streamError && Boolean(streamUrl) && !isPlaying && countInDisplay === null && (
-              <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-gradient-to-t from-black/40 via-black/15 to-transparent transition-opacity duration-150">
+            {/* Double-Tap Left/Right Seek Feedback Overlay */}
+            {seekFeedback && (
+              <div
+                data-seek-feedback={seekFeedback.dir}
+                className={`pointer-events-none absolute top-0 bottom-0 z-15 flex items-center justify-center w-[34%] bg-white/[0.08] backdrop-blur-[1px] transition-opacity duration-150 ${
+                  seekFeedback.dir === 'left' ? 'left-0 rounded-r-full' : 'right-0 rounded-l-full'
+                }`}
+              >
+                <span className="px-3 py-1.5 rounded-full bg-black/75 border border-[#00f5ff]/60 text-xs sm:text-sm font-bold text-[#00f5ff] tabular-nums shadow-[0_0_16px_rgba(0,245,255,0.3)]">
+                  {seekFeedback.dir === 'left' ? `-${seekFeedback.totalSec}s` : `+${seekFeedback.totalSec}s`}
+                </span>
+              </div>
+            )}
+
+            {/* Center YouTube-Style Video Play/Pause Overlay */}
+            {!loadingStream && !streamError && Boolean(streamUrl) && countInDisplay === null && (
+              <div
+                className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-150 ${
+                  !isPlaying
+                    ? 'bg-gradient-to-t from-black/40 via-black/15 to-transparent opacity-100'
+                    : stageHoverActive
+                      ? 'opacity-100'
+                      : 'opacity-0'
+                }`}
+              >
                 <button
                   type="button"
                   data-video-play-overlay="true"
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (singleTapTimerRef.current) {
+                      window.clearTimeout(singleTapTimerRef.current);
+                      singleTapTimerRef.current = null;
+                    }
+                    flashStageControls();
                     togglePlayPause();
                   }}
-                  title={t.playVideo}
-                  aria-label={t.playVideo}
+                  title={isPlaying ? 'Pause' : t.playVideo}
+                  aria-label={isPlaying ? 'Pause' : 'Play'}
                   className="pointer-events-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#090d14]/80 backdrop-blur-md border border-[#00f5ff]/70 text-[#00f5ff] shadow-[0_0_28px_rgba(0,245,255,0.35)] hover:bg-[#00f5ff] hover:text-black hover:scale-105 hover:shadow-[0_0_36px_rgba(0,245,255,0.6)] active:scale-95 transition-all duration-150 flex items-center justify-center cursor-pointer"
                 >
-                  <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current translate-x-[1.5px]" />
+                  {isPlaying ? (
+                    <Pause className="w-6 h-6 sm:w-7 sm:h-7 fill-current" />
+                  ) : (
+                    <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current translate-x-[1.5px]" />
+                  )}
                 </button>
               </div>
             )}
@@ -1886,9 +2003,19 @@ export default function PracticePlayground({
                 </div>
               </div>
 
-              {/* Timestamp + YouTube-Style Inline Volume Left + Borderless Pin Action Right */}
+              {/* Timestamp + Compact Transport Play/Pause + Volume Left */}
               <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400 tabular-nums">
                 <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={!streamUrl}
+                    onClick={togglePlayPause}
+                    aria-label={isPlaying ? 'Pause' : 'Play'}
+                    className="p-1 rounded-md text-[#00f5ff] hover:bg-[#00f5ff]/15 disabled:opacity-40 transition-colors cursor-pointer"
+                  >
+                    {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                  </button>
+
                   <span>
                     {formatSec(currentTime)} / {formatSec(duration)}
                   </span>
@@ -1898,7 +2025,7 @@ export default function PracticePlayground({
                       type="button"
                       onClick={() => {
                         if (isVideoMuted || videoVolume <= 0.01) {
-                          if (videoVolume <= 0.01) setVideoVolume(0.8);
+                          if (videoVolume <= 0.01) setVideoVolume(0.5);
                           setIsVideoMuted(false);
                         } else {
                           setIsVideoMuted(true);
@@ -2071,39 +2198,6 @@ export default function PracticePlayground({
                   >
                     <Timer className="w-3 h-3 shrink-0" />
                     <span>{t.countInBadge}</span>
-                  </button>
-                </div>
-
-                {/* Center: Clean Transport */}
-                <div className="flex items-center gap-0.5 xl:gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => seekBy(-5)}
-                    aria-label="Back 5 seconds"
-                    className="min-h-[32px] px-1 xl:px-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 text-[10px] xl:text-[11px] font-semibold text-gray-200 inline-flex items-center gap-0.5 cursor-pointer tabular-nums"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>5s</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={!streamUrl}
-                    onClick={togglePlayPause}
-                    className="min-h-[32px] px-2 lg:px-1.5 xl:px-3 rounded-lg bg-gradient-to-r from-[#00f5ff] to-[#38bdf8] text-black font-bold text-sm inline-flex items-center justify-center hover:opacity-95 disabled:opacity-40 cursor-pointer shadow-[0_0_14px_rgba(0,245,255,0.28)]"
-                    aria-label={isPlaying ? 'Pause' : 'Play'}
-                  >
-                    {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => seekBy(5)}
-                    aria-label="Forward 5 seconds"
-                    className="min-h-[32px] px-1 xl:px-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 text-[10px] xl:text-[11px] font-semibold text-gray-200 inline-flex items-center gap-0.5 cursor-pointer tabular-nums"
-                  >
-                    <span>5s</span>
-                    <RotateCw className="w-3 h-3" />
                   </button>
                 </div>
 

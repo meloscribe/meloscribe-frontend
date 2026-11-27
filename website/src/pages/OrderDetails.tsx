@@ -246,6 +246,11 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
               localStorage.setItem('meloscribe_library_token', data.library_token);
             } catch {}
           }
+          if (data.email) {
+            try {
+              localStorage.setItem('meloscribe_verified_email', String(data.email).trim().toLowerCase());
+            } catch {}
+          }
 
           const itemsList: PurchasedSongItem[] =
             data.items && data.items.length > 0
