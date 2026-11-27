@@ -979,17 +979,14 @@ export default function InteractiveScorePane({
           lastCursorRowTopRef.current = curStep.y;
           const container = scrollContainerRef.current;
           if (container && container.scrollHeight > container.clientHeight + 4) {
-            const targetTop = Math.max(
-              0,
-              Math.min(
-                container.scrollHeight - container.clientHeight,
-                curStep.y + curStep.height / 2 - container.clientHeight * 0.42
-              )
-            );
-            container.scrollTo({
-              top: targetTop,
-              behavior: 'smooth',
-            });
+            const maxScroll = container.scrollHeight - container.clientHeight;
+            const targetTop = Math.max(0, Math.min(maxScroll, curStep.y - 22));
+            if (Math.abs(container.scrollTop - targetTop) > 8) {
+              container.scrollTo({
+                top: targetTop,
+                behavior: 'smooth',
+              });
+            }
           }
         }
       }
@@ -1174,7 +1171,7 @@ export default function InteractiveScorePane({
           style={{ backgroundColor: palette.bg }}
           className={`relative ${
             isFullscreen ? 'flex-1 min-h-[200px] h-full' : 'h-[380px] lg:h-full lg:flex-1 lg:min-h-0'
-          } overflow-y-auto overflow-x-hidden px-2 py-2 cursor-pointer transition-colors duration-300 ease-out [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]`}
+          } overflow-y-auto overflow-x-hidden overscroll-y-contain px-2 py-2 cursor-pointer transition-colors duration-300 ease-out [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]`}
         >
           {loadingScore && (
             <div
