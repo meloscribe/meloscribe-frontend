@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Library as LibraryIcon, Loader2, LogOut, Mail, Music, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Library as LibraryIcon, Loader2, LogOut, Mail, Music, Send, X } from 'lucide-react';
 import PurchasedSongsSection, { PurchasedSongItem } from '../components/PurchasedSongsSection';
 import { trackStudioEvent } from '../lib/outboundTracker';
+
+interface ActiveLibraryUpsell {
+  parent_hash: string;
+  expires_at: string;
+  remaining_seconds: number;
+  max_selectable: number;
+  currency_symbol?: string;
+  tier_totals?: Record<string, number>;
+}
 
 interface LibraryProps {
   onBack: () => void;
@@ -36,6 +45,12 @@ const translations = {
     requestErr: 'Could not send link right now. Please try again.',
     studioHintText: 'Curious what piano, audio setup, or ear-training tools I use?',
     studioHintCta: 'Explore My Gear',
+    upsellReminder3For2: '24h order bundle active: add 3 more sheets for the price of 2',
+    upsellReminderLimited: '24h order bundle active: add up to {max} more sheets at a discount',
+    upsellCountdownHours: '{h}h {m}m left',
+    upsellCountdownMinutes: '{m}m left',
+    upsellReminderCta: 'View offer',
+    upsellReminderDismiss: 'Dismiss bundle reminder',
   },
   de: {
     pageTitle: 'Meine Bibliothek',
@@ -61,6 +76,12 @@ const translations = {
     requestErr: 'Link konnte gerade nicht gesendet werden. Bitte versuche es erneut.',
     studioHintText: 'Neugierig, welches Piano, Audio-Setup oder Gehörbildungs-Tool ich nutze?',
     studioHintCta: 'Mein Equipment ansehen',
+    upsellReminder3For2: '24h-Bestell-Bundle aktiv: 3 weitere Songs zum Preis von 2',
+    upsellReminderLimited: '24h-Bestell-Bundle aktiv: bis zu {max} weitere Songs reduziert',
+    upsellCountdownHours: 'noch {h}h {m}m',
+    upsellCountdownMinutes: 'noch {m}m',
+    upsellReminderCta: 'Angebot ansehen',
+    upsellReminderDismiss: 'Bundle-Hinweis ausblenden',
   },
   fr: {
     pageTitle: 'Ma Bibliothèque',
@@ -86,6 +107,12 @@ const translations = {
     requestErr: "Impossible d'envoyer le lien pour le moment. Veuillez réessayer.",
     studioHintText: 'Curieux de découvrir mon piano, mon setup audio ou mes outils d’oreille musicale ?',
     studioHintCta: 'Voir mon matériel',
+    upsellReminder3For2: 'Offre 24h active : 3 partitions en plus pour le prix de 2',
+    upsellReminderLimited: "Offre 24h active : jusqu'à {max} partitions en plus à tarif réduit",
+    upsellCountdownHours: 'encore {h}h {m}m',
+    upsellCountdownMinutes: 'encore {m}m',
+    upsellReminderCta: "Voir l'offre",
+    upsellReminderDismiss: 'Masquer le rappel',
   },
   es: {
     pageTitle: 'Mi Biblioteca',
@@ -111,6 +138,12 @@ const translations = {
     requestErr: 'No se pudo enviar el enlace ahora mismo. Inténtalo de nuevo.',
     studioHintText: '¿Tienes curiosidad por el piano, setup de audio o herramientas de oído que uso?',
     studioHintCta: 'Ver mi equipo',
+    upsellReminder3For2: 'Paquete 24h activo: 3 partituras más al precio de 2',
+    upsellReminderLimited: 'Paquete 24h activo: hasta {max} partituras más con descuento',
+    upsellCountdownHours: 'quedan {h}h {m}m',
+    upsellCountdownMinutes: 'quedan {m}m',
+    upsellReminderCta: 'Ver oferta',
+    upsellReminderDismiss: 'Ocultar aviso',
   },
   it: {
     pageTitle: 'La mia libreria',
@@ -136,6 +169,12 @@ const translations = {
     requestErr: 'Impossibile inviare il link in questo momento. Riprova.',
     studioHintText: 'Curioso di scoprire il piano, il setup audio e gli strumenti per l’orecchio che uso?',
     studioHintCta: 'Scopri la mia attrezzatura',
+    upsellReminder3For2: 'Bundle 24h attivo: 3 spartiti in più al prezzo di 2',
+    upsellReminderLimited: 'Bundle 24h attivo: fino a {max} spartiti in più scontati',
+    upsellCountdownHours: 'ancora {h}h {m}m',
+    upsellCountdownMinutes: 'ancora {m}m',
+    upsellReminderCta: 'Vedi offerta',
+    upsellReminderDismiss: 'Nascondi promemoria',
   },
 };
 
@@ -161,6 +200,9 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
   const [libraryEmail, setLibraryEmail] = useState<string | null>(null);
   const [items, setItems] = useState<PurchasedSongItem[]>([]);
   const [activePracticeHash, setActivePracticeHash] = useState<string>('');
+  const [activeUpsell, setActiveUpsell] = useState<ActiveLibraryUpsell | null>(null);
+  const [upsellRemainingSec, setUpsellRemainingSec] = useState<number>(0);
+  const [upsellDismissed, setUpsellDismissed] = useState<boolean>(false);
 
   const [emailInput, setEmailInput] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -178,6 +220,7 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
           } catch {}
           setLibraryEmail(null);
           setItems([]);
+          setActiveUpsell(null);
           return;
         }
         const data = await res.json();
@@ -190,6 +233,25 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
           } catch {}
         }
         setItems(loadedItems);
+        const upsellData: ActiveLibraryUpsell | null =
+          data?.active_upsell && data.active_upsell.parent_hash ? data.active_upsell : null;
+        setActiveUpsell(upsellData);
+        if (upsellData) {
+          try {
+            setUpsellDismissed(
+              sessionStorage.getItem(`meloscribe_lib_upsell_dismissed_${upsellData.parent_hash}`) === '1'
+            );
+          } catch {
+            setUpsellDismissed(false);
+          }
+          const initialSec = upsellData.expires_at
+            ? Math.max(0, Math.floor((new Date(upsellData.expires_at).getTime() - Date.now()) / 1000))
+            : Math.max(0, upsellData.remaining_seconds || 0);
+          setUpsellRemainingSec(initialSec);
+        } else {
+          setUpsellDismissed(false);
+          setUpsellRemainingSec(0);
+        }
         if (loadedItems.length > 0) {
           setActivePracticeHash((prev) =>
             prev && loadedItems.some((it) => it.download_hash === prev)
@@ -200,12 +262,25 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
       } catch {
         setLibraryEmail(null);
         setItems([]);
+        setActiveUpsell(null);
       } finally {
         setLoading(false);
       }
     },
     [API_BASE]
   );
+
+  useEffect(() => {
+    if (!activeUpsell || upsellDismissed) return;
+    const updateCountdown = () => {
+      const next = activeUpsell.expires_at
+        ? Math.max(0, Math.floor((new Date(activeUpsell.expires_at).getTime() - Date.now()) / 1000))
+        : Math.max(0, upsellRemainingSec - 15);
+      setUpsellRemainingSec(next);
+    };
+    const timer = window.setInterval(updateCountdown, 15000);
+    return () => window.clearInterval(timer);
+  }, [activeUpsell, upsellDismissed, upsellRemainingSec]);
 
   useEffect(() => {
     let token: string | null = null;
@@ -279,6 +354,9 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
     setLibraryEmail(null);
     setItems([]);
     setActivePracticeHash('');
+    setActiveUpsell(null);
+    setUpsellDismissed(false);
+    setUpsellRemainingSec(0);
     setLinkSent(false);
     setFormError(null);
   };
@@ -393,6 +471,22 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
       ? t.songCountOne
       : t.songCountMany.replace('{count}', String(items.length));
 
+  const showSubtleUpsell = Boolean(
+    activeUpsell &&
+      !upsellDismissed &&
+      upsellRemainingSec > 0 &&
+      activeUpsell.max_selectable >= 1
+  );
+
+  const formatSubtleCountdown = (): string => {
+    const h = Math.floor(upsellRemainingSec / 3600);
+    const m = Math.max(1, Math.floor((upsellRemainingSec % 3600) / 60));
+    if (h > 0) {
+      return t.upsellCountdownHours.replace('{h}', String(h)).replace('{m}', String(m).padStart(2, '0'));
+    }
+    return t.upsellCountdownMinutes.replace('{m}', String(m));
+  };
+
   // Authenticated view: shared PurchasedSongsSection + PracticePlayground inside uniform max-w-7xl layout
   return (
     <section className="relative pt-20 sm:pt-28 pb-16 sm:pb-20 px-3 sm:px-6 lg:px-8 min-h-[85vh]">
@@ -427,6 +521,60 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
             </div>
           </div>
         </div>
+
+        {/* Subtle Non-Intrusive 24h Order Bundle Reminder */}
+        {showSubtleUpsell && activeUpsell && (
+          <div
+            id="library-upsell-reminder"
+            className="rounded-xl border border-gray-200/75 dark:border-white/10 bg-white/75 dark:bg-[#0d121a]/80 backdrop-blur-md px-3.5 py-2 flex items-center justify-between gap-2.5 text-xs text-gray-700 dark:text-gray-300 hover:border-[#00f5ff]/35 transition-colors"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <Clock className="w-3.5 h-3.5 text-[#00f5ff] shrink-0" />
+              <span className="truncate">
+                {activeUpsell.max_selectable >= 3
+                  ? t.upsellReminder3For2
+                  : t.upsellReminderLimited.replace('{max}', String(activeUpsell.max_selectable))}
+              </span>
+              <span className="hidden sm:inline text-gray-500 shrink-0">·</span>
+              <span className="hidden sm:inline text-[11px] text-gray-400 tabular-nums whitespace-nowrap shrink-0">
+                {formatSubtleCountdown()}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={`/order/${encodeURIComponent(activeUpsell.parent_hash)}#upsell-section`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  const targetUrl = `/order/${encodeURIComponent(activeUpsell.parent_hash)}#upsell-section`;
+                  window.history.pushState(null, '', targetUrl);
+                  window.dispatchEvent(new PopStateEvent('popstate'));
+                }}
+                className="inline-flex items-center gap-1 font-semibold text-[#00f5ff] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span>{t.upsellReminderCta}</span>
+                <ArrowRight className="w-3 h-3" />
+              </a>
+              <button
+                type="button"
+                aria-label={t.upsellReminderDismiss}
+                title={t.upsellReminderDismiss}
+                onClick={() => {
+                  setUpsellDismissed(true);
+                  try {
+                    sessionStorage.setItem(
+                      `meloscribe_lib_upsell_dismissed_${activeUpsell.parent_hash}`,
+                      '1'
+                    );
+                  } catch {}
+                }}
+                className="p-0.5 rounded text-gray-400 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {items.length === 0 ? (
           <div className="rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-[#111117]/85 p-8 text-center">

@@ -112,6 +112,8 @@ const translations = {
     paymentFailed: 'Payment failed. Please check your details.',
     checkoutError: 'Could not start checkout. Please try again.',
     upsellSuccess: 'New arrangements unlocked and added above!',
+    upsellProcessing: 'Payment is processing — your new sheets will unlock shortly.',
+    subtitleLimited: 'Pick up to {max} additional sheets at a special bundle discount.',
     securedByStripe: 'Payments secured by Stripe',
     backToSelection: 'Change selection',
     videoPreviewTitle: 'Video Preview',
@@ -151,6 +153,8 @@ const translations = {
     paymentFailed: 'Zahlung fehlgeschlagen. Bitte prüfe deine Angaben.',
     checkoutError: 'Checkout konnte nicht geladen werden.',
     upsellSuccess: 'Neue Arrangements freigeschaltet und oben hinzugefügt!',
+    upsellProcessing: 'Zahlung wird verarbeitet – deine neuen Noten werden gleich freigeschaltet.',
+    subtitleLimited: 'Wähle bis zu {max} weitere Songs zum Bundle-Vorteilspreis.',
     securedByStripe: 'Sichere Zahlung über Stripe',
     backToSelection: 'Auswahl ändern',
     videoPreviewTitle: 'Video-Vorschau',
@@ -190,6 +194,8 @@ const translations = {
     paymentFailed: 'Le paiement a échoué. Vérifiez vos informations.',
     checkoutError: 'Impossible d’ouvrir le paiement.',
     upsellSuccess: 'Nouveaux arrangements débloqués ci-dessus !',
+    upsellProcessing: 'Paiement en cours de traitement — vos partitions seront débloquées sous peu.',
+    subtitleLimited: 'Choisissez jusqu’à {max} partitions supplémentaires à tarif groupé.',
     securedByStripe: 'Paiement sécurisé par Stripe',
     backToSelection: 'Modifier la sélection',
     videoPreviewTitle: 'Aperçu vidéo',
@@ -229,6 +235,8 @@ const translations = {
     paymentFailed: 'El pago falló. Revisa tus datos.',
     checkoutError: 'No se pudo iniciar el pago.',
     upsellSuccess: '¡Nuevos arreglos desbloqueados arriba!',
+    upsellProcessing: 'El pago se está procesando — tus partituras se desbloquearán en breve.',
+    subtitleLimited: 'Elige hasta {max} partituras adicionales con descuento de paquete.',
     securedByStripe: 'Pagos protegidos por Stripe',
     backToSelection: 'Cambiar selección',
     videoPreviewTitle: 'Vista previa de vídeo',
@@ -268,6 +276,8 @@ const translations = {
     paymentFailed: 'Pagamento non riuscito. Controlla i dati.',
     checkoutError: 'Impossibile avviare il pagamento.',
     upsellSuccess: 'Nuovi arrangiamenti sbloccati qui sopra!',
+    upsellProcessing: 'Pagamento in elaborazione — i tuoi spartiti saranno sbloccati a breve.',
+    subtitleLimited: 'Scegli fino a {max} spartiti aggiuntivi con sconto bundle.',
     securedByStripe: 'Pagamenti protetti da Stripe',
     backToSelection: 'Modifica selezione',
     videoPreviewTitle: 'Anteprima video',
@@ -283,6 +293,18 @@ const normalizeSearch = (val: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
+
+const encodePublicAssetPath = (rawPath: string): string => {
+  if (!rawPath) return '';
+  if (/^https?:\/\//i.test(rawPath)) return encodeURI(rawPath);
+  const leadingSlash = rawPath.startsWith('/');
+  const encoded = rawPath
+    .split('/')
+    .filter((seg, idx) => !(idx === 0 && seg === ''))
+    .map((seg) => encodeURIComponent(seg))
+    .join('/');
+  return leadingSlash ? `/${encoded}` : encoded;
+};
 
 export default function PostPurchaseUpsell({
   upsell,
@@ -410,6 +432,12 @@ export default function PostPurchaseUpsell({
     };
   }, []);
 
+  const totalAvailableArrangements = useMemo(
+    () => (upsell?.eligible_songs || []).reduce((acc, s) => acc + s.availableDifficulties.length, 0),
+    [upsell?.eligible_songs]
+  );
+  const maxSelectable = Math.min(3, totalAvailableArrangements);
+
   const filteredSongs = useMemo(() => {
     const list = upsell?.eligible_songs || [];
     const q = normalizeSearch(searchQuery);
@@ -433,8 +461,8 @@ export default function PostPurchaseUpsell({
   const regular3Price = regular1Price * 3;
   const diff2To3 = Math.max(0, tier3Price - tier2Price);
 
-  const isThirdSlotActive = selected.length === 2;
-  const isFull = selected.length >= 3;
+  const isThirdSlotActive = maxSelectable === 3 && selected.length === 2;
+  const isFull = selected.length >= maxSelectable;
   const totalAmount = tierTotals[selected.length] ?? 0;
 
   const getActiveDifficulty = (song: UpsellSong): 'Original' | 'Easy' => {
@@ -454,6 +482,15 @@ export default function PostPurchaseUpsell({
     return t.countdownShort.replace('{m}', String(m)).replace('{s}', String(s).padStart(2, '0'));
   };
 
+  const removeSelectedItem = (songId: string, difficulty: 'Original' | 'Easy') => {
+    if (checkoutOpen) {
+      cleanupStripeElements();
+    }
+    setSelected((prev) =>
+      prev.filter((s) => !(s.songId === songId && s.difficulty === difficulty))
+    );
+  };
+
   const toggleCardSelection = (song: UpsellSong) => {
     const diff = getActiveDifficulty(song);
     if (!song.pricing?.[diff]) return;
@@ -467,7 +504,7 @@ export default function PostPurchaseUpsell({
       if (existsIdx !== -1) {
         return prev.filter((_, idx) => idx !== existsIdx);
       }
-      if (prev.length >= 3) return prev;
+      if (prev.length >= maxSelectable) return prev;
       return [
         ...prev,
         {
@@ -513,8 +550,8 @@ export default function PostPurchaseUpsell({
       return;
     }
 
-    const primaryUrl = encodeURI(resolvePreviewAudioUrl(song, diff));
-    const fallbackUrl = song.audioPreview ? encodeURI(song.audioPreview) : '';
+    const primaryUrl = encodePublicAssetPath(resolvePreviewAudioUrl(song, diff));
+    const fallbackUrl = song.audioPreview ? encodePublicAssetPath(song.audioPreview) : '';
 
     audio.onerror = () => {
       if (fallbackUrl && audio.src && !audio.src.endsWith(fallbackUrl)) {
@@ -558,6 +595,13 @@ export default function PostPurchaseUpsell({
         payment_intent_id: paymentIntentId,
       }),
     });
+    if (res.status === 202) {
+      cleanupStripeElements();
+      setSelected([]);
+      showToast(t.upsellProcessing);
+      await onSuccess();
+      return;
+    }
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
       throw new Error(errData.detail || errData.error || t.paymentFailed);
@@ -747,6 +791,13 @@ export default function PostPurchaseUpsell({
             setIsSubmitting(false);
           } else if (paymentIntent && paymentIntent.status === 'succeeded') {
             await confirmAndRefresh(paymentIntent.id);
+          } else if (paymentIntent && paymentIntent.status === 'processing') {
+            cleanupStripeElements();
+            setSelected([]);
+            showToast(t.upsellProcessing);
+            await onSuccess();
+          } else {
+            setIsSubmitting(false);
           }
         } catch (err: any) {
           event?.paymentFailed?.({ reason: 'fail', message: err?.message });
@@ -824,6 +875,11 @@ export default function PostPurchaseUpsell({
 
       if (paymentIntent && paymentIntent.status === 'succeeded') {
         await confirmAndRefresh(paymentIntent.id);
+      } else if (paymentIntent && paymentIntent.status === 'processing') {
+        cleanupStripeElements();
+        setSelected([]);
+        showToast(t.upsellProcessing);
+        await onSuccess();
       } else {
         setIsSubmitting(false);
       }
@@ -862,9 +918,11 @@ export default function PostPurchaseUpsell({
             {t.title}
           </h2>
           <p className="text-xs sm:text-sm text-gray-400 mt-1">
-            {t.subtitle
-              .replace('{p12}', formatMoney(tier3Price))
-              .replace('{p18}', formatMoney(regular3Price))}
+            {maxSelectable < 3
+              ? t.subtitleLimited.replace('{max}', String(maxSelectable))
+              : t.subtitle
+                  .replace('{p12}', formatMoney(tier3Price))
+                  .replace('{p18}', formatMoney(regular3Price))}
           </p>
         </div>
 
@@ -875,8 +933,12 @@ export default function PostPurchaseUpsell({
       </div>
 
       {/* 3-Slot Visual Price-Anchor Bar (Tier 3 highlighted as 3-for-2 Hero) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5 relative z-10">
-        {[0, 1, 2].map((slotIdx) => {
+      <div
+        className={`grid grid-cols-1 ${
+          maxSelectable === 1 ? 'sm:grid-cols-1' : maxSelectable === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+        } gap-2 mb-5 relative z-10`}
+      >
+        {[0, 1, 2].slice(0, maxSelectable).map((slotIdx) => {
           const item = selected[slotIdx];
           const isSlot3Lit = slotIdx === 2 && isThirdSlotActive && !item;
 
@@ -901,13 +963,7 @@ export default function PostPurchaseUpsell({
                   </span>
                   <button
                     type="button"
-                    onClick={() =>
-                      setSelected((prev) =>
-                        prev.filter(
-                          (s) => !(s.songId === item.songId && s.difficulty === item.difficulty)
-                        )
-                      )
-                    }
+                    onClick={() => removeSelectedItem(item.songId, item.difficulty)}
                     className="p-0.5 rounded-md hover:bg-white/10 text-gray-300 hover:text-white shrink-0 cursor-pointer"
                     aria-label="Remove"
                   >
@@ -1026,7 +1082,7 @@ export default function PostPurchaseUpsell({
                 <div className="relative aspect-[4/3] bg-[#0c0c0f] overflow-hidden flex items-center justify-center shrink-0">
                   {song.cover ? (
                     <img
-                      src={encodeURI(song.cover)}
+                      src={encodePublicAssetPath(song.cover)}
                       alt={song.title}
                       loading="lazy"
                       className="w-full h-full object-cover"
@@ -1168,7 +1224,7 @@ export default function PostPurchaseUpsell({
       <div className="pt-4 border-t border-white/10 space-y-2.5 relative z-10">
         {!checkoutOpen ? (
           <>
-            {selected.length === 2 && (
+            {maxSelectable === 3 && selected.length === 2 && (
               <div className="flex items-center justify-center gap-2 text-xs text-neon-cyan font-medium py-1 px-3 rounded-lg bg-neon-cyan/5 border border-neon-cyan/25">
                 <Sparkles className="w-3.5 h-3.5 text-neon-pink shrink-0" />
                 <span>{t.nudge2To3.replace('{diff}', formatMoney(diff2To3))}</span>

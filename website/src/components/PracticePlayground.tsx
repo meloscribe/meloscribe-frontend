@@ -15,6 +15,7 @@ import {
   Repeat,
   Settings,
   Timer,
+  TrendingUp,
   Volume1,
   Volume2,
   VolumeX,
@@ -152,6 +153,15 @@ const translations = {
     offLabel: 'Off',
     resetSyncTitle: 'Reset to 0 ms',
     playVideo: 'Start video',
+    rampShort: 'Auto-Ramp',
+    rampTitle: 'Auto-Ramp Speed Trainer',
+    rampTargetLabel: 'Target speed',
+    rampStepLabel: 'Step',
+    rampEveryLabel: 'Increase every',
+    rampEvery1: '1 loop',
+    rampEvery2: '2 loops',
+    rampGoalReached: 'Target reached',
+    rampLowerHint: 'Lower speed below target to start ramping automatically.',
   },
   de: {
     studioTitle: 'Practice Studio',
@@ -187,6 +197,15 @@ const translations = {
     offLabel: 'Aus',
     resetSyncTitle: 'Auf 0 ms zurücksetzen',
     playVideo: 'Video starten',
+    rampShort: 'Tempo +',
+    rampTitle: 'Auto-Ramp Tempo-Trainer',
+    rampTargetLabel: 'Zieltempo',
+    rampStepLabel: 'Schritt',
+    rampEveryLabel: 'Steigern alle',
+    rampEvery1: '1 Loop',
+    rampEvery2: '2 Loops',
+    rampGoalReached: 'Ziel erreicht',
+    rampLowerHint: 'Tempo unter Zielwert setzen, um automatisch zu steigern.',
   },
   fr: {
     studioTitle: 'Practice Studio',
@@ -222,6 +241,15 @@ const translations = {
     offLabel: 'Désactivé',
     resetSyncTitle: 'Réinitialiser à 0 ms',
     playVideo: 'Démarrer la vidéo',
+    rampShort: 'Tempo +',
+    rampTitle: 'Accélération progressive',
+    rampTargetLabel: 'Vitesse cible',
+    rampStepLabel: 'Palier',
+    rampEveryLabel: 'Augmenter chaque',
+    rampEvery1: '1 boucle',
+    rampEvery2: '2 boucles',
+    rampGoalReached: 'Objectif atteint',
+    rampLowerHint: 'Réduisez la vitesse sous la cible pour démarrer.',
   },
   es: {
     studioTitle: 'Practice Studio',
@@ -257,6 +285,15 @@ const translations = {
     offLabel: 'No',
     resetSyncTitle: 'Restablecer a 0 ms',
     playVideo: 'Iniciar vídeo',
+    rampShort: 'Tempo +',
+    rampTitle: 'Entrenador Auto-Ramp',
+    rampTargetLabel: 'Velocidad objetivo',
+    rampStepLabel: 'Paso',
+    rampEveryLabel: 'Subir cada',
+    rampEvery1: '1 bucle',
+    rampEvery2: '2 bucles',
+    rampGoalReached: 'Meta alcanzada',
+    rampLowerHint: 'Baja la velocidad por debajo del objetivo para empezar.',
   },
   it: {
     studioTitle: 'Practice Studio',
@@ -292,6 +329,15 @@ const translations = {
     offLabel: 'Off',
     resetSyncTitle: 'Ripristina a 0 ms',
     playVideo: 'Avvia video',
+    rampShort: 'Tempo +',
+    rampTitle: 'Trainer Auto-Ramp',
+    rampTargetLabel: 'Velocità target',
+    rampStepLabel: 'Passo',
+    rampEveryLabel: 'Aumenta ogni',
+    rampEvery1: '1 loop',
+    rampEvery2: '2 loop',
+    rampGoalReached: 'Obiettivo raggiunto',
+    rampLowerHint: "Abbassa la velocità sotto l'obiettivo per iniziare.",
   },
 };
 
@@ -384,6 +430,12 @@ export default function PracticePlayground({
   const [loopA, setLoopA] = useState<number | null>(null);
   const [loopB, setLoopB] = useState<number | null>(null);
   const [bookmarks, setBookmarks] = useState<number[]>(initialState.bookmarks);
+  const [autoRampEnabled, setAutoRampEnabled] = useState<boolean>(false);
+  const [rampStep, setRampStep] = useState<number>(0.05);
+  const [rampTargetRate, setRampTargetRate] = useState<number>(1.0);
+  const [rampEveryLoops, setRampEveryLoops] = useState<1 | 2>(1);
+  const [showRampPopover, setShowRampPopover] = useState<boolean>(false);
+  const [rampReachedTarget, setRampReachedTarget] = useState<boolean>(false);
 
   const [showSheet, setShowSheet] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
@@ -428,6 +480,16 @@ export default function PracticePlayground({
 
   const studioSectionRef = useRef<HTMLElement | null>(null);
   const settingsPopoverRef = useRef<HTMLDivElement | null>(null);
+  const rampPopoverRef = useRef<HTMLDivElement | null>(null);
+  const autoRampEnabledRef = useRef<boolean>(autoRampEnabled);
+  autoRampEnabledRef.current = autoRampEnabled;
+  const rampStepRef = useRef<number>(rampStep);
+  rampStepRef.current = rampStep;
+  const rampTargetRateRef = useRef<number>(rampTargetRate);
+  rampTargetRateRef.current = rampTargetRate;
+  const rampEveryLoopsRef = useRef<1 | 2>(rampEveryLoops);
+  rampEveryLoopsRef.current = rampEveryLoops;
+  const rampLoopCountRef = useRef<number>(0);
   const lastStageTapRef = useRef<{ time: number; side: 'left' | 'right' | 'center' }>({ time: 0, side: 'center' });
   const singleTapTimerRef = useRef<number | null>(null);
   const seekFeedbackTimerRef = useRef<number | null>(null);
@@ -932,6 +994,10 @@ export default function PracticePlayground({
     setMetronomeEnabled(restored.metronomeEnabled);
     setLoopA(null);
     setLoopB(null);
+    setAutoRampEnabled(false);
+    setShowRampPopover(false);
+    setRampReachedTarget(false);
+    rampLoopCountRef.current = 0;
     pendingLoopRatiosRef.current =
       restored.loopARatio !== null || restored.loopBRatio !== null
         ? { a: restored.loopARatio, b: restored.loopBRatio }
@@ -1109,16 +1175,19 @@ export default function PracticePlayground({
   }, [videoVolume, isVideoMuted, metronomeVolume, metronomeSyncMs, applyVideoVolumeGain]);
 
   useEffect(() => {
-    if (!showSettingsPopover) return;
+    if (!showSettingsPopover && !showRampPopover) return;
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
-      if (settingsPopoverRef.current && !settingsPopoverRef.current.contains(target)) {
+      if (showSettingsPopover && settingsPopoverRef.current && !settingsPopoverRef.current.contains(target)) {
         setShowSettingsPopover(false);
+      }
+      if (showRampPopover && rampPopoverRef.current && !rampPopoverRef.current.contains(target)) {
+        setShowRampPopover(false);
       }
     };
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [showSettingsPopover]);
+  }, [showSettingsPopover, showRampPopover]);
 
   useEffect(() => {
     return () => {
@@ -1144,6 +1213,7 @@ export default function PracticePlayground({
 
   const executeDeckHandoff = useCallback(
     async (toSource: StreamSourceType) => {
+      clearCountIn();
       const myToken = ++handoffTokenRef.current;
       const hashSnap = activeSongHash;
       const fromSource = streamSourceLoadedRef.current;
@@ -1288,6 +1358,7 @@ export default function PracticePlayground({
     },
     [
       activeSongHash,
+      clearCountIn,
       resolveStreamAsset,
       sourceSecToNormSec,
       normSecToSourceSec,
@@ -1299,13 +1370,20 @@ export default function PracticePlayground({
   );
 
   const handleSelectTargetRate = useCallback(
-    (nextRate: number, forceAutoPlay = false) => {
+    (nextRate: number, forceAutoPlay = false, isAutoRamp = false) => {
+      clearCountIn();
       const clampedRate = Math.max(0.5, Math.min(1.15, Math.round(nextRate * 100) / 100));
       const nextSource: StreamSourceType = clampedRate < 0.85 && isSlowAvailable ? 'video_slow' : 'video';
       const vid = videoRef.current;
 
       targetRateRef.current = clampedRate;
       setTargetRate(clampedRate);
+      if (!isAutoRamp) {
+        rampLoopCountRef.current = 0;
+        setRampReachedTarget(
+          autoRampEnabledRef.current && clampedRate >= rampTargetRateRef.current - 0.005
+        );
+      }
 
       // Immediately glide current deck's playbackRate with 0ms pause & 0 black frames
       if (vid) {
@@ -1336,6 +1414,7 @@ export default function PracticePlayground({
     },
     [
       isSlowAvailable,
+      clearCountIn,
       applyVideoPlaybackRate,
       computeEffectiveRate,
       ensureAudioCtx,
@@ -1442,6 +1521,7 @@ export default function PracticePlayground({
         );
 
         let stepIdx = 0;
+        const startPerfMs = performance.now();
         const fireBeat = () => {
           stepIdx += 1;
           if (stepIdx > countBeats) {
@@ -1462,7 +1542,9 @@ export default function PracticePlayground({
           if (countInSoundEnabled) {
             playWoodblockClick(stepIdx === 1);
           }
-          countInTimerRef.current = window.setTimeout(fireBeat, effectiveBeatMs);
+          const nextTargetMs = startPerfMs + stepIdx * effectiveBeatMs;
+          const driftDelayMs = Math.max(12, nextTargetMs - performance.now());
+          countInTimerRef.current = window.setTimeout(fireBeat, driftDelayMs);
         };
 
         fireBeat();
@@ -1593,8 +1675,38 @@ export default function PracticePlayground({
     pendingLoopRatiosRef.current = null;
     setLoopA(null);
     setLoopB(null);
+    setAutoRampEnabled(false);
+    setShowRampPopover(false);
+    setRampReachedTarget(false);
+    rampLoopCountRef.current = 0;
     applyVideoVolumeGain(effectiveVideoVolumeRef.current);
   }, [applyVideoVolumeGain]);
+
+  const handleScoreLoopRange = useCallback(
+    (rawStartSec: number, rawEndSec: number) => {
+      const vid = videoRef.current;
+      const maxDur =
+        vid && Number.isFinite(vid.duration) && vid.duration > 0
+          ? vid.duration
+          : duration > 0
+            ? duration
+            : Math.max(rawEndSec, 0);
+      const startSec = Math.max(0, Math.min(maxDur, rawStartSec));
+      const endSec = Math.max(0, Math.min(maxDur, rawEndSec));
+      if (endSec <= startSec + 0.2) return;
+      loopJumpLockRef.current = false;
+      pendingLoopRatiosRef.current = null;
+      pendingSwitchLoopNormRef.current = null;
+      rampLoopCountRef.current = 0;
+      setRampReachedTarget(
+        autoRampEnabledRef.current && targetRateRef.current >= rampTargetRateRef.current - 0.005
+      );
+      setLoopA(startSec);
+      setLoopB(endSec);
+      seekTo(startSec);
+    },
+    [duration, seekTo]
+  );
 
   // Guided 2-step loop flow with automatic Measure Snap
   const handleGuidedLoopAction = useCallback(() => {
@@ -1631,6 +1743,23 @@ export default function PracticePlayground({
     setBookmarks((prev) => prev.filter((p) => p !== targetPin));
   };
 
+  const applyAutoRampOnLoopWrap = useCallback(() => {
+    if (!autoRampEnabledRef.current) return;
+    rampLoopCountRef.current += 1;
+    if (rampLoopCountRef.current % rampEveryLoopsRef.current !== 0) return;
+    const cur = targetRateRef.current;
+    const goal = rampTargetRateRef.current;
+    if (cur >= goal - 0.005) {
+      setRampReachedTarget(true);
+      return;
+    }
+    const nextRate = Math.min(goal, Math.round((cur + rampStepRef.current) * 100) / 100);
+    handleSelectTargetRate(nextRate, false, true);
+    if (nextRate >= goal - 0.005) {
+      setRampReachedTarget(true);
+    }
+  }, [handleSelectTargetRate]);
+
   const performSmoothLoopJump = useCallback(() => {
     const vid = videoRef.current;
     if (!vid || loopA === null || loopJumpLockRef.current) return;
@@ -1642,6 +1771,7 @@ export default function PracticePlayground({
       lastMetronomeBeatIdxRef.current = -1;
       metronomeAnchorRef.current = null;
       lastSampledVidTimeRef.current = -1;
+      applyAutoRampOnLoopWrap();
       loopJumpLockRef.current = false;
       return;
     }
@@ -1650,6 +1780,7 @@ export default function PracticePlayground({
       if (videoRef.current && loopA !== null) {
         videoRef.current.currentTime = loopA;
         setCurrentTime(loopA);
+        applyAutoRampOnLoopWrap();
       }
       lastMetronomeBeatIdxRef.current = -1;
       metronomeAnchorRef.current = null;
@@ -1658,7 +1789,7 @@ export default function PracticePlayground({
         loopJumpLockRef.current = false;
       });
     });
-  }, [loopA, fadeVolumeSmoothly]);
+  }, [loopA, fadeVolumeSmoothly, applyAutoRampOnLoopWrap]);
 
   const handleTimeCheck = useCallback(() => {
     const vid = videoRef.current;
@@ -1687,22 +1818,43 @@ export default function PracticePlayground({
     }
   }, [duration, loopA, loopB, performSmoothLoopJump, updateScrubberDom]);
 
-  // Smooth 60fps scrubber DOM progress animation without triggering React re-renders
+  // Unified 60fps rAF loop: smooth scrubber DOM animation, 1Hz React timer sync & de-clicked A->B->A loop monitoring
   useEffect(() => {
     if (!isPlaying) return;
     let rafId = 0;
-    const syncBar = () => {
+    const syncFrame = () => {
       const vid = videoRef.current;
-      if (vid && Number.isFinite(vid.duration) && vid.duration > 0 && !isScrubbingRef.current) {
-        updateScrubberDom(vid.currentTime, vid.duration);
+      if (vid) {
+        const cur = vid.currentTime;
+        const vidDur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : duration;
+        if (!isScrubbingRef.current && vidDur > 0) {
+          updateScrubberDom(cur, vidDur);
+        }
+        if (
+          lastUiTimeRef.current < 0 ||
+          Math.floor(cur) !== Math.floor(lastUiTimeRef.current) ||
+          Math.abs(cur - lastUiTimeRef.current) >= 1.0
+        ) {
+          lastUiTimeRef.current = cur;
+          setCurrentTime(cur);
+        }
+        if (
+          !loopJumpLockRef.current &&
+          loopA !== null &&
+          loopB !== null &&
+          loopB > loopA + 0.2 &&
+          cur >= loopB - 0.03
+        ) {
+          performSmoothLoopJump();
+        }
       }
-      rafId = window.requestAnimationFrame(syncBar);
+      rafId = window.requestAnimationFrame(syncFrame);
     };
-    rafId = window.requestAnimationFrame(syncBar);
+    rafId = window.requestAnimationFrame(syncFrame);
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [isPlaying, updateScrubberDom]);
+  }, [isPlaying, duration, loopA, loopB, performSmoothLoopJump, updateScrubberDom]);
 
   // Crystal-locked PLL WebAudio lookahead metronome synced with visual score & video speakers
   useEffect(() => {
@@ -1857,20 +2009,6 @@ export default function PracticePlayground({
     };
   }, [metronomeEnabled, isPlaying, streamSourceLoaded, activeBeatEvents, ensureAudioCtx, playWoodblockClick]);
 
-  // High-precision rAF loop monitoring for seamless A->B->A de-clicked jumps
-  useEffect(() => {
-    if (!isPlaying || loopA === null || loopB === null) return;
-    let rafId = 0;
-    const tick = () => {
-      handleTimeCheck();
-      rafId = window.requestAnimationFrame(tick);
-    };
-    rafId = window.requestAnimationFrame(tick);
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [isPlaying, loopA, loopB, handleTimeCheck]);
-
   const toggleFullscreen = useCallback(async () => {
     const doc = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => Promise<void> | void };
     const fsEl = doc.fullscreenElement || doc.webkitFullscreenElement;
@@ -1951,8 +2089,9 @@ export default function PracticePlayground({
       }
 
       if (e.key === 'Escape') {
-        if (showSettingsPopover) {
+        if (showSettingsPopover || showRampPopover) {
           setShowSettingsPopover(false);
+          setShowRampPopover(false);
           return;
         }
         if (isFullscreen && !isNativeFs) setIsFullscreen(false);
@@ -1981,7 +2120,7 @@ export default function PracticePlayground({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isFullscreen, isNativeFs, showSettingsPopover, toggleFullscreen, streamUrl, togglePlayPause, seekBy, handleGuidedLoopAction, seekTo, loopA]);
+  }, [isFullscreen, isNativeFs, showSettingsPopover, showRampPopover, toggleFullscreen, streamUrl, togglePlayPause, seekBy, handleGuidedLoopAction, seekTo, loopA]);
 
   const scrubToClientX = (clientX: number) => {
     const bar = scrubberRef.current;
@@ -2062,9 +2201,8 @@ export default function PracticePlayground({
     >
       {/* Top Studio Bar — Single Clean Row on Mobile & Desktop */}
       <div
-        className={`border-b border-white/10 bg-[#14141a]/90 flex items-center justify-between gap-2 shrink-0 ${
-          isFullscreen ? 'px-2.5 sm:px-4 py-1.5' : 'px-3 sm:px-5 py-2 sm:py-2.5'
-        }`}
+        className={`border-b border-white/10 bg-[#14141a]/90 flex items-center justify-between gap-2 shrink-0 ${isFullscreen ? 'px-2.5 sm:px-4 py-1.5' : 'px-3 sm:px-5 py-2 sm:py-2.5'
+          }`}
       >
         <div className="flex items-center gap-2 min-w-0">
           <span className="w-2 h-2 rounded-full bg-[#00f5ff] shadow-[0_0_8px_#00f5ff] shrink-0" />
@@ -2121,89 +2259,89 @@ export default function PracticePlayground({
             <span className="hidden sm:inline">{isFullscreen ? t.fullscreenExit : t.fullscreenEnter}</span>
           </button>
 
-            <div ref={settingsPopoverRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setShowSettingsPopover((s) => !s)}
-                aria-label={t.settingsTitle}
-                aria-expanded={showSettingsPopover}
-                title={t.settingsTitle}
-                className={`p-1.5 rounded-lg border transition-colors cursor-pointer inline-flex items-center justify-center ${showSettingsPopover
-                  ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
-                  : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 hover:text-white'
-                  }`}
-              >
-                <Settings className="w-3.5 h-3.5" />
-              </button>
+          <div ref={settingsPopoverRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setShowSettingsPopover((s) => !s)}
+              aria-label={t.settingsTitle}
+              aria-expanded={showSettingsPopover}
+              title={t.settingsTitle}
+              className={`p-1.5 rounded-lg border transition-colors cursor-pointer inline-flex items-center justify-center ${showSettingsPopover
+                ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 hover:text-white'
+                }`}
+            >
+              <Settings className="w-3.5 h-3.5" />
+            </button>
 
-              {showSettingsPopover && (
-                <div className="absolute right-0 top-full mt-2 w-64 p-3.5 rounded-xl bg-[#14141a]/95 border border-white/15 backdrop-blur-xl shadow-2xl z-40 space-y-3.5 text-xs">
-                  <div>
-                    <div className="flex items-center justify-between text-gray-200 font-medium mb-1.5">
-                      <span>{t.metronomeVolumeLabel}</span>
-                      <span className="tabular-nums text-[#00f5ff] font-semibold">
-                        {Math.round(metronomeVolume * 100)}%
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min={0.1}
-                      max={1.0}
-                      step={0.05}
-                      value={metronomeVolume}
-                      onChange={(e) => setMetronomeVolume(parseFloat(e.target.value))}
-                      onPointerUp={() => {
-                        ensureAudioCtx();
-                        playWoodblockClick(true);
-                      }}
-                      aria-label={t.metronomeVolumeLabel}
-                      className="w-full h-1.5 accent-[#00f5ff] bg-white/10 rounded-lg cursor-pointer"
-                    />
+            {showSettingsPopover && (
+              <div className="absolute right-0 top-full mt-2 w-64 p-3.5 rounded-xl bg-[#14141a]/95 border border-white/15 backdrop-blur-xl shadow-2xl z-40 space-y-3.5 text-xs">
+                <div>
+                  <div className="flex items-center justify-between text-gray-200 font-medium mb-1.5">
+                    <span>{t.metronomeVolumeLabel}</span>
+                    <span className="tabular-nums text-[#00f5ff] font-semibold">
+                      {Math.round(metronomeVolume * 100)}%
+                    </span>
                   </div>
+                  <input
+                    type="range"
+                    min={0.1}
+                    max={1.0}
+                    step={0.05}
+                    value={metronomeVolume}
+                    onChange={(e) => setMetronomeVolume(parseFloat(e.target.value))}
+                    onPointerUp={() => {
+                      ensureAudioCtx();
+                      playWoodblockClick(true);
+                    }}
+                    aria-label={t.metronomeVolumeLabel}
+                    className="w-full h-1.5 accent-[#00f5ff] bg-white/10 rounded-lg cursor-pointer"
+                  />
+                </div>
 
-                  <div>
-                    <div className="flex items-center justify-between text-gray-200 font-medium mb-1.5">
-                      <span>{t.metronomeSyncLabel}</span>
-                      <button
-                        type="button"
-                        onClick={() => setMetronomeSyncMs(0)}
-                        className="tabular-nums text-[#00f5ff] font-semibold hover:underline cursor-pointer"
-                        title={t.resetSyncTitle}
-                      >
-                        {metronomeSyncMs > 0 ? `+${metronomeSyncMs}` : metronomeSyncMs} ms
-                      </button>
-                    </div>
-                    <input
-                      type="range"
-                      min={-200}
-                      max={100}
-                      step={5}
-                      value={metronomeSyncMs}
-                      onChange={(e) => setMetronomeSyncMs(parseInt(e.target.value, 10) || 0)}
-                      aria-label={t.metronomeSyncLabel}
-                      className="w-full h-1.5 accent-[#00f5ff] bg-white/10 rounded-lg cursor-pointer"
-                    />
-                  </div>
-
-                  <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
-                    <span className="text-gray-300 font-medium">{t.countInAudioLabel}</span>
+                <div>
+                  <div className="flex items-center justify-between text-gray-200 font-medium mb-1.5">
+                    <span>{t.metronomeSyncLabel}</span>
                     <button
                       type="button"
-                      onClick={() => setCountInSoundEnabled((v) => !v)}
-                      aria-pressed={countInSoundEnabled}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${countInSoundEnabled
-                        ? 'border-[#00f5ff]/60 bg-[#00f5ff]/15 text-[#00f5ff]'
-                        : 'border-white/15 bg-white/[0.04] text-gray-400 hover:text-white'
-                        }`}
+                      onClick={() => setMetronomeSyncMs(0)}
+                      className="tabular-nums text-[#00f5ff] font-semibold hover:underline cursor-pointer"
+                      title={t.resetSyncTitle}
                     >
-                      {countInSoundEnabled ? t.onLabel : t.offLabel}
+                      {metronomeSyncMs > 0 ? `+${metronomeSyncMs}` : metronomeSyncMs} ms
                     </button>
                   </div>
+                  <input
+                    type="range"
+                    min={-200}
+                    max={100}
+                    step={5}
+                    value={metronomeSyncMs}
+                    onChange={(e) => setMetronomeSyncMs(parseInt(e.target.value, 10) || 0)}
+                    aria-label={t.metronomeSyncLabel}
+                    className="w-full h-1.5 accent-[#00f5ff] bg-white/10 rounded-lg cursor-pointer"
+                  />
                 </div>
-              )}
-            </div>
+
+                <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                  <span className="text-gray-300 font-medium">{t.countInAudioLabel}</span>
+                  <button
+                    type="button"
+                    onClick={() => setCountInSoundEnabled((v) => !v)}
+                    aria-pressed={countInSoundEnabled}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${countInSoundEnabled
+                      ? 'border-[#00f5ff]/60 bg-[#00f5ff]/15 text-[#00f5ff]'
+                      : 'border-white/15 bg-white/[0.04] text-gray-400 hover:text-white'
+                      }`}
+                  >
+                    {countInSoundEnabled ? t.onLabel : t.offLabel}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
+      </div>
 
       {/* Main Studio Body — Zero Wasted Fullscreen Space + Edge-to-Edge 16:9 Stage */}
       <div
@@ -2218,11 +2356,10 @@ export default function PracticePlayground({
       >
         <div
           id="practice-video-panel"
-          className={`w-full flex flex-col min-h-0 overflow-hidden bg-[#14141a]/80 ${
-            isFullscreen
-              ? `rounded-none border-0 ${showSheet ? 'h-auto [@media(orientation:landscape)]:h-full' : 'h-full'}`
-              : 'rounded-xl border border-white/10'
-          }`}
+          className={`w-full flex flex-col min-h-0 overflow-hidden bg-[#14141a]/80 ${isFullscreen
+            ? `rounded-none border-0 ${showSheet ? 'h-auto [@media(orientation:landscape)]:h-full' : 'h-full'}`
+            : 'rounded-xl border border-white/10'
+            }`}
         >
           {/* Video Stage Outer Flex Wrapper */}
           <div
@@ -2238,13 +2375,12 @@ export default function PracticePlayground({
               userSelect: 'none',
               WebkitUserSelect: 'none',
             } as React.CSSProperties}
-            className={`relative bg-[#09090d] w-full overflow-hidden select-none flex items-center justify-center ${
-              isFullscreen
-                ? showSheet
-                  ? 'aspect-video max-h-[42dvh] [@media(orientation:landscape)]:aspect-auto [@media(orientation:landscape)]:max-h-none [@media(orientation:landscape)]:flex-1 min-h-0 [container-type:size]'
-                  : 'flex-1 min-h-0 [container-type:size]'
-                : 'aspect-video'
-            }`}
+            className={`relative bg-[#09090d] w-full overflow-hidden select-none flex items-center justify-center ${isFullscreen
+              ? showSheet
+                ? 'aspect-video max-h-[42dvh] [@media(orientation:landscape)]:aspect-auto [@media(orientation:landscape)]:max-h-none [@media(orientation:landscape)]:flex-1 min-h-0 [container-type:size]'
+                : 'flex-1 min-h-0 [container-type:size]'
+              : 'aspect-video'
+              }`}
           >
             {loadingStream ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#09090d]">
@@ -2271,9 +2407,9 @@ export default function PracticePlayground({
                 style={
                   isFullscreen
                     ? {
-                        width: 'min(100cqw, calc(100cqh * 16 / 9))',
-                        height: 'min(100cqh, calc(100cqw * 9 / 16))',
-                      }
+                      width: 'min(100cqw, calc(100cqh * 16 / 9))',
+                      height: 'min(100cqh, calc(100cqw * 9 / 16))',
+                    }
                     : { width: '100%', height: '100%' }
                 }
               >
@@ -2405,9 +2541,8 @@ export default function PracticePlayground({
                           setIsPlaying(false);
                         }
                       }}
-                      className={`absolute inset-0 w-full h-full object-contain cursor-pointer ${
-                        isActiveDeck ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 -z-10 pointer-events-none'
-                      }`}
+                      className={`absolute inset-0 w-full h-full object-contain cursor-pointer ${isActiveDeck ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 -z-10 pointer-events-none'
+                        }`}
                     />
                   );
                 })}
@@ -2418,9 +2553,8 @@ export default function PracticePlayground({
             {seekFeedback && (
               <div
                 data-seek-feedback={seekFeedback.dir}
-                className={`pointer-events-none absolute top-0 bottom-0 z-15 flex items-center justify-center w-[34%] bg-white/[0.08] backdrop-blur-[1px] transition-opacity duration-150 ${
-                  seekFeedback.dir === 'left' ? 'left-0 rounded-r-full' : 'right-0 rounded-l-full'
-                }`}
+                className={`pointer-events-none absolute top-0 bottom-0 z-15 flex items-center justify-center w-[34%] bg-white/[0.08] backdrop-blur-[1px] transition-opacity duration-150 ${seekFeedback.dir === 'left' ? 'left-0 rounded-r-full' : 'right-0 rounded-l-full'
+                  }`}
               >
                 <span className="px-3 py-1.5 rounded-full bg-black/75 border border-[#00f5ff]/60 text-xs sm:text-sm font-bold text-[#00f5ff] tabular-nums shadow-[0_0_16px_rgba(0,245,255,0.3)]">
                   {seekFeedback.dir === 'left' ? `-${seekFeedback.totalSec}s` : `+${seekFeedback.totalSec}s`}
@@ -2431,13 +2565,12 @@ export default function PracticePlayground({
             {/* Center YouTube-Style Video Play/Pause Overlay */}
             {!loadingStream && !streamError && Boolean(streamUrl) && countInDisplay === null && (
               <div
-                className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-150 ${
-                  !isPlaying
-                    ? 'bg-gradient-to-t from-black/40 via-black/15 to-transparent opacity-100'
-                    : stageHoverActive
-                      ? 'opacity-100'
-                      : 'opacity-0'
-                }`}
+                className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-150 ${!isPlaying
+                  ? 'bg-gradient-to-t from-black/40 via-black/15 to-transparent opacity-100'
+                  : stageHoverActive
+                    ? 'opacity-100'
+                    : 'opacity-0'
+                  }`}
               >
                 <button
                   type="button"
@@ -2485,9 +2618,8 @@ export default function PracticePlayground({
 
           {/* Minimalist Timeline Scrubber (with draggable A/B beat-snap handles) + Single Horizontal Control Row */}
           <div
-            className={`bg-[#14141a]/85 shrink-0 ${
-              isFullscreen ? 'px-2.5 sm:px-3.5 pt-1 pb-2 space-y-1.5' : 'px-3 sm:px-3.5 pt-2 pb-3 space-y-2'
-            }`}
+            className={`bg-[#14141a]/85 shrink-0 ${isFullscreen ? 'px-2.5 sm:px-3.5 pt-1 pb-2 space-y-1.5' : 'px-3 sm:px-3.5 pt-2 pb-3 space-y-2'
+              }`}
           >
             <div>
               <div
@@ -2502,6 +2634,13 @@ export default function PracticePlayground({
                   if (isScrubbingRef.current) scrubToClientX(e.clientX);
                 }}
                 onPointerUp={() => {
+                  isScrubbingRef.current = false;
+                  draggingHandleRef.current = null;
+                  lastMetronomeBeatIdxRef.current = -1;
+                  metronomeAnchorRef.current = null;
+                  lastSampledVidTimeRef.current = -1;
+                }}
+                onPointerCancel={() => {
                   isScrubbingRef.current = false;
                   draggingHandleRef.current = null;
                   lastMetronomeBeatIdxRef.current = -1;
@@ -2651,11 +2790,10 @@ export default function PracticePlayground({
                   {liveMeter && liveBpm && (
                     <span
                       data-testid="live-meter-tempo"
-                      className={`hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.04] border text-[10px] font-mono tabular-nums transition-colors ${
-                        metronomeEnabled
-                          ? 'border-[#00f5ff]/40 text-[#00f5ff]'
-                          : 'border-white/10 text-gray-400'
-                      }`}
+                      className={`hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.04] border text-[10px] font-mono tabular-nums transition-colors ${metronomeEnabled
+                        ? 'border-[#00f5ff]/40 text-[#00f5ff]'
+                        : 'border-white/10 text-gray-400'
+                        }`}
                     >
                       <span>{liveMeter.numerator}/{liveMeter.denominator}</span>
                       <span className="opacity-50">·</span>
@@ -2734,18 +2872,159 @@ export default function PracticePlayground({
                       </button>
                     </div>
                   ) : (
-                    <div className="inline-flex items-center rounded-lg border border-[#00f5ff]/60 bg-[#00f5ff]/12 text-[#00f5ff] overflow-hidden tabular-nums">
-                      <button
-                        type="button"
-                        onClick={handleResetLoop}
-                        className="min-h-[30px] px-1.5 lg:px-1 xl:px-2 text-[10px] xl:text-[11px] font-semibold inline-flex items-center gap-0.5 xl:gap-1 cursor-pointer whitespace-nowrap"
-                      >
-                        <span>
-                          {formatSec(loopA)} – {formatSec(loopB)}
-                        </span>
-                        <X className="w-3 h-3 opacity-80" />
-                      </button>
-                    </div>
+                    <>
+                      <div className="inline-flex items-center rounded-lg border border-[#00f5ff]/60 bg-[#00f5ff]/12 text-[#00f5ff] overflow-hidden tabular-nums">
+                        <button
+                          type="button"
+                          onClick={handleResetLoop}
+                          className="min-h-[30px] px-1.5 lg:px-1 xl:px-2 text-[10px] xl:text-[11px] font-semibold inline-flex items-center gap-0.5 xl:gap-1 cursor-pointer whitespace-nowrap"
+                        >
+                          <span>
+                            {formatSec(loopA)} – {formatSec(loopB)}
+                          </span>
+                          <X className="w-3 h-3 opacity-80" />
+                        </button>
+                      </div>
+
+                      <div ref={rampPopoverRef} className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setShowRampPopover((v) => !v)}
+                          aria-expanded={showRampPopover}
+                          aria-label={t.rampTitle}
+                          title={t.rampTitle}
+                          className={`min-h-[30px] px-1.5 lg:px-1 xl:px-2 rounded-lg border text-[10px] xl:text-[11px] font-semibold inline-flex items-center gap-0.5 xl:gap-1 transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                            autoRampEnabled
+                              ? rampReachedTarget
+                                ? 'border-emerald-400/70 bg-emerald-400/15 text-emerald-300'
+                                : 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                              : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
+                          }`}
+                        >
+                          <TrendingUp className="w-3 h-3 shrink-0" />
+                          <span>
+                            {autoRampEnabled
+                              ? rampReachedTarget
+                                ? `${Math.round(rampTargetRate * 100)}%`
+                                : `+${Math.round(rampStep * 100)}%→${Math.round(rampTargetRate * 100)}%`
+                              : t.rampShort}
+                          </span>
+                        </button>
+
+                        {showRampPopover && (
+                          <div className="absolute bottom-full left-0 mb-2 w-60 p-3 rounded-xl bg-[#14141a]/95 border border-white/15 backdrop-blur-xl shadow-2xl z-40 space-y-2.5 text-xs">
+                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                              <span className="font-semibold text-white">{t.rampTitle}</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = !autoRampEnabled;
+                                  setAutoRampEnabled(next);
+                                  rampLoopCountRef.current = 0;
+                                  setRampReachedTarget(next && targetRate >= rampTargetRate - 0.005);
+                                }}
+                                aria-pressed={autoRampEnabled}
+                                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                  autoRampEnabled
+                                    ? 'border-[#00f5ff]/60 bg-[#00f5ff]/15 text-[#00f5ff]'
+                                    : 'border-white/15 bg-white/[0.04] text-gray-400 hover:text-white'
+                                }`}
+                              >
+                                {autoRampEnabled ? t.onLabel : t.offLabel}
+                              </button>
+                            </div>
+
+                            <div>
+                              <span className="block text-[11px] text-gray-400 mb-1">{t.rampTargetLabel}</span>
+                              <div className="grid grid-cols-5 gap-1">
+                                {[0.85, 0.9, 0.95, 1.0, 1.1].map((goalOpt) => {
+                                  const active = Math.abs(rampTargetRate - goalOpt) < 0.005;
+                                  return (
+                                    <button
+                                      key={goalOpt}
+                                      type="button"
+                                      onClick={() => {
+                                        setRampTargetRate(goalOpt);
+                                        rampLoopCountRef.current = 0;
+                                        setRampReachedTarget(autoRampEnabled && targetRate >= goalOpt - 0.005);
+                                      }}
+                                      className={`py-1 rounded text-[10px] font-semibold tabular-nums border transition-colors cursor-pointer ${
+                                        active
+                                          ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                                          : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
+                                      }`}
+                                    >
+                                      {Math.round(goalOpt * 100)}%
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <span className="block text-[11px] text-gray-400 mb-1">{t.rampStepLabel}</span>
+                                <div className="grid grid-cols-2 gap-1">
+                                  {[0.05, 0.1].map((stepOpt) => {
+                                    const active = Math.abs(rampStep - stepOpt) < 0.005;
+                                    return (
+                                      <button
+                                        key={stepOpt}
+                                        type="button"
+                                        onClick={() => setRampStep(stepOpt)}
+                                        className={`py-1 rounded text-[10px] font-semibold tabular-nums border transition-colors cursor-pointer ${
+                                          active
+                                            ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                                            : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
+                                        }`}
+                                      >
+                                        +{Math.round(stepOpt * 100)}%
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+
+                              <div>
+                                <span className="block text-[11px] text-gray-400 mb-1">{t.rampEveryLabel}</span>
+                                <div className="grid grid-cols-2 gap-1">
+                                  {([1, 2] as const).map((everyOpt) => {
+                                    const active = rampEveryLoops === everyOpt;
+                                    return (
+                                      <button
+                                        key={everyOpt}
+                                        type="button"
+                                        onClick={() => {
+                                          setRampEveryLoops(everyOpt);
+                                          rampLoopCountRef.current = 0;
+                                        }}
+                                        className={`py-1 rounded text-[10px] font-semibold border transition-colors cursor-pointer ${
+                                          active
+                                            ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                                            : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
+                                        }`}
+                                      >
+                                        {everyOpt === 1 ? t.rampEvery1 : t.rampEvery2}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            </div>
+
+                            {autoRampEnabled && (
+                              <p className="text-[10px] leading-snug text-gray-400 pt-1 border-t border-white/10">
+                                {targetRate >= rampTargetRate - 0.005
+                                  ? rampReachedTarget
+                                    ? `${t.rampGoalReached} (${Math.round(rampTargetRate * 100)}%)`
+                                    : t.rampLowerHint
+                                  : `${Math.round(targetRate * 100)}% → ${Math.round(rampTargetRate * 100)}% (+${Math.round(rampStep * 100)}%)`}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </>
                   )}
 
                   <button
@@ -2762,11 +3041,10 @@ export default function PracticePlayground({
                     }}
                     title={t.metronomeTitle}
                     aria-pressed={metronomeEnabled}
-                    className={`min-h-[30px] px-1.5 lg:px-1 xl:px-2 rounded-lg border text-[10px] xl:text-[11px] font-semibold inline-flex items-center gap-0.5 xl:gap-1 transition-colors cursor-pointer whitespace-nowrap ${
-                      metronomeEnabled
-                        ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
-                        : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
-                    }`}
+                    className={`min-h-[30px] px-1.5 lg:px-1 xl:px-2 rounded-lg border text-[10px] xl:text-[11px] font-semibold inline-flex items-center gap-0.5 xl:gap-1 transition-colors cursor-pointer whitespace-nowrap ${metronomeEnabled
+                      ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                      : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
+                      }`}
                   >
                     <MetronomeIcon className="w-3 h-3 shrink-0" />
                     <span>{t.metronomeBadge}</span>
@@ -2776,11 +3054,10 @@ export default function PracticePlayground({
                     type="button"
                     onClick={() => setCountInEnabled((v) => !v)}
                     title={t.countInTitle}
-                    className={`min-h-[30px] px-1.5 lg:px-1 xl:px-2 rounded-lg border text-[10px] xl:text-[11px] font-semibold inline-flex items-center gap-0.5 xl:gap-1 transition-colors cursor-pointer whitespace-nowrap ${
-                      countInEnabled
-                        ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
-                        : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
-                    }`}
+                    className={`min-h-[30px] px-1.5 lg:px-1 xl:px-2 rounded-lg border text-[10px] xl:text-[11px] font-semibold inline-flex items-center gap-0.5 xl:gap-1 transition-colors cursor-pointer whitespace-nowrap ${countInEnabled
+                      ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                      : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
+                      }`}
                   >
                     <Timer className="w-3 h-3 shrink-0" />
                     <span>{t.countInBadge}</span>
@@ -2803,11 +3080,10 @@ export default function PracticePlayground({
                     type="button"
                     onClick={() => handleSelectTargetRate(1.0)}
                     title={t.speedResetTitle}
-                    className={`min-w-[26px] xl:min-w-[30px] text-right text-[10px] xl:text-[11px] font-semibold tabular-nums transition-colors cursor-pointer ${
-                      Math.abs(targetRate - 1.0) > 0.01
-                        ? 'text-[#00f5ff] hover:text-white'
-                        : 'text-gray-300 hover:text-white'
-                    }`}
+                    className={`min-w-[26px] xl:min-w-[30px] text-right text-[10px] xl:text-[11px] font-semibold tabular-nums transition-colors cursor-pointer ${Math.abs(targetRate - 1.0) > 0.01
+                      ? 'text-[#00f5ff] hover:text-white'
+                      : 'text-gray-300 hover:text-white'
+                      }`}
                   >
                     {formatRate(targetRate)}
                   </button>
@@ -2847,7 +3123,10 @@ export default function PracticePlayground({
               loopA={loopA}
               loopB={loopB}
               onSeekVideo={seekTo}
+              onSetLoopRange={handleScoreLoopRange}
               isFullscreen={isFullscreen}
+              visible={showSheet}
+              streamReady={Boolean(streamUrl)}
             />
           </div>
         </div>

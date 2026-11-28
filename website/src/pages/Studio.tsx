@@ -574,8 +574,8 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
             href={item.amazonUrl}
             target="_blank"
             rel="noopener noreferrer sponsored"
-            data-affiliate-slug={item.slug}
-            data-affiliate-partner="amazon"
+            data-gear-slug={item.slug}
+            data-gear-vendor="amazon"
             data-click-surface={surface}
             onClick={() => {
               trackAmazonClick({
@@ -599,8 +599,8 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
             href={buildGoUrl(item.thomann.slug, surface)}
             target="_blank"
             rel="noopener noreferrer sponsored"
-            data-affiliate-slug={item.thomann.slug}
-            data-affiliate-partner="thomann"
+            data-gear-slug={item.thomann.slug}
+            data-gear-vendor="thomann"
             data-click-surface={surface}
             className="px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-200 border border-white/15 bg-white/[0.04] hover:border-neon-cyan/55 hover:text-white inline-flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
           >
@@ -614,8 +614,8 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
             href={buildGoUrl(item.goSlug, surface)}
             target="_blank"
             rel="noopener noreferrer sponsored"
-            data-affiliate-slug={item.goSlug}
-            data-affiliate-partner={item.partner || 'earmaster'}
+            data-gear-slug={item.goSlug}
+            data-gear-vendor={item.partner || 'earmaster'}
             data-click-surface={surface}
             className="flex-1 justify-center px-4 py-2 rounded-lg text-xs font-semibold text-white border border-neon-cyan/55 bg-gradient-to-r from-neon-cyan/15 to-neon-pink/15 hover:from-neon-cyan/25 hover:to-neon-pink/25 hover:border-neon-cyan hover:shadow-neon-cyan-subtle inline-flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
           >

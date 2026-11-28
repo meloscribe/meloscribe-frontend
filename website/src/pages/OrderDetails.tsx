@@ -40,9 +40,13 @@ const translations = {
     inAppNoticeDesc: 'If downloads do not start: Tap "..." in top right and select "Open in Browser" (Safari / Chrome).',
     downloadSuccess: 'Download started successfully!',
     upsellUnlocked: 'New arrangements unlocked!',
+    upsellProcessing: 'Payment is processing — your new sheets will unlock shortly.',
+    upsellPaymentFailed: 'Bundle payment could not be completed.',
     upsellBadge: 'LIMITED 24H DEAL',
     upsellIntro: 'Add 1–3 more sheets —',
+    upsellIntroLimited: 'Add up to {max} more sheets —',
     upsellStrong: 'Get 3 for the price of 2',
+    upsellStrongLimited: 'Bundle discount active',
     upsellFreeBadge: '1 SHEET FREE',
     upsellCountdown: '{h}h {m}m left',
     upsellCountdownShort: '{m}m {s}s left',
@@ -66,9 +70,13 @@ const translations = {
     inAppNoticeDesc: 'Falls Downloads nicht starten oder geblockt werden: Tippe oben rechts auf „...“ und wähle „In Browser öffnen“ (Safari / Chrome).',
     downloadSuccess: 'Download erfolgreich gestartet!',
     upsellUnlocked: 'Neue Arrangements freigeschaltet!',
+    upsellProcessing: 'Zahlung wird verarbeitet – deine neuen Noten werden gleich freigeschaltet.',
+    upsellPaymentFailed: 'Bundle-Zahlung konnte nicht abgeschlossen werden.',
     upsellBadge: '24H EXKLUSIV-DEAL',
     upsellIntro: '1–3 weitere Songs —',
+    upsellIntroLimited: 'Bis zu {max} weitere Songs —',
     upsellStrong: '3 zum Preis von 2',
+    upsellStrongLimited: 'Bundle-Rabatt aktiv',
     upsellFreeBadge: '1 SONG GRATIS',
     upsellCountdown: 'noch {h}h {m}m',
     upsellCountdownShort: 'noch {m}m {s}s',
@@ -92,9 +100,13 @@ const translations = {
     inAppNoticeDesc: 'Si les téléchargements ne démarrent pas : appuyez sur « ... » en haut à droite et sélectionnez « Ouvrir dans le navigateur » (Safari / Chrome).',
     downloadSuccess: 'Téléchargement démarré avec succès !',
     upsellUnlocked: 'Nouveaux arrangements débloqués !',
+    upsellProcessing: 'Paiement en cours — vos partitions seront débloquées sous peu.',
+    upsellPaymentFailed: 'Le paiement du pack a échoué.',
     upsellBadge: 'OFFRE LIMITÉE 24H',
     upsellIntro: '1 à 3 partitions en plus —',
+    upsellIntroLimited: "Jusqu'à {max} partitions en plus —",
     upsellStrong: '3 pour le prix de 2',
+    upsellStrongLimited: 'Tarif groupé actif',
     upsellFreeBadge: '1 OFFERTE',
     upsellCountdown: 'encore {h}h {m}m',
     upsellCountdownShort: 'encore {m}m {s}s',
@@ -118,9 +130,13 @@ const translations = {
     inAppNoticeDesc: 'Si las descargas no se inician: toca "..." en la esquina superior derecha y selecciona "Abrir en el navegador" (Safari / Chrome).',
     downloadSuccess: '¡Descarga iniciada con éxito!',
     upsellUnlocked: '¡Nuevos arreglos desbloqueados!',
+    upsellProcessing: 'El pago se está procesando — tus partituras se desbloquearán pronto.',
+    upsellPaymentFailed: 'No se pudo completar el pago del paquete.',
     upsellBadge: 'OFERTA LIMITADA 24H',
     upsellIntro: 'Añade 1–3 partituras —',
+    upsellIntroLimited: 'Añade hasta {max} partituras —',
     upsellStrong: '3 por el precio de 2',
+    upsellStrongLimited: 'Descuento de paquete activo',
     upsellFreeBadge: '1 GRATIS',
     upsellCountdown: 'quedan {h}h {m}m',
     upsellCountdownShort: 'quedan {m}m {s}s',
@@ -144,9 +160,13 @@ const translations = {
     inAppNoticeDesc: 'Se i download non si avviano: tocca "..." in alto a destra e seleziona "Apri nel browser" (Safari / Chrome).',
     downloadSuccess: 'Download avviato con successo!',
     upsellUnlocked: 'Nuovi arrangiamenti sbloccati!',
+    upsellProcessing: 'Pagamento in elaborazione — i nuovi spartiti saranno disponibili a breve.',
+    upsellPaymentFailed: 'Impossibile completare il pagamento del bundle.',
     upsellBadge: 'OFFERTA LIMITATA 24H',
     upsellIntro: 'Aggiungi 1–3 spartiti —',
+    upsellIntroLimited: 'Aggiungi fino a {max} spartiti —',
     upsellStrong: '3 al prezzo di 2',
+    upsellStrongLimited: 'Sconto bundle attivo',
     upsellFreeBadge: '1 GRATIS',
     upsellCountdown: 'ancora {h}h {m}m',
     upsellCountdownShort: 'ancora {m}m {s}s',
@@ -159,12 +179,12 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
   const [orderInfo, setOrderInfo] = useState<OrderInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activePracticeHash, setActivePracticeHash] = useState<string>(hash);
-  const [upsellRemainingSec, setUpsellRemainingSec] = useState<number>(0);
+  const [upsellRemainingSec, setUpsellRemainingSec] = useState<number | null>(null);
 
   useEffect(() => {
     const u = orderInfo?.upsell;
     if (!u?.eligible) {
-      setUpsellRemainingSec(0);
+      setUpsellRemainingSec(null);
       return;
     }
     const computeSec = (): number => {
@@ -192,10 +212,29 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
 
   const orderNotFoundRef = useRef(t.orderNotFound);
   const upsellUnlockedRef = useRef(t.upsellUnlocked);
+  const upsellProcessingRef = useRef(t.upsellProcessing);
+  const upsellFailedRef = useRef(t.upsellPaymentFailed);
+  const scrolledToUpsellHashRef = useRef(false);
   useEffect(() => {
     orderNotFoundRef.current = t.orderNotFound;
     upsellUnlockedRef.current = t.upsellUnlocked;
-  }, [t.orderNotFound, t.upsellUnlocked]);
+    upsellProcessingRef.current = t.upsellProcessing;
+    upsellFailedRef.current = t.upsellPaymentFailed;
+  }, [t.orderNotFound, t.upsellUnlocked, t.upsellProcessing, t.upsellPaymentFailed]);
+
+  useEffect(() => {
+    scrolledToUpsellHashRef.current = false;
+  }, [hash]);
+
+  useEffect(() => {
+    if (loading || !orderInfo?.upsell?.eligible || scrolledToUpsellHashRef.current) return;
+    if (typeof window === 'undefined' || window.location.hash !== '#upsell-section') return;
+    scrolledToUpsellHashRef.current = true;
+    const tId = window.setTimeout(() => {
+      document.getElementById('upsell-section')?.scrollIntoView({ behavior: 'smooth' });
+    }, 120);
+    return () => window.clearTimeout(tId);
+  }, [loading, orderInfo?.upsell?.eligible]);
 
   const formatOrderDate = (dateStr?: string) => {
     if (!dateStr) return '';
@@ -236,7 +275,7 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
     async (preferUpsell = false) => {
       setError(null);
       try {
-        const res = await fetch(`${API_BASE}/api/order/details?hash=${hash}`);
+        const res = await fetch(`${API_BASE}/api/order/details?hash=${encodeURIComponent(hash)}`);
         if (res.ok) {
           const data: OrderInfo = await res.json();
           setOrderInfo(data);
@@ -303,25 +342,37 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
         const paymentIntentId = params.get('payment_intent');
         const redirectStatus = params.get('redirect_status');
 
-        if (upsellFlag === 'success' && paymentIntentId && redirectStatus !== 'failed') {
-          cameFromUpsellRedirect = true;
+        if (upsellFlag === 'success') {
           try {
-            const confirmRes = await fetch(`${API_BASE}/api/upsell/confirm`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                parent_hash: hash,
-                payment_intent_id: paymentIntentId,
-              }),
-            });
-            if (confirmRes.ok && !cancelled) {
-              showToastRef.current(upsellUnlockedRef.current);
+            if (redirectStatus === 'failed' || redirectStatus === 'canceled') {
+              if (!cancelled) showToastRef.current(upsellFailedRef.current);
+            } else if (paymentIntentId) {
+              cameFromUpsellRedirect = true;
+              const confirmRes = await fetch(`${API_BASE}/api/upsell/confirm`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  parent_hash: hash,
+                  payment_intent_id: paymentIntentId,
+                }),
+              });
+              if (!cancelled) {
+                if (confirmRes.status === 202 || redirectStatus === 'processing') {
+                  showToastRef.current(upsellProcessingRef.current);
+                } else if (confirmRes.ok) {
+                  showToastRef.current(upsellUnlockedRef.current);
+                } else {
+                  const errData = await confirmRes.json().catch(() => ({}));
+                  showToastRef.current(errData.detail || errData.error || upsellFailedRef.current);
+                }
+              }
             }
           } catch (confirmErr) {
             console.warn('Upsell redirect confirmation failed:', confirmErr);
+            if (!cancelled) showToastRef.current(upsellFailedRef.current);
           } finally {
             try {
-              window.history.replaceState({}, '', `/order/${hash}`);
+              window.history.replaceState({}, '', `/order/${encodeURIComponent(hash)}`);
             } catch {}
           }
         }
@@ -397,8 +448,14 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
         ]
     : [];
 
+  const totalUpsellArrangements = (orderInfo?.upsell?.eligible_songs || []).reduce(
+    (acc, s) => acc + (s.availableDifficulties?.length || 0),
+    0
+  );
+  const maxBannerSelectable = Math.min(3, totalUpsellArrangements);
+
   const effectiveUpsellRemaining =
-    upsellRemainingSec > 0
+    upsellRemainingSec !== null
       ? upsellRemainingSec
       : orderInfo?.upsell?.expires_at
       ? Math.max(0, Math.floor((new Date(orderInfo.upsell.expires_at).getTime() - Date.now()) / 1000))
@@ -478,12 +535,18 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
             <span className="order-3 sm:order-2 basis-full sm:basis-auto sm:flex-1 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 min-w-0">
               <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                 <span className="text-xs sm:text-sm text-gray-200 leading-snug">
-                  {t.upsellIntro}{' '}
-                  <strong className="font-bold text-white">{t.upsellStrong}</strong>
+                  {maxBannerSelectable < 3
+                    ? t.upsellIntroLimited.replace('{max}', String(maxBannerSelectable))
+                    : t.upsellIntro}{' '}
+                  <strong className="font-bold text-white">
+                    {maxBannerSelectable < 3 ? t.upsellStrongLimited : t.upsellStrong}
+                  </strong>
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-cyan-400/15 text-cyan-200 border border-cyan-400/45 text-[10px] sm:text-[11px] font-bold tracking-wide whitespace-nowrap">
-                  {t.upsellFreeBadge}
-                </span>
+                {maxBannerSelectable === 3 && (
+                  <span className="px-2 py-0.5 rounded-full bg-cyan-400/15 text-cyan-200 border border-cyan-400/45 text-[10px] sm:text-[11px] font-bold tracking-wide whitespace-nowrap">
+                    {t.upsellFreeBadge}
+                  </span>
+                )}
               </span>
               <span className="sm:hidden inline-flex items-center gap-1 text-xs font-bold text-neon-cyan shrink-0 ml-auto whitespace-nowrap">
                 <span>{t.upsellCta}</span>

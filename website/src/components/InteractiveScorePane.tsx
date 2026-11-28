@@ -88,7 +88,10 @@ interface InteractiveScorePaneProps {
   loopA: number | null;
   loopB: number | null;
   onSeekVideo: (targetSec: number) => void;
+  onSetLoopRange?: (startSec: number, endSec: number) => void;
   isFullscreen?: boolean;
+  visible?: boolean;
+  streamReady?: boolean;
 }
 
 type ScoreTheme = 'dark' | 'light';
@@ -134,6 +137,9 @@ const labels = {
     zoomResetTitle: 'Reset score zoom to 100%',
     loadingScore: 'Rendering interactive score...',
     mxlUnavailable: 'Interactive score unavailable for this piece.',
+    dragLoopHint: 'Drag bars to loop',
+    barSingle: 'Bar {a}',
+    barRange: 'Bars {a}–{b}',
   },
   de: {
     liveScoreTab: 'Live Score',
@@ -146,6 +152,9 @@ const labels = {
     zoomResetTitle: 'Zoom auf 100 % zurücksetzen',
     loadingScore: 'Interaktive Partitur wird geladen...',
     mxlUnavailable: 'Interaktive Partitur für dieses Stück nicht verfügbar.',
+    dragLoopHint: 'Takte ziehen = Loop',
+    barSingle: 'Takt {a}',
+    barRange: 'Takte {a}–{b}',
   },
   fr: {
     liveScoreTab: 'Live Score',
@@ -158,6 +167,9 @@ const labels = {
     zoomResetTitle: 'Réinitialiser le zoom à 100 %',
     loadingScore: 'Chargement de la partition interactive...',
     mxlUnavailable: 'Partition interactive indisponible pour ce morceau.',
+    dragLoopHint: 'Glisser mesures = boucle',
+    barSingle: 'Mesure {a}',
+    barRange: 'Mesures {a}–{b}',
   },
   es: {
     liveScoreTab: 'Live Score',
@@ -170,6 +182,9 @@ const labels = {
     zoomResetTitle: 'Restablecer zoom al 100 %',
     loadingScore: 'Renderizando partitura interactiva...',
     mxlUnavailable: 'Partitura interactiva no disponible para esta pieza.',
+    dragLoopHint: 'Arrastra compases = bucle',
+    barSingle: 'Compás {a}',
+    barRange: 'Compases {a}–{b}',
   },
   it: {
     liveScoreTab: 'Live Score',
@@ -182,6 +197,9 @@ const labels = {
     zoomResetTitle: 'Ripristina zoom al 100%',
     loadingScore: 'Caricamento spartito interattivo...',
     mxlUnavailable: 'Spartito interattivo non disponibile per questo brano.',
+    dragLoopHint: 'Trascina battute = loop',
+    barSingle: 'Battuta {a}',
+    barRange: 'Battute {a}–{b}',
   },
 };
 
@@ -440,7 +458,10 @@ export default function InteractiveScorePane({
   loopA,
   loopB,
   onSeekVideo,
+  onSetLoopRange,
   isFullscreen = false,
+  visible = true,
+  streamReady = true,
 }: InteractiveScorePaneProps) {
   const cleanLang = (language || '').toLowerCase().split('-')[0].split('_')[0];
   const activeLang = (['de', 'en', 'fr', 'es', 'it'].includes(cleanLang)
@@ -455,17 +476,39 @@ export default function InteractiveScorePane({
   const [loadingScore, setLoadingScore] = useState<boolean>(true);
   const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
   const [scoreRenderVersion, setScoreRenderVersion] = useState<number>(0);
+  const [hasOpenedSheet, setHasOpenedSheet] = useState<boolean>(visible);
+  const [dragMeasureRange, setDragMeasureRange] = useState<{ startIdx: number; endIdx: number } | null>(null);
+
+  useEffect(() => {
+    if (visible && !hasOpenedSheet) {
+      setHasOpenedSheet(true);
+    }
+  }, [visible, hasOpenedSheet]);
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const osmdMountRef = useRef<HTMLDivElement | null>(null);
   const playheadRef = useRef<HTMLDivElement | null>(null);
   const osmdRef = useRef<OpenSheetMusicDisplay | null>(null);
   const stepsRef = useRef<ScoreCursorStep[]>([]);
+  const stepNotesRef = useRef<GraphicalNote[][]>([]);
   const hitBoxesRef = useRef<MeasureHitBox[]>([]);
   const hitBoxByMeasureIdxRef = useRef<Map<number, MeasureHitBox>>(new Map());
   const svgOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const scoreDragRef = useRef<{
+    pointerId: number;
+    pointerType: string;
+    startX: number;
+    startY: number;
+    startIdx: number;
+    currentIdx: number;
+    isDragging: boolean;
+    longPressReady: boolean;
+  } | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const suppressNextClickRef = useRef<boolean>(false);
   const cursorStepIdxRef = useRef<number>(-1);
   const lastCursorRowTopRef = useRef<number>(-9999);
+  const lastRenderedWidthRef = useRef<number>(0);
   const activeNotesRef = useRef<GraphicalNote[]>([]);
   const scoreThemeRef = useRef<ScoreTheme>(scoreTheme);
   scoreThemeRef.current = scoreTheme;
@@ -510,6 +553,7 @@ export default function InteractiveScorePane({
           : { x: 0, y: 0 };
 
       const steps: ScoreCursorStep[] = [];
+      const stepNotes: GraphicalNote[][] = [];
       if (cursor && mountEl && mountRect) {
         try {
           cursor.SkipInvisibleNotes = false;
@@ -540,6 +584,11 @@ export default function InteractiveScorePane({
               y,
               height,
             });
+            try {
+              stepNotes.push(cursor.GNotesUnderCursor?.() || []);
+            } catch {
+              stepNotes.push([]);
+            }
             cursor.iterator.moveToNext();
             guard += 1;
           }
@@ -552,6 +601,7 @@ export default function InteractiveScorePane({
       }
 
       stepsRef.current = steps;
+      stepNotesRef.current = stepNotes;
       cursorStepIdxRef.current = -1;
       lastCursorRowTopRef.current = -9999;
 
@@ -613,6 +663,7 @@ export default function InteractiveScorePane({
       hitBoxByMeasureIdxRef.current = boxMap;
       setScoreRenderVersion((v) => v + 1);
 
+      lastRenderedWidthRef.current = scrollContainerRef.current?.clientWidth || 0;
       if (playheadRef.current && steps.length > 0) {
         const s0 = steps[0];
         playheadRef.current.style.transform = `translate3d(${s0.x}px, ${s0.y}px, 0)`;
@@ -625,14 +676,26 @@ export default function InteractiveScorePane({
     [clearActiveNoteColors]
   );
 
-  // Load .mxl when song changes
+  const finalizeScoreRender = useCallback(
+    (osmd: OpenSheetMusicDisplay) => {
+      if (scoreThemeRef.current === 'dark') {
+        fixDarkModeSvgColors(osmdMountRef.current);
+      }
+      extractScoreIndices(osmd);
+    },
+    [extractScoreIndices]
+  );
+
+  // Load .mxl when song changes (deferred until sheet has been opened at least once)
   useEffect(() => {
+    if (!hasOpenedSheet) return;
     let cancelled = false;
     const abortCtrl = new AbortController();
     setMxlAvailable(true);
     setFallbackNotice(null);
     setLoadingScore(true);
     stepsRef.current = [];
+    stepNotesRef.current = [];
     hitBoxesRef.current = [];
     clearActiveNoteColors();
 
@@ -707,24 +770,13 @@ export default function InteractiveScorePane({
 
         const osmd = osmdRef.current;
         applyThemeToOsmd(osmd, scoreThemeRef.current, scoreZoomRef.current);
-
-        osmd.OnRender = () => {
-          if (!cancelled && osmdRef.current === osmd) {
-            if (scoreThemeRef.current === 'dark') {
-              fixDarkModeSvgColors(osmdMountRef.current);
-            }
-            extractScoreIndices(osmd);
-          }
-        };
+        osmd.OnRender = undefined as unknown as () => void;
 
         await osmd.load(loadContent);
         if (cancelled) return;
         applyThemeToOsmd(osmd, scoreThemeRef.current, scoreZoomRef.current);
         osmd.render();
-        if (scoreThemeRef.current === 'dark') {
-          fixDarkModeSvgColors(osmdMountRef.current);
-        }
-        extractScoreIndices(osmd);
+        finalizeScoreRender(osmd);
 
         if (!cancelled) {
           setLoadingScore(false);
@@ -744,7 +796,7 @@ export default function InteractiveScorePane({
       cancelled = true;
       abortCtrl.abort();
     };
-  }, [activeHash, apiBase, extractScoreIndices, clearActiveNoteColors, t.mxlUnavailable]);
+  }, [activeHash, apiBase, hasOpenedSheet, finalizeScoreRender, clearActiveNoteColors, t.mxlUnavailable]);
 
   // Debounced resize handler so CSS transitions glide cleanly
   useEffect(() => {
@@ -765,10 +817,7 @@ export default function InteractiveScorePane({
             clearActiveNoteColors();
             applyThemeToOsmd(osmd, scoreThemeRef.current, scoreZoomRef.current);
             osmd.render();
-            if (scoreThemeRef.current === 'dark') {
-              fixDarkModeSvgColors(osmdMountRef.current);
-            }
-            extractScoreIndices(osmd);
+            finalizeScoreRender(osmd);
           } catch {}
         }
       }, 520);
@@ -779,7 +828,7 @@ export default function InteractiveScorePane({
       if (timerId) window.clearTimeout(timerId);
       ro.disconnect();
     };
-  }, [mxlAvailable, clearActiveNoteColors, extractScoreIndices]);
+  }, [mxlAvailable, clearActiveNoteColors, finalizeScoreRender]);
 
   const handleToggleTheme = () => {
     const next: ScoreTheme = scoreTheme === 'dark' ? 'light' : 'dark';
@@ -796,10 +845,7 @@ export default function InteractiveScorePane({
         applyThemeToOsmd(osmd, next, scoreZoomRef.current);
         try {
           osmd.render();
-          if (next === 'dark') {
-            fixDarkModeSvgColors(osmdMountRef.current);
-          }
-          extractScoreIndices(osmd);
+          finalizeScoreRender(osmd);
         } catch {}
       }
       window.requestAnimationFrame(() => {
@@ -823,10 +869,7 @@ export default function InteractiveScorePane({
       applyThemeToOsmd(osmd, scoreThemeRef.current, nextZoom);
       try {
         osmd.render();
-        if (scoreThemeRef.current === 'dark') {
-          fixDarkModeSvgColors(osmdMountRef.current);
-        }
-        extractScoreIndices(osmd);
+        finalizeScoreRender(osmd);
       } catch {}
     }
   };
@@ -870,35 +913,22 @@ export default function InteractiveScorePane({
       }));
   }, [loopA, loopB, syncData, activeSource, normalDuration, slowDuration, scoreRenderVersion]);
 
-  const moveOsmdCursorToIndex = useCallback(
-    (osmd: OpenSheetMusicDisplay, targetIdx: number) => {
-      const cursor = osmd.cursor;
-      if (!cursor) return;
-      const curIdx = cursorStepIdxRef.current;
-      if (targetIdx === curIdx) return;
-
-      try {
-        if (curIdx >= 0 && targetIdx === curIdx + 1) {
-          cursor.iterator.moveToNext();
-        } else if (curIdx >= 0 && targetIdx > curIdx && targetIdx - curIdx <= 14) {
-          for (let i = curIdx; i < targetIdx; i += 1) {
-            cursor.iterator.moveToNext();
-          }
-        } else if (curIdx >= 0 && targetIdx < curIdx && curIdx - targetIdx <= 14) {
-          for (let i = curIdx; i > targetIdx; i -= 1) {
-            cursor.iterator.moveToPrevious();
-          }
-        } else {
-          cursor.reset();
-          for (let i = 0; i < targetIdx; i += 1) {
-            cursor.iterator.moveToNext();
-          }
-        }
-        cursorStepIdxRef.current = targetIdx;
-      } catch {}
-    },
-    []
-  );
+  const dragPreviewBoxes = useMemo(() => {
+    void scoreRenderVersion;
+    if (!dragMeasureRange || !hitBoxesRef.current.length) return [];
+    const minIdx = Math.min(dragMeasureRange.startIdx, dragMeasureRange.endIdx);
+    const maxIdx = Math.max(dragMeasureRange.startIdx, dragMeasureRange.endIdx);
+    const { x: offX, y: offY } = svgOffsetRef.current;
+    return hitBoxesRef.current
+      .filter((box) => box.measureIndex >= minIdx && box.measureIndex <= maxIdx)
+      .map((box) => ({
+        key: box.measureIndex,
+        left: offX + box.x,
+        top: offY + box.y - 4,
+        width: box.width,
+        height: box.height + 8,
+      }));
+  }, [dragMeasureRange, scoreRenderVersion]);
 
   const syncPlayheadToVideoTime = useCallback(
     (videoTimeSec: number, allowAutoScroll: boolean, colorNotes: boolean) => {
@@ -974,12 +1004,12 @@ export default function InteractiveScorePane({
       playhead.style.opacity = '1';
 
       if (lo !== cursorStepIdxRef.current) {
-        moveOsmdCursorToIndex(osmd, lo);
+        cursorStepIdxRef.current = lo;
 
         if (colorNotes) {
           clearActiveNoteColors();
           try {
-            const gNotes = osmd.cursor?.GNotesUnderCursor?.() || [];
+            const gNotes = stepNotesRef.current[lo] || [];
             for (const gn of gNotes) {
               gn.setColor('#00f5ff', {
                 applyToNoteheads: true,
@@ -1007,11 +1037,32 @@ export default function InteractiveScorePane({
         }
       }
     },
-    [syncData, activeSource, slowDuration, normalDuration, moveOsmdCursorToIndex, clearActiveNoteColors]
+    [syncData, activeSource, slowDuration, normalDuration, clearActiveNoteColors]
   );
 
+  // Immediately re-layout if container width changed while sheet was hidden, then sync playhead
   useEffect(() => {
-    if (!mxlAvailable) return;
+    if (!visible || !mxlAvailable || loadingScore) return;
+    const container = scrollContainerRef.current;
+    const osmd = osmdRef.current;
+    if (container && osmd && container.clientWidth >= 140) {
+      if (Math.abs(container.clientWidth - lastRenderedWidthRef.current) >= 24) {
+        try {
+          clearActiveNoteColors();
+          applyThemeToOsmd(osmd, scoreThemeRef.current, scoreZoomRef.current);
+          osmd.render();
+          finalizeScoreRender(osmd);
+        } catch {}
+      }
+    }
+    const vid = videoRef.current;
+    if (vid) {
+      syncPlayheadToVideoTime(vid.currentTime, false, isPlaying);
+    }
+  }, [visible, mxlAvailable, loadingScore, clearActiveNoteColors, finalizeScoreRender, syncPlayheadToVideoTime, videoRef, isPlaying]);
+
+  useEffect(() => {
+    if (!mxlAvailable || !visible) return;
     let rafId = 0;
 
     if (!isPlaying) {
@@ -1037,48 +1088,228 @@ export default function InteractiveScorePane({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [mxlAvailable, isPlaying, syncPlayheadToVideoTime, clearActiveNoteColors, videoRef]);
+  }, [mxlAvailable, visible, isPlaying, syncPlayheadToVideoTime, clearActiveNoteColors, videoRef]);
 
   useEffect(() => {
     const vid = videoRef.current;
-    if (!vid || !mxlAvailable) return;
+    if (!vid || !mxlAvailable || !streamReady) return;
     const onSeeked = () => syncPlayheadToVideoTime(vid.currentTime, true, isPlaying);
     vid.addEventListener('seeked', onSeeked);
     return () => vid.removeEventListener('seeked', onSeeked);
-  }, [videoRef, mxlAvailable, isPlaying, syncPlayheadToVideoTime]);
+  }, [videoRef, mxlAvailable, streamReady, activeSource, isPlaying, syncPlayheadToVideoTime]);
+
+  const clearDragSelectionState = useCallback(() => {
+    if (longPressTimerRef.current) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    scoreDragRef.current = null;
+    setDragMeasureRange(null);
+  }, []);
+
+  useEffect(() => {
+    clearDragSelectionState();
+  }, [activeHash, clearDragSelectionState]);
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current) {
+        window.clearTimeout(longPressTimerRef.current);
+      }
+    };
+  }, []);
+
+  const findMeasureBoxAtClientPoint = useCallback(
+    (clientX: number, clientY: number): { box: MeasureHitBox; relX: number } | null => {
+      if (!mxlAvailable || !hitBoxesRef.current.length || !osmdMountRef.current) return null;
+      const svg = osmdMountRef.current.querySelector('svg');
+      if (!svg) return null;
+
+      const svgRect = svg.getBoundingClientRect();
+      const clickX = clientX - svgRect.left;
+      const clickY = clientY - svgRect.top;
+      if (clickX < 0 || clickY < 0) return null;
+
+      let matched = hitBoxesRef.current.find(
+        (b) => clickX >= b.x && clickX <= b.x + b.width && clickY >= b.y - 14 && clickY <= b.y + b.height + 14
+      );
+
+      if (!matched) {
+        let bestDist = Infinity;
+        for (const b of hitBoxesRef.current) {
+          const cx = b.x + b.width / 2;
+          const cy = b.y + b.height / 2;
+          const dy = Math.abs(clickY - cy);
+          const dx = Math.abs(clickX - cx);
+          const dist = dy * 4 + dx;
+          if (dist < bestDist) {
+            bestDist = dist;
+            matched = b;
+          }
+        }
+      }
+
+      if (!matched) return null;
+      return {
+        box: matched,
+        relX: Math.max(0, Math.min(1, (clickX - matched.x) / matched.width)),
+      };
+    },
+    [mxlAvailable]
+  );
+
+  const measureRangeToVideoTimes = useCallback(
+    (idxA: number, idxB: number): { startSec: number; endSec: number } | null => {
+      const minIdx = Math.min(idxA, idxB);
+      const maxIdx = Math.max(idxA, idxB);
+      const startBox =
+        hitBoxByMeasureIdxRef.current.get(minIdx) ||
+        hitBoxesRef.current.find((b) => b.measureIndex === minIdx);
+      const endBox =
+        hitBoxByMeasureIdxRef.current.get(maxIdx) ||
+        hitBoxesRef.current.find((b) => b.measureIndex === maxIdx);
+      if (!startBox || !endBox) return null;
+
+      const tempoMap = syncData?.tempo_map?.length
+        ? syncData.tempo_map
+        : [{ tick: 0, beat: 0, time_sec: 0, bpm: 120 }];
+
+      const startAudioSec = beatToTimeSec(tempoMap, startBox.startBeat);
+      const endAudioSec = beatToTimeSec(tempoMap, endBox.startBeat + endBox.durationBeats);
+
+      const startSec = audioSecToVideoTime(
+        startAudioSec,
+        syncData,
+        activeSource,
+        normalDuration,
+        slowDuration
+      );
+      const endSec = audioSecToVideoTime(
+        endAudioSec,
+        syncData,
+        activeSource,
+        normalDuration,
+        slowDuration
+      );
+      return { startSec, endSec };
+    },
+    [syncData, activeSource, normalDuration, slowDuration]
+  );
+
+  const handleScorePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!onSetLoopRange || !mxlAvailable || !hitBoxesRef.current.length) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    const hit = findMeasureBoxAtClientPoint(e.clientX, e.clientY);
+    if (!hit) return;
+
+    clearDragSelectionState();
+    const isTouch = e.pointerType === 'touch';
+    scoreDragRef.current = {
+      pointerId: e.pointerId,
+      pointerType: e.pointerType,
+      startX: e.clientX,
+      startY: e.clientY,
+      startIdx: hit.box.measureIndex,
+      currentIdx: hit.box.measureIndex,
+      isDragging: false,
+      longPressReady: !isTouch,
+    };
+
+    if (isTouch) {
+      const startIdx = hit.box.measureIndex;
+      longPressTimerRef.current = window.setTimeout(() => {
+        longPressTimerRef.current = null;
+        if (!scoreDragRef.current || scoreDragRef.current.pointerId !== e.pointerId) return;
+        scoreDragRef.current.longPressReady = true;
+        scoreDragRef.current.isDragging = true;
+        setDragMeasureRange({ startIdx, endIdx: startIdx });
+      }, 380);
+    }
+  };
+
+  const handleScorePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = scoreDragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const dist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
+    if (!drag.longPressReady) {
+      // Touch moved before long-press -> let native vertical scroll handle it cleanly
+      if (dist > 10) {
+        clearDragSelectionState();
+      }
+      return;
+    }
+
+    const hit = findMeasureBoxAtClientPoint(e.clientX, e.clientY);
+    if (!hit) return;
+
+    if (!drag.isDragging) {
+      if (dist <= 10 && hit.box.measureIndex === drag.startIdx) return;
+      drag.isDragging = true;
+      try {
+        scrollContainerRef.current?.setPointerCapture(drag.pointerId);
+      } catch {}
+    }
+
+    if (drag.currentIdx !== hit.box.measureIndex) {
+      drag.currentIdx = hit.box.measureIndex;
+    }
+    setDragMeasureRange({ startIdx: drag.startIdx, endIdx: drag.currentIdx });
+  };
+
+  const handleScorePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = scoreDragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    if (longPressTimerRef.current) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+
+    try {
+      if (scrollContainerRef.current?.hasPointerCapture(drag.pointerId)) {
+        scrollContainerRef.current.releasePointerCapture(drag.pointerId);
+      }
+    } catch {}
+
+    const wasDragging = drag.isDragging;
+    const minIdx = Math.min(drag.startIdx, drag.currentIdx);
+    const maxIdx = Math.max(drag.startIdx, drag.currentIdx);
+    scoreDragRef.current = null;
+    setDragMeasureRange(null);
+
+    if (wasDragging && onSetLoopRange) {
+      const rangeTimes = measureRangeToVideoTimes(minIdx, maxIdx);
+      if (rangeTimes && rangeTimes.endSec > rangeTimes.startSec + 0.2) {
+        onSetLoopRange(rangeTimes.startSec, rangeTimes.endSec);
+        syncPlayheadToVideoTime(rangeTimes.startSec, true, isPlaying);
+      }
+      suppressNextClickRef.current = true;
+      window.setTimeout(() => {
+        suppressNextClickRef.current = false;
+      }, 60);
+    }
+  };
 
   const handleScoreClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!mxlAvailable || !hitBoxesRef.current.length || !osmdMountRef.current) return;
-    const svg = osmdMountRef.current.querySelector('svg');
-    if (!svg) return;
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return;
+    }
+    const hit = findMeasureBoxAtClientPoint(e.clientX, e.clientY);
+    if (!hit) return;
 
-    const svgRect = svg.getBoundingClientRect();
-    const clickX = e.clientX - svgRect.left;
-    const clickY = e.clientY - svgRect.top;
-    if (clickX < 0 || clickY < 0) return;
-
-    let matched = hitBoxesRef.current.find(
-      (b) => clickX >= b.x && clickX <= b.x + b.width && clickY >= b.y - 14 && clickY <= b.y + b.height + 14
-    );
-
-    if (!matched) {
-      let bestDist = Infinity;
-      for (const b of hitBoxesRef.current) {
-        const cx = b.x + b.width / 2;
-        const cy = b.y + b.height / 2;
-        const dy = Math.abs(clickY - cy);
-        const dx = Math.abs(clickX - cx);
-        const dist = dy * 4 + dx;
-        if (dist < bestDist) {
-          bestDist = dist;
-          matched = b;
-        }
+    if (e.shiftKey && onSetLoopRange) {
+      const rangeTimes = measureRangeToVideoTimes(hit.box.measureIndex, hit.box.measureIndex);
+      if (rangeTimes && rangeTimes.endSec > rangeTimes.startSec + 0.2) {
+        onSetLoopRange(rangeTimes.startSec, rangeTimes.endSec);
+        syncPlayheadToVideoTime(rangeTimes.startSec, true, isPlaying);
+        return;
       }
     }
 
-    if (!matched) return;
-    const fracX = Math.max(0, Math.min(1, (clickX - matched.x) / matched.width));
-    const clickedBeat = matched.startBeat + fracX * matched.durationBeats;
+    const clickedBeat = hit.box.startBeat + hit.relX * hit.box.durationBeats;
 
     const tempoMap = syncData?.tempo_map?.length
       ? syncData.tempo_map
@@ -1098,13 +1329,28 @@ export default function InteractiveScorePane({
 
   const palette = THEME_PALETTES[scoreTheme];
 
+  const dragSelectionLabel = useMemo(() => {
+    if (!dragMeasureRange) return '';
+    const minBar = Math.min(dragMeasureRange.startIdx, dragMeasureRange.endIdx) + 1;
+    const maxBar = Math.max(dragMeasureRange.startIdx, dragMeasureRange.endIdx) + 1;
+    if (minBar === maxBar) {
+      return t.barSingle.replace('{a}', String(minBar));
+    }
+    return t.barRange.replace('{a}', String(minBar)).replace('{b}', String(maxBar));
+  }, [dragMeasureRange, t.barSingle, t.barRange]);
+
   return (
     <div className="flex flex-col h-full min-h-0 bg-[#0b0b10]">
       {/* Sheet Header: Live Score + Dark/Light Theme Toggle + Subtle Open PDF link */}
       <div className="px-3.5 py-2 border-b border-white/10 bg-[#14141a]/90 flex items-center justify-between gap-2 shrink-0">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00f5ff]">
-          <Music className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00f5ff] min-w-0">
+          <Music className="w-3.5 h-3.5 shrink-0" />
           <span>{t.liveScoreTab}</span>
+          {mxlAvailable && onSetLoopRange && (
+            <span className="hidden xl:inline text-[10px] font-normal text-gray-500 ml-1 truncate">
+              · {t.dragLoopHint}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 ml-auto">
@@ -1184,10 +1430,16 @@ export default function InteractiveScorePane({
         <div
           ref={scrollContainerRef}
           onClick={handleScoreClick}
+          onPointerDown={handleScorePointerDown}
+          onPointerMove={handleScorePointerMove}
+          onPointerUp={handleScorePointerUp}
+          onPointerCancel={clearDragSelectionState}
           style={{ backgroundColor: palette.bg }}
           className={`relative ${
             isFullscreen ? 'flex-1 min-h-[200px] h-full' : 'h-[380px] lg:h-full lg:flex-1 lg:min-h-0'
-          } overflow-y-auto overflow-x-hidden overscroll-y-contain px-2 py-2 cursor-pointer transition-colors duration-300 ease-out [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]`}
+          } overflow-y-auto overflow-x-hidden overscroll-y-contain px-2 py-2 cursor-pointer transition-colors duration-300 ease-out [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
+            dragMeasureRange ? 'touch-none select-none' : ''
+          }`}
         >
           {loadingScore && (
             <div
@@ -1203,7 +1455,7 @@ export default function InteractiveScorePane({
             className={`relative w-full min-h-[320px] transition-opacity duration-200 ease-out ${
               isThemeFading ? 'opacity-0' : 'opacity-100'
             }`}
-            style={{ contain: 'layout style', willChange: 'transform', transform: 'translate3d(0, 0, 0)' }}
+            style={{ contain: 'layout style' }}
           >
             {/* Subtle Cyan Active A-B Loop Measure Highlight */}
             {loopHighlightBoxes.map((box) => (
@@ -1219,6 +1471,28 @@ export default function InteractiveScorePane({
                   border: '1px solid rgba(0, 245, 255, 0.16)',
                 }}
               />
+            ))}
+
+            {/* Interactive Drag-Select Measure Loop Preview */}
+            {dragPreviewBoxes.map((box, idx) => (
+              <div
+                key={`drag-${box.key}`}
+                className="pointer-events-none absolute rounded-[3px] z-10"
+                style={{
+                  left: `${box.left}px`,
+                  top: `${box.top}px`,
+                  width: `${box.width}px`,
+                  height: `${box.height}px`,
+                  backgroundColor: 'rgba(0, 245, 255, 0.16)',
+                  border: '1.5px solid rgba(0, 245, 255, 0.65)',
+                }}
+              >
+                {idx === 0 && dragSelectionLabel && (
+                  <span className="absolute -top-5 left-0 px-1.5 py-0.5 rounded bg-[#00f5ff] text-black text-[10px] font-bold whitespace-nowrap shadow">
+                    {dragSelectionLabel}
+                  </span>
+                )}
+              </div>
             ))}
 
             <div

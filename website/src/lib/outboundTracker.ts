@@ -64,7 +64,7 @@ function sendNonBlockingBeacon(endpoint: string, bodyObj: Record<string, unknown
  * Logs privacy-first cookie-free Studio funnel events (page_view, mode_switch, node_inspect, acoustic_tip_open).
  */
 export function trackStudioEvent(payload: StudioFunnelEventPayload): void {
-  sendNonBlockingBeacon('/api/track-studio-event', {
+  sendNonBlockingBeacon('/api/studio/pulse', {
     event_type: payload.event_type,
     item_slug: payload.item_slug || undefined,
     active_mode: payload.active_mode || undefined,
@@ -74,10 +74,10 @@ export function trackStudioEvent(payload: StudioFunnelEventPayload): void {
 
 /**
  * Logs native affiliate clicks (e.g. Amazon direct links without /go/ redirect)
- * via non-blocking sendBeacon / keepalive fetch to /api/track-click.
+ * via non-blocking sendBeacon / keepalive fetch to /api/studio/out.
  */
 export function trackAmazonClick(payload: NativeClickTrackPayload): void {
-  sendNonBlockingBeacon('/api/track-click', {
+  sendNonBlockingBeacon('/api/studio/out', {
     slug: payload.slug,
     partner: payload.partner || 'amazon',
     target_url: payload.target_url,
