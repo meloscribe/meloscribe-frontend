@@ -221,7 +221,7 @@ npm run dev
 - **Subtle Library 24h Bundle Reminder, Auto-Ramp Speed Trainer & Direct Live Score Measure Looping (2026-11-28):**
   - `Library.tsx` & `OrderDetails.tsx`: Added a quiet, session-dismissible single-row `active_upsell` strip below the Library header (`#library-upsell-reminder`) with live countdown (15s tick so PracticePlayground doesn't re-render every second) linking smoothly to `/order/:hash#upsell-section` across all 5 languages (`en/de/fr/es/it`).
   - `PracticePlayground.tsx`: Added the `Auto-Ramp Speed Trainer` popover next to active A-B loop controls (`Ramp` -> configurable target speed `85%-110%`, step `+5%/+10%`, cadence `Every 1/2 loops`) that steps tempo cleanly on each loop wrap.
-  - `InteractiveScorePane.tsx` & `PracticePlayground.tsx`: Added direct click-drag (desktop), Shift+Click (1-bar), and 380ms long-press drag (touch, preserving native scroll) measure-range looping in Live Score with cyan range preview boxes and automatic `Bar X–Y` badge. Verified with `npx tsc --noEmit` and `npm run build` (`vite build` exit 0).
+  - `InteractiveScorePane.tsx` & `PracticePlayground.tsx`: Added direct click-drag (desktop), Shift+Click (1-bar), and 300ms long-press drag via native non-passive `touchmove` (`e.preventDefault()` lock after hold + haptic feedback + 68px edge auto-scroll across multiple score lines) for measure-range looping in Live Score with cyan preview boxes and automatic `Bar X–Y` badge. Verified with `npx tsc --noEmit` and `npm run build` (`vite build` exit 0).
 
 ## Active Blockers / Next Steps
 

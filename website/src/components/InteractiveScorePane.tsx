@@ -495,8 +495,8 @@ export default function InteractiveScorePane({
   const hitBoxByMeasureIdxRef = useRef<Map<number, MeasureHitBox>>(new Map());
   const svgOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const scoreDragRef = useRef<{
-    pointerId: number;
-    pointerType: string;
+    source: 'mouse' | 'touch';
+    id: number;
     startX: number;
     startY: number;
     startIdx: number;
@@ -506,6 +506,21 @@ export default function InteractiveScorePane({
   } | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
   const suppressNextClickRef = useRef<boolean>(false);
+  const dragClientPosRef = useRef<{ x: number; y: number } | null>(null);
+  const autoScrollRafRef = useRef<number | null>(null);
+  const dragCallbacksRef = useRef<{
+    findMeasureBoxAtClientPoint: (x: number, y: number) => { box: MeasureHitBox; relX: number } | null;
+    measureRangeToVideoTimes: (idxA: number, idxB: number) => { startSec: number; endSec: number } | null;
+    onSetLoopRange?: (startSec: number, endSec: number) => void;
+    syncPlayheadToVideoTime: (videoTimeSec: number, allowAutoScroll: boolean, colorNotes: boolean) => void;
+    isPlaying: boolean;
+  }>({
+    findMeasureBoxAtClientPoint: () => null,
+    measureRangeToVideoTimes: () => null,
+    onSetLoopRange: undefined,
+    syncPlayheadToVideoTime: () => {},
+    isPlaying: false,
+  });
   const cursorStepIdxRef = useRef<number>(-1);
   const lastCursorRowTopRef = useRef<number>(-9999);
   const lastRenderedWidthRef = useRef<number>(0);
@@ -1098,14 +1113,23 @@ export default function InteractiveScorePane({
     return () => vid.removeEventListener('seeked', onSeeked);
   }, [videoRef, mxlAvailable, streamReady, activeSource, isPlaying, syncPlayheadToVideoTime]);
 
+  const stopEdgeAutoScroll = useCallback(() => {
+    if (autoScrollRafRef.current !== null) {
+      window.cancelAnimationFrame(autoScrollRafRef.current);
+      autoScrollRafRef.current = null;
+    }
+  }, []);
+
   const clearDragSelectionState = useCallback(() => {
     if (longPressTimerRef.current) {
       window.clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
+    stopEdgeAutoScroll();
+    dragClientPosRef.current = null;
     scoreDragRef.current = null;
     setDragMeasureRange(null);
-  }, []);
+  }, [stopEdgeAutoScroll]);
 
   useEffect(() => {
     clearDragSelectionState();
@@ -1116,7 +1140,59 @@ export default function InteractiveScorePane({
       if (longPressTimerRef.current) {
         window.clearTimeout(longPressTimerRef.current);
       }
+      if (autoScrollRafRef.current !== null) {
+        window.cancelAnimationFrame(autoScrollRafRef.current);
+      }
     };
+  }, []);
+
+  const startEdgeAutoScroll = useCallback(() => {
+    if (autoScrollRafRef.current !== null) return;
+    let lastTs = performance.now();
+    const EDGE_ZONE = 68;
+
+    const step = (now: number) => {
+      const drag = scoreDragRef.current;
+      const pos = dragClientPosRef.current;
+      const container = scrollContainerRef.current;
+      if (!drag || !drag.isDragging || !pos || !container) {
+        autoScrollRafRef.current = null;
+        return;
+      }
+
+      const dt = Math.min(48, Math.max(8, now - lastTs));
+      lastTs = now;
+      const rect = container.getBoundingClientRect();
+      let scrolled = false;
+
+      if (pos.y > rect.bottom - EDGE_ZONE) {
+        const intensity = Math.min(1.8, (pos.y - (rect.bottom - EDGE_ZONE)) / EDGE_ZONE);
+        const delta = (3.5 + intensity * 7.5) * (dt / 16.67);
+        const before = container.scrollTop;
+        container.scrollTop += delta;
+        scrolled = container.scrollTop !== before;
+      } else if (pos.y < rect.top + EDGE_ZONE) {
+        const intensity = Math.min(1.8, (rect.top + EDGE_ZONE - pos.y) / EDGE_ZONE);
+        const delta = (3.5 + intensity * 7.5) * (dt / 16.67);
+        const before = container.scrollTop;
+        container.scrollTop -= delta;
+        scrolled = container.scrollTop !== before;
+      }
+
+      if (scrolled) {
+        const probeX = Math.max(rect.left + 8, Math.min(rect.right - 8, pos.x));
+        const probeY = Math.max(rect.top + 8, Math.min(rect.bottom - 8, pos.y));
+        const hit = dragCallbacksRef.current.findMeasureBoxAtClientPoint(probeX, probeY);
+        if (hit && hit.box.measureIndex !== drag.currentIdx) {
+          drag.currentIdx = hit.box.measureIndex;
+          setDragMeasureRange({ startIdx: drag.startIdx, endIdx: drag.currentIdx });
+        }
+      }
+
+      autoScrollRafRef.current = window.requestAnimationFrame(step);
+    };
+
+    autoScrollRafRef.current = window.requestAnimationFrame(step);
   }, []);
 
   const findMeasureBoxAtClientPoint = useCallback(
@@ -1196,7 +1272,159 @@ export default function InteractiveScorePane({
     [syncData, activeSource, normalDuration, slowDuration]
   );
 
+  dragCallbacksRef.current = {
+    findMeasureBoxAtClientPoint,
+    measureRangeToVideoTimes,
+    onSetLoopRange,
+    syncPlayheadToVideoTime,
+    isPlaying,
+  };
+
+  // Native non-passive touch listeners so mobile long-press drag locks out native scrolling mid-gesture without pointercancel
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container || !mxlAvailable) return;
+
+    const findTouchById = (list: TouchList, id: number): Touch | null => {
+      for (let i = 0; i < list.length; i += 1) {
+        if (list[i].identifier === id) return list[i];
+      }
+      return null;
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1 || !dragCallbacksRef.current.onSetLoopRange) {
+        if (scoreDragRef.current?.source === 'touch') {
+          clearDragSelectionState();
+        }
+        return;
+      }
+      const touch = e.touches[0];
+      const hit = dragCallbacksRef.current.findMeasureBoxAtClientPoint(touch.clientX, touch.clientY);
+      if (!hit) return;
+
+      clearDragSelectionState();
+      const startIdx = hit.box.measureIndex;
+      const touchId = touch.identifier;
+      const clientX = touch.clientX;
+      const clientY = touch.clientY;
+
+      scoreDragRef.current = {
+        source: 'touch',
+        id: touchId,
+        startX: clientX,
+        startY: clientY,
+        startIdx,
+        currentIdx: startIdx,
+        isDragging: false,
+        longPressReady: false,
+      };
+
+      longPressTimerRef.current = window.setTimeout(() => {
+        longPressTimerRef.current = null;
+        const cur = scoreDragRef.current;
+        if (!cur || cur.source !== 'touch' || cur.id !== touchId) return;
+        cur.longPressReady = true;
+        cur.isDragging = true;
+        dragClientPosRef.current = { x: clientX, y: clientY };
+        try {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(18);
+          }
+        } catch {}
+        setDragMeasureRange({ startIdx, endIdx: startIdx });
+        startEdgeAutoScroll();
+      }, 300);
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const drag = scoreDragRef.current;
+      if (!drag || drag.source !== 'touch') return;
+      if (e.touches.length !== 1) return;
+      const touch = findTouchById(e.touches, drag.id);
+      if (!touch) return;
+
+      const dist = Math.hypot(touch.clientX - drag.startX, touch.clientY - drag.startY);
+      if (!drag.longPressReady) {
+        // Moved before 300ms hold -> abort selection immediately so native touch scrolling runs smoothly
+        if (dist > 8) {
+          clearDragSelectionState();
+        }
+        return;
+      }
+
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+
+      dragClientPosRef.current = { x: touch.clientX, y: touch.clientY };
+      const rect = container.getBoundingClientRect();
+      const probeX = Math.max(rect.left + 8, Math.min(rect.right - 8, touch.clientX));
+      const probeY = Math.max(rect.top + 8, Math.min(rect.bottom - 8, touch.clientY));
+      const hit = dragCallbacksRef.current.findMeasureBoxAtClientPoint(probeX, probeY);
+      if (hit && hit.box.measureIndex !== drag.currentIdx) {
+        drag.currentIdx = hit.box.measureIndex;
+        setDragMeasureRange({ startIdx: drag.startIdx, endIdx: drag.currentIdx });
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      const drag = scoreDragRef.current;
+      if (!drag || drag.source !== 'touch') return;
+      const finished = findTouchById(e.changedTouches, drag.id);
+      if (!finished) return;
+
+      if (longPressTimerRef.current) {
+        window.clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+      }
+      stopEdgeAutoScroll();
+      dragClientPosRef.current = null;
+
+      const wasDragging = drag.isDragging;
+      const minIdx = Math.min(drag.startIdx, drag.currentIdx);
+      const maxIdx = Math.max(drag.startIdx, drag.currentIdx);
+      scoreDragRef.current = null;
+      setDragMeasureRange(null);
+
+      if (wasDragging && dragCallbacksRef.current.onSetLoopRange) {
+        const rangeTimes = dragCallbacksRef.current.measureRangeToVideoTimes(minIdx, maxIdx);
+        if (rangeTimes && rangeTimes.endSec > rangeTimes.startSec + 0.2) {
+          dragCallbacksRef.current.onSetLoopRange(rangeTimes.startSec, rangeTimes.endSec);
+          dragCallbacksRef.current.syncPlayheadToVideoTime(
+            rangeTimes.startSec,
+            true,
+            dragCallbacksRef.current.isPlaying
+          );
+        }
+        suppressNextClickRef.current = true;
+        window.setTimeout(() => {
+          suppressNextClickRef.current = false;
+        }, 350);
+      }
+    };
+
+    const onTouchCancel = () => {
+      if (scoreDragRef.current?.source === 'touch') {
+        clearDragSelectionState();
+      }
+    };
+
+    container.addEventListener('touchstart', onTouchStart, { passive: true });
+    container.addEventListener('touchmove', onTouchMove, { passive: false });
+    container.addEventListener('touchend', onTouchEnd, { passive: true });
+    container.addEventListener('touchcancel', onTouchCancel, { passive: true });
+
+    return () => {
+      container.removeEventListener('touchstart', onTouchStart);
+      container.removeEventListener('touchmove', onTouchMove);
+      container.removeEventListener('touchend', onTouchEnd);
+      container.removeEventListener('touchcancel', onTouchCancel);
+    };
+  }, [mxlAvailable, clearDragSelectionState, startEdgeAutoScroll, stopEdgeAutoScroll]);
+
   const handleScorePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
     if (!onSetLoopRange || !mxlAvailable || !hitBoxesRef.current.length) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
 
@@ -1204,52 +1432,41 @@ export default function InteractiveScorePane({
     if (!hit) return;
 
     clearDragSelectionState();
-    const isTouch = e.pointerType === 'touch';
     scoreDragRef.current = {
-      pointerId: e.pointerId,
-      pointerType: e.pointerType,
+      source: 'mouse',
+      id: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
       startIdx: hit.box.measureIndex,
       currentIdx: hit.box.measureIndex,
       isDragging: false,
-      longPressReady: !isTouch,
+      longPressReady: true,
     };
-
-    if (isTouch) {
-      const startIdx = hit.box.measureIndex;
-      longPressTimerRef.current = window.setTimeout(() => {
-        longPressTimerRef.current = null;
-        if (!scoreDragRef.current || scoreDragRef.current.pointerId !== e.pointerId) return;
-        scoreDragRef.current.longPressReady = true;
-        scoreDragRef.current.isDragging = true;
-        setDragMeasureRange({ startIdx, endIdx: startIdx });
-      }, 380);
-    }
   };
 
   const handleScorePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
     const drag = scoreDragRef.current;
-    if (!drag || drag.pointerId !== e.pointerId) return;
+    if (!drag || drag.source !== 'mouse' || drag.id !== e.pointerId) return;
 
     const dist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
-    if (!drag.longPressReady) {
-      // Touch moved before long-press -> let native vertical scroll handle it cleanly
-      if (dist > 10) {
-        clearDragSelectionState();
-      }
-      return;
-    }
-
-    const hit = findMeasureBoxAtClientPoint(e.clientX, e.clientY);
+    const container = scrollContainerRef.current;
+    const rect = container?.getBoundingClientRect();
+    const probeX = rect ? Math.max(rect.left + 8, Math.min(rect.right - 8, e.clientX)) : e.clientX;
+    const probeY = rect ? Math.max(rect.top + 8, Math.min(rect.bottom - 8, e.clientY)) : e.clientY;
+    const hit = findMeasureBoxAtClientPoint(probeX, probeY);
     if (!hit) return;
 
     if (!drag.isDragging) {
       if (dist <= 10 && hit.box.measureIndex === drag.startIdx) return;
       drag.isDragging = true;
+      dragClientPosRef.current = { x: e.clientX, y: e.clientY };
+      startEdgeAutoScroll();
       try {
-        scrollContainerRef.current?.setPointerCapture(drag.pointerId);
+        container?.setPointerCapture(drag.id);
       } catch {}
+    } else {
+      dragClientPosRef.current = { x: e.clientX, y: e.clientY };
     }
 
     if (drag.currentIdx !== hit.box.measureIndex) {
@@ -1259,17 +1476,16 @@ export default function InteractiveScorePane({
   };
 
   const handleScorePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
     const drag = scoreDragRef.current;
-    if (!drag || drag.pointerId !== e.pointerId) return;
+    if (!drag || drag.source !== 'mouse' || drag.id !== e.pointerId) return;
 
-    if (longPressTimerRef.current) {
-      window.clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
+    stopEdgeAutoScroll();
+    dragClientPosRef.current = null;
 
     try {
-      if (scrollContainerRef.current?.hasPointerCapture(drag.pointerId)) {
-        scrollContainerRef.current.releasePointerCapture(drag.pointerId);
+      if (scrollContainerRef.current?.hasPointerCapture(drag.id)) {
+        scrollContainerRef.current.releasePointerCapture(drag.id);
       }
     } catch {}
 
@@ -1433,8 +1649,18 @@ export default function InteractiveScorePane({
           onPointerDown={handleScorePointerDown}
           onPointerMove={handleScorePointerMove}
           onPointerUp={handleScorePointerUp}
-          onPointerCancel={clearDragSelectionState}
-          style={{ backgroundColor: palette.bg }}
+          onPointerCancel={(e) => {
+            if (e.pointerType !== 'touch') clearDragSelectionState();
+          }}
+          onContextMenu={(e) => {
+            if (onSetLoopRange) e.preventDefault();
+          }}
+          style={{
+            backgroundColor: palette.bg,
+            WebkitTouchCallout: 'none',
+            WebkitUserSelect: 'none',
+            userSelect: 'none',
+          }}
           className={`relative ${
             isFullscreen ? 'flex-1 min-h-[200px] h-full' : 'h-[380px] lg:h-full lg:flex-1 lg:min-h-0'
           } overflow-y-auto overflow-x-hidden overscroll-y-contain px-2 py-2 cursor-pointer transition-colors duration-300 ease-out [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] ${
