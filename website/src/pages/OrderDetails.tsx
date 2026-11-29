@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, Clock, Loader2, Music, ShieldCheck, Mail, AlertCircle, Info, Zap } from 'lucide-react';
 import PurchasedSongsSection, { PurchasedSongItem } from '../components/PurchasedSongsSection';
 import PostPurchaseUpsell, { UpsellContextData } from '../components/PostPurchaseUpsell';
+import { openSupportModal } from '../lib/supportTrigger';
 
 interface OrderDetailsProps {
   onBack: () => void;
@@ -31,6 +32,7 @@ const translations = {
     secureSsl: 'Secure SSL Connection',
     merchantOfRecord: 'Payments processed by Stripe',
     backHome: 'Back to Home',
+    reportIssue: 'Report this issue',
     emailSubject: 'Reset Download Limit',
     supportLinkText: 'Email support',
     accessDenied: 'Access Denied',
@@ -61,6 +63,7 @@ const translations = {
     secureSsl: 'Sichere SSL-Verbindung',
     merchantOfRecord: 'Zahlungsabwickler: Stripe',
     backHome: 'Zurück zur Startseite',
+    reportIssue: 'Problem melden',
     emailSubject: 'Freischaltung Download-Limit',
     supportLinkText: 'Support anschreiben',
     accessDenied: 'Fehler',
@@ -91,6 +94,7 @@ const translations = {
     secureSsl: 'Connexion SSL Sécurisée',
     merchantOfRecord: 'Paiements traités par Stripe',
     backHome: "Retour à l'accueil",
+    reportIssue: 'Signaler un problème',
     emailSubject: 'Réinitialiser la limite de téléchargement',
     supportLinkText: 'Contacter le support',
     accessDenied: 'Accès refusé',
@@ -121,6 +125,7 @@ const translations = {
     secureSsl: 'Conexión SSL Segura',
     merchantOfRecord: 'Pagos procesados por Stripe',
     backHome: 'Volver al inicio',
+    reportIssue: 'Reportar este problema',
     emailSubject: 'Restablecer límite de descarga',
     supportLinkText: 'Contactar al soporte',
     accessDenied: 'Acceso denegado',
@@ -151,6 +156,7 @@ const translations = {
     secureSsl: 'Connessione SSL Sicura',
     merchantOfRecord: 'Pagamenti elaborati da Stripe',
     backHome: 'Torna alla home',
+    reportIssue: 'Segnala questo problema',
     emailSubject: 'Ripristina limite di download',
     supportLinkText: 'Contatta il supporto',
     accessDenied: 'Accesso negato',
@@ -421,13 +427,27 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
           </div>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t.accessDenied}</h2>
           <p className="text-gray-550 dark:text-gray-400 text-sm mb-6">{error}</p>
-          <button
-            onClick={onBack}
-            className="flex items-center gap-2 text-sm text-neon-cyan hover:text-neon-cyan/80 mx-auto cursor-pointer transition-colors duration-300"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{t.backHome}</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <button
+              onClick={onBack}
+              className="flex items-center gap-2 text-sm text-neon-cyan hover:text-neon-cyan/80 cursor-pointer transition-colors duration-300"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{t.backHome}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                openSupportModal({
+                  category: 'bug',
+                  errorContext: `OrderDetails error (${hash}): ${error}`,
+                })
+              }
+              className="text-sm text-gray-300 hover:text-white underline underline-offset-4 cursor-pointer transition-colors"
+            >
+              {t.reportIssue}
+            </button>
+          </div>
         </div>
       </section>
     );

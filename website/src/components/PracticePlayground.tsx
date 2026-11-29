@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import InteractiveScorePane, { beatToTimeSec, ScoreSyncData, timeSecToBeat } from './InteractiveScorePane';
+import { openSupportModal } from '../lib/supportTrigger';
 import {
   AlertCircle,
   Bookmark,
@@ -131,6 +132,7 @@ const translations = {
     loadingStream: 'Loading practice video...',
     streamError: 'Could not load the practice video stream.',
     retry: 'Retry',
+    reportIssue: 'Report this issue',
     metronomeBadge: 'Metronome',
     metronomeTitle: 'Toggle warm acoustic beat metronome during playback',
     countInBadge: 'Count-In',
@@ -175,6 +177,7 @@ const translations = {
     loadingStream: 'Übungsvideo wird geladen...',
     streamError: 'Das Übungsvideo konnte nicht geladen werden.',
     retry: 'Erneut laden',
+    reportIssue: 'Problem melden',
     metronomeBadge: 'Metronom',
     metronomeTitle: 'Warmes Akustik-Metronom während des Spielens an/aus',
     countInBadge: 'Vorzähler',
@@ -219,6 +222,7 @@ const translations = {
     loadingStream: 'Chargement de la vidéo...',
     streamError: 'Impossible de charger le flux vidéo.',
     retry: 'Réessayer',
+    reportIssue: 'Signaler un problème',
     metronomeBadge: 'Métronome',
     metronomeTitle: 'Activer/désactiver le métronome acoustique pendant la lecture',
     countInBadge: 'Décompte',
@@ -263,6 +267,7 @@ const translations = {
     loadingStream: 'Cargando vídeo de práctica...',
     streamError: 'No se pudo cargar el vídeo.',
     retry: 'Reintentar',
+    reportIssue: 'Reportar este problema',
     metronomeBadge: 'Metrónomo',
     metronomeTitle: 'Activar/desactivar metrónomo acústico durante la reproducción',
     countInBadge: 'Cuenta',
@@ -307,6 +312,7 @@ const translations = {
     loadingStream: 'Caricamento video di studio...',
     streamError: 'Impossibile caricare il video.',
     retry: 'Riprova',
+    reportIssue: 'Segnala questo problema',
     metronomeBadge: 'Metronomo',
     metronomeTitle: 'Attiva/disattiva metronomo acustico durante la riproduzione',
     countInBadge: 'Conteggio',
@@ -2393,13 +2399,27 @@ export default function PracticePlayground({
                 <p className="text-xs sm:text-sm text-gray-300 max-w-sm">
                   {streamError || t.streamError}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => void resolveStreamAsset(activeSongHash, streamSourceLoaded, { forceRefresh: true })}
-                  className="px-3.5 py-1.5 rounded-lg border border-[#00f5ff]/60 bg-[#00f5ff]/10 text-[#00f5ff] text-xs font-semibold hover:bg-[#00f5ff]/20 transition-colors cursor-pointer"
-                >
-                  {t.retry}
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void resolveStreamAsset(activeSongHash, streamSourceLoaded, { forceRefresh: true })}
+                    className="px-3.5 py-1.5 rounded-lg border border-[#00f5ff]/60 bg-[#00f5ff]/10 text-[#00f5ff] text-xs font-semibold hover:bg-[#00f5ff]/20 transition-colors cursor-pointer"
+                  >
+                    {t.retry}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openSupportModal({
+                        category: 'bug',
+                        errorContext: `PracticePlayground stream error (${activeSongHash}): ${streamError || t.streamError}`,
+                      })
+                    }
+                    className="px-3.5 py-1.5 rounded-lg border border-white/15 bg-white/5 text-gray-300 text-xs font-medium hover:text-white hover:border-white/30 transition-colors cursor-pointer"
+                  >
+                    {t.reportIssue}
+                  </button>
+                </div>
               </div>
             ) : (
               <div

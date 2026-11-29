@@ -3,6 +3,7 @@ import { X, Loader2, ShieldCheck, Download, Music, Tv, FileText, Play, Sparkles,
 import { loadStripe } from '@stripe/stripe-js';
 import type { Stripe, StripeElements, StripePaymentElement, StripeExpressCheckoutElement } from '@stripe/stripe-js';
 import { getCheckoutAttribution } from '../utils/attribution';
+import { openSupportModal } from '../lib/supportTrigger';
 
 interface PaddleModalProps {
   isOpen: boolean;
@@ -156,6 +157,8 @@ const translations = {
     payNow: 'Pay {price}',
     processingPayment: 'Processing payment...',
     pciCompliant: 'Instant download after purchase',
+    trustLine: 'Instant access via email & library — missing link? info@meloscribe.dev',
+    reportIssue: 'Report this issue',
     loadingExpress: 'Loading Express Checkout...',
     payWithCard: 'Credit or Debit Card',
     cardBrands: 'Visa, Mastercard, Amex',
@@ -265,6 +268,8 @@ const translations = {
     payNow: 'Jetzt {price} bezahlen',
     processingPayment: 'Zahlung wird verarbeitet...',
     pciCompliant: 'Sofortiger Download nach Kauf',
+    trustLine: 'Sofortiger Zugang per E-Mail & Mediathek – Link fehlt? info@meloscribe.dev',
+    reportIssue: 'Problem melden',
     loadingExpress: 'Express Checkout wird geladen...',
     payWithCard: 'Kreditkarte / Debitkarte',
     cardBrands: 'Visa, Mastercard, Amex',
@@ -374,6 +379,8 @@ const translations = {
     payNow: 'Payer {price}',
     processingPayment: 'Traitement du paiement...',
     pciCompliant: 'Téléchargement instantané après l\'achat',
+    trustLine: 'Accès immédiat par e-mail et bibliothèque — lien manquant ? info@meloscribe.dev',
+    reportIssue: 'Signaler un problème',
     loadingExpress: 'Chargement du paiement express...',
     payWithCard: 'Carte bancaire',
     cardBrands: 'Visa, Mastercard, Amex',
@@ -483,6 +490,8 @@ const translations = {
     payNow: 'Pagar {price}',
     processingPayment: 'Procesando el pago...',
     pciCompliant: 'Descarga instantánea tras la compra',
+    trustLine: 'Acceso inmediato por correo y biblioteca — ¿falta el enlace? info@meloscribe.dev',
+    reportIssue: 'Reportar este problema',
     loadingExpress: 'Cargando pago exprés...',
     payWithCard: 'Tarjeta de crédito o débito',
     cardBrands: 'Visa, Mastercard, Amex',
@@ -592,6 +601,8 @@ const translations = {
     payNow: 'Paga {price}',
     processingPayment: 'Elaborazione del pagamento...',
     pciCompliant: 'Download immediato dopo l\'acquisto',
+    trustLine: 'Accesso immediato via email e libreria — link mancante? info@meloscribe.dev',
+    reportIssue: 'Segnala questo problema',
     loadingExpress: 'Caricamento pagamento rapido...',
     payWithCard: 'Carta di credito o debito',
     cardBrands: 'Visa, Mastercard, Amex',
@@ -1918,6 +1929,19 @@ export default function PaddleModal({
                           {t.backToSelection}
                         </button>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openSupportModal({
+                            category: 'bug',
+                            errorContext: `Checkout init error (${songTitle}): ${embeddedError}`,
+                            email: customerEmail || undefined,
+                          })
+                        }
+                        className="text-xs text-gray-400 hover:text-neon-cyan underline underline-offset-4 transition-colors cursor-pointer"
+                      >
+                        {t.reportIssue}
+                      </button>
                     </div>
                   ) : (
                     <>
@@ -2031,8 +2055,21 @@ export default function PaddleModal({
                         <div className="sticky bottom-0 -mx-4 md:mx-0 px-4 md:px-0 pt-3 pb-3 md:pb-0 bg-gray-50/95 dark:bg-dark-800/95 md:bg-transparent md:dark:bg-transparent backdrop-blur-md md:backdrop-blur-none border-t border-gray-200 dark:border-dark-600/60 md:border-none z-20 mt-4 rounded-b-2xl md:rounded-none transition-all duration-200">
                           {/* Error Message if submit fails */}
                           {paymentFormError && (
-                            <div className="p-3 mb-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-medium text-center">
-                              {paymentFormError}
+                            <div className="p-3 mb-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-medium text-center space-y-1.5">
+                              <p>{paymentFormError}</p>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  openSupportModal({
+                                    category: 'bug',
+                                    errorContext: `Checkout payment error (${songTitle}): ${paymentFormError}`,
+                                    email: customerEmail || undefined,
+                                  })
+                                }
+                                className="text-[11px] text-gray-300 hover:text-neon-cyan underline underline-offset-4 transition-colors cursor-pointer"
+                              >
+                                {t.reportIssue}
+                              </button>
                             </div>
                           )}
 
@@ -2060,9 +2097,9 @@ export default function PaddleModal({
                             )}
                           </button>
 
-                          {/* Trust Guarantee / PCI Compliance Footer */}
+                          {/* Trust Guarantee / Instant Access Footer */}
                           <div className="pt-2 text-[11px] text-gray-500 dark:text-gray-400 text-center">
-                            <span>{t.pciCompliant}</span>
+                            <span>{t.trustLine}</span>
                           </div>
                         </div>
                       </div>
@@ -2188,9 +2225,24 @@ export default function PaddleModal({
                           </div>
 
                           {freeEmailError && (
-                            <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-xl p-3 text-xs flex items-center gap-2 text-left animate-in fade-in duration-200">
-                              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-                              <span>{freeEmailError}</span>
+                            <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-xl p-3 text-xs space-y-1.5 text-left animate-in fade-in duration-200">
+                              <div className="flex items-center gap-2">
+                                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                                <span>{freeEmailError}</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  openSupportModal({
+                                    category: 'bug',
+                                    errorContext: `Free download error (${songTitle}): ${freeEmailError}`,
+                                    email: verifiedEmail || freeEmail || undefined,
+                                  })
+                                }
+                                className="text-[11px] text-gray-300 hover:text-neon-cyan underline underline-offset-4 transition-colors cursor-pointer pl-6"
+                              >
+                                {t.reportIssue}
+                              </button>
                             </div>
                           )}
 
@@ -2271,9 +2323,24 @@ export default function PaddleModal({
 
                       {/* Error message */}
                       {freeEmailError && (
-                        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-xl p-3 text-xs flex items-center gap-2 text-left animate-in fade-in duration-200">
-                          <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-                          <span>{freeEmailError}</span>
+                        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-xl p-3 text-xs space-y-1.5 text-left animate-in fade-in duration-200">
+                          <div className="flex items-center gap-2">
+                            <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                            <span>{freeEmailError}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openSupportModal({
+                                category: 'bug',
+                                errorContext: `Free download error (${songTitle}): ${freeEmailError}`,
+                                email: freeEmail || verifiedEmail || undefined,
+                              })
+                            }
+                            className="text-[11px] text-gray-300 hover:text-neon-cyan underline underline-offset-4 transition-colors cursor-pointer pl-6"
+                          >
+                            {t.reportIssue}
+                          </button>
                         </div>
                       )}
 
@@ -2423,6 +2490,10 @@ export default function PaddleModal({
                         </>
                       )}
                     </button>
+
+                    <p className="mt-2.5 text-[11px] text-gray-500 dark:text-gray-400 text-center leading-snug">
+                      {t.trustLine}
+                    </p>
                   </>
                 )}
               </div>

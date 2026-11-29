@@ -17,6 +17,7 @@ import {
 import { MeloThumbDown, MeloThumbUp } from './MeloThumb';
 import PracticePlayground from './PracticePlayground';
 import songsCatalog from '../data/songs.json';
+import { openSupportModal } from '../lib/supportTrigger';
 
 export interface PurchasedSongItem {
   song_name: string;
@@ -65,6 +66,7 @@ const translations = {
     emailSubject: 'Reset Download Limit',
     limitWarningText: 'Limit reached? No stress. Message me at info@meloscribe.dev and I will get you unlocked.',
     emailBtnText: 'Email support',
+    reportIssue: 'Report this issue',
     pdfBtnText: 'Download Sheets',
     pdfBtnShort: 'Sheets',
     originalVideoLabel: 'Video (Original Speed)',
@@ -110,6 +112,7 @@ const translations = {
     emailSubject: 'Freischaltung Download-Limit',
     limitWarningText: 'Limit erreicht? Kein Stress. Schreib mir kurz an info@meloscribe.dev und ich schalte dich wieder frei.',
     emailBtnText: 'Support mailen',
+    reportIssue: 'Problem melden',
     pdfBtnText: 'Noten laden',
     pdfBtnShort: 'Noten',
     originalVideoLabel: 'Video (Originalgeschwindigkeit)',
@@ -155,6 +158,7 @@ const translations = {
     emailSubject: 'Réinitialiser la limite de téléchargement',
     limitWarningText: 'Limite atteinte ? Pas de stress. Écrivez-moi à info@meloscribe.dev et je vous débloquerai.',
     emailBtnText: 'Envoyer un e-mail',
+    reportIssue: 'Signaler un problème',
     pdfBtnText: 'Télécharger les partitions',
     pdfBtnShort: 'Partitions',
     originalVideoLabel: 'Vidéo (Vitesse originale)',
@@ -200,6 +204,7 @@ const translations = {
     emailSubject: 'Restablecer límite de descarga',
     limitWarningText: '¿Límite alcanzado? Sin estrés. Escríbeme a info@meloscribe.dev y te desbloquearé.',
     emailBtnText: 'Enviar correo',
+    reportIssue: 'Reportar este problema',
     pdfBtnText: 'Descargar partituras',
     pdfBtnShort: 'Partituras',
     originalVideoLabel: 'Video (Velocidad original)',
@@ -245,6 +250,7 @@ const translations = {
     emailSubject: 'Ripristina limite di download',
     limitWarningText: 'Limite raggiunto? Niente stress. Scrivimi a info@meloscribe.dev e ti sbloccherò.',
     emailBtnText: 'Invia email',
+    reportIssue: 'Segnala questo problema',
     pdfBtnText: 'Scarica spartiti',
     pdfBtnShort: 'Spartiti',
     originalVideoLabel: 'Video (Velocità originale)',
@@ -319,6 +325,7 @@ export default function PurchasedSongsSection({
   const t = translations[activeLang];
 
   const [downloadingKeys, setDownloadingKeys] = useState<Set<string>>(new Set());
+  const [downloadErrors, setDownloadErrors] = useState<Record<string, string>>({});
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [expandedSongKey, setExpandedSongKey] = useState<string | null>(null);
   const [selectedVariantByGroup, setSelectedVariantByGroup] = useState<Record<string, 'original' | 'easy'>>({});
@@ -470,6 +477,12 @@ export default function PurchasedSongsSection({
       next.add(dlKey);
       return next;
     });
+    setDownloadErrors((prev) => {
+      if (!prev[itemHash]) return prev;
+      const next = { ...prev };
+      delete next[itemHash];
+      return next;
+    });
     showToastRef.current(t.downloading);
 
     try {
@@ -544,11 +557,13 @@ export default function PurchasedSongsSection({
           }
         } else {
           showToastRef.current(t.errDownload);
+          setDownloadErrors((prev) => ({ ...prev, [itemHash]: t.errDownload }));
         }
       } else {
         const errData = await res.json().catch(() => ({}));
         const errMsg = errData.error || t.errFailed;
         showToastRef.current(errMsg);
+        setDownloadErrors((prev) => ({ ...prev, [itemHash]: String(errMsg) }));
         if (
           res.status === 403 &&
           (errData.code === 'DOWNLOAD_LIMIT_REACHED' ||
@@ -560,6 +575,7 @@ export default function PurchasedSongsSection({
     } catch (err) {
       console.error('Download request failed:', err);
       showToastRef.current(t.errNetwork);
+      setDownloadErrors((prev) => ({ ...prev, [itemHash]: t.errNetwork }));
     } finally {
       setDownloadingKeys((prev) => {
         const next = new Set(prev);
@@ -877,12 +893,44 @@ export default function PurchasedSongsSection({
                   {isLimitReached && (
                     <div className="mb-3 p-3 rounded-xl border border-neon-pink/20 bg-neon-pink/5 text-xs text-neon-pink flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
                       <span className="leading-relaxed">{t.limitWarningText}</span>
-                      <a
-                        href={`mailto:info@meloscribe.dev?subject=${encodeURIComponent(t.emailSubject)} - Order #${itemHash}`}
-                        className="px-3 py-1.5 bg-neon-pink hover:bg-neon-pink/90 text-white font-bold rounded-lg text-xs transition-all shrink-0 cursor-pointer text-center w-full sm:w-auto"
+                      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <a
+                          href={`mailto:info@meloscribe.dev?subject=${encodeURIComponent(t.emailSubject)} - Order #${itemHash}`}
+                          className="px-3 py-1.5 bg-neon-pink hover:bg-neon-pink/90 text-white font-bold rounded-lg text-xs transition-all shrink-0 cursor-pointer text-center flex-1 sm:flex-none"
+                        >
+                          {t.emailBtnText}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openSupportModal({
+                              category: 'support',
+                              errorContext: `Download limit reached for "${activeItem.song_name}" (Order #${itemHash})`,
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-gray-200 font-semibold text-xs transition-colors cursor-pointer shrink-0"
+                        >
+                          {t.reportIssue}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {downloadErrors[itemHash] && (
+                    <div className="mb-3 p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                      <span className="leading-relaxed">{downloadErrors[itemHash]}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openSupportModal({
+                            category: 'bug',
+                            errorContext: `Download error for "${activeItem.song_name}" (#${itemHash}): ${downloadErrors[itemHash]}`,
+                          })
+                        }
+                        className="px-3 py-1.5 rounded-lg border border-rose-400/40 bg-rose-500/15 hover:bg-rose-500/25 text-white font-semibold text-xs transition-colors cursor-pointer shrink-0"
                       >
-                        {t.emailBtnText}
-                      </a>
+                        {t.reportIssue}
+                      </button>
                     </div>
                   )}
 

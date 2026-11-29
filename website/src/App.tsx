@@ -4,6 +4,8 @@ import { Music, ShoppingBag, Play, Youtube, Globe, ChevronDown, Instagram, Sun, 
 import { songs, Song, globalPaymentsDisabled } from './data/songs';
 import { socialPlatforms as configPlatforms, formattedTotalFollowers, formattedTotalSheets, formattedTotalCustomers, formatCustomersCount, formatFollowersCount } from './data/siteConfig';
 import PaddleModal from './components/PaddleModal';
+import SupportModal from './components/SupportModal';
+import { onOpenSupportModal, openSupportModal, SupportTriggerPayload } from './lib/supportTrigger';
 import { MeloLogo } from './components/MeloLogo';
 import Impressum from './pages/Impressum';
 import Datenschutz from './pages/Datenschutz';
@@ -89,6 +91,7 @@ const translations = {
     statsCustomers: 'Customers',
     copyright: 'All rights reserved.',
     imprint: 'Imprint',
+    supportLabel: 'Support',
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
     refunds: 'Refund Policy',
@@ -108,6 +111,7 @@ const translations = {
     formatFullCondensed: 'Full Arr.',
     suggestions: 'Suggestions',
     taglineSubtitle: 'Arranged by ear. Played by you.',
+    footerBio: 'Playing piano by ear since I was 8 — every sheet, MIDI & tutorial here is recorded and crafted by hand.',
     navSheets: 'Sheets',
     navSuggestions: 'Suggestions',
     navSuggestionsShort: 'Suggestions',
@@ -156,6 +160,7 @@ const translations = {
     statsCustomers: 'Kunden',
     copyright: 'Alle Rechte vorbehalten.',
     imprint: 'Impressum',
+    supportLabel: 'Support',
     privacy: 'Datenschutz',
     terms: 'Nutzungsbedingungen',
     refunds: 'Erstattungsrichtlinie',
@@ -175,6 +180,7 @@ const translations = {
     formatFullCondensed: 'Komplett',
     suggestions: 'Vorschläge',
     taglineSubtitle: 'Arranged by ear. Played by you.',
+    footerBio: 'Ich spiele Klavier nach Gehör, seit ich 8 bin – jedes Notenblatt, MIDI und Tutorial entsteht hier in Handarbeit.',
     navSheets: 'Noten',
     navSuggestions: 'Wunschliste',
     navSuggestionsShort: 'Wünsche',
@@ -223,6 +229,7 @@ const translations = {
     statsCustomers: 'Clients',
     copyright: 'Tous droits réservés.',
     imprint: 'Mentions légales',
+    supportLabel: 'Support',
     privacy: 'Politique de confidentialité',
     terms: 'Conditions d\'utilisation',
     refunds: 'Politique de remboursement',
@@ -242,6 +249,7 @@ const translations = {
     formatFullCondensed: 'Arr. complet',
     suggestions: 'Suggestions',
     taglineSubtitle: 'Arranged by ear. Played by you.',
+    footerBio: 'Je joue du piano d’oreille depuis mes 8 ans – chaque partition, MIDI et tutoriel est enregistré à la main.',
     navSheets: 'Partitions',
     navSuggestions: 'Suggestions',
     navSuggestionsShort: 'Suggestions',
@@ -290,6 +298,7 @@ const translations = {
     statsCustomers: 'Clientes',
     copyright: 'Todos los derechos reservados.',
     imprint: 'Aviso legal',
+    supportLabel: 'Soporte',
     privacy: 'Política de privacidad',
     terms: 'Condiciones de servicio',
     refunds: 'Política de reembolso',
@@ -309,6 +318,7 @@ const translations = {
     formatFullCondensed: 'Arr. compl.',
     suggestions: 'Sugerencias',
     taglineSubtitle: 'Arranged by ear. Played by you.',
+    footerBio: 'Toco el piano de oído desde los 8 años — cada partitura, MIDI y tutorial está grabado a mano.',
     navSheets: 'Partituras',
     navSuggestions: 'Sugerencias',
     navSuggestionsShort: 'Ideas',
@@ -357,6 +367,7 @@ const translations = {
     statsCustomers: 'Clienti',
     copyright: 'Tutti i diritti riservati.',
     imprint: 'Note legali',
+    supportLabel: 'Supporto',
     privacy: 'Informativa sulla privacy',
     terms: 'Termini di servizio',
     refunds: 'Politica di rimborso',
@@ -376,6 +387,7 @@ const translations = {
     formatFullCondensed: 'Arr. compl.',
     suggestions: 'Suggerimenti',
     taglineSubtitle: 'Arranged by ear. Played by you.',
+    footerBio: 'Suono il pianoforte ad orecchio da quando avevo 8 anni — ogni spartito, MIDI e tutorial è registrato a mano.',
     navSheets: 'Spartiti',
     navSuggestions: 'Suggerimenti',
     navSuggestionsShort: 'Idee',
@@ -1007,6 +1019,17 @@ function App() {
   const [isKofiModalOpen, setIsKofiModalOpen] = useState(false);
   const [modalInitialDifficulty, setModalInitialDifficulty] = useState<'Original' | 'Easy' | undefined>(undefined);
 
+  // Support & Contextual Bug Modal State
+  const [supportModalOpen, setSupportModalOpen] = useState(false);
+  const [supportPayload, setSupportPayload] = useState<SupportTriggerPayload>({});
+
+  useEffect(() => {
+    return onOpenSupportModal((payload) => {
+      setSupportPayload(payload);
+      setSupportModalOpen(true);
+    });
+  }, []);
+
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState('All');
@@ -1083,7 +1106,13 @@ function App() {
         : null;
       const rawSongSlug = params.get('song') || pathSlug;
       if (rawSongSlug) {
-        const toSlug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        const toSlug = (text: string) =>
+          text
+            .normalize('NFKD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/(^-|-$)/g, '');
         let versionParam = params.get('version')?.toLowerCase() || null;
         
         let songSlug = rawSongSlug.toLowerCase();
@@ -1822,6 +1851,9 @@ function App() {
                 <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                   {t.taglineSubtitle}
                 </span>
+                <p className="text-xs text-gray-500 dark:text-gray-400/90 max-w-md text-center sm:text-left leading-relaxed mt-0.5">
+                  {t.footerBio}
+                </p>
               </div>
             </div>
 
@@ -1838,6 +1870,13 @@ function App() {
                 >
                   {t.imprint}
                 </a>
+                <button
+                  type="button"
+                  onClick={() => openSupportModal({ category: 'support' })}
+                  className="link-underline text-gray-500 dark:text-gray-400 hover:text-neon-cyan transition-colors text-sm cursor-pointer"
+                >
+                  {t.supportLabel}
+                </button>
                 <a 
                   href="/privacy" 
                   onClick={(e) => { e.preventDefault(); navigate('/privacy'); }}
@@ -1871,10 +1910,17 @@ function App() {
           isOpen={isKofiModalOpen}
           onClose={() => {
             setIsKofiModalOpen(false);
+            setSelectedSong(null);
             const url = new URL(window.location.href);
             url.searchParams.delete('song');
             url.searchParams.delete('version');
-            window.history.replaceState(null, '', url.pathname + url.search);
+            const normPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
+            if (normPath.startsWith('/sheets/')) {
+              window.history.replaceState(null, '', '/sheets' + url.search);
+              setCurrentPath('/sheets');
+            } else {
+              window.history.replaceState(null, '', url.pathname + url.search);
+            }
           }}
           songId={selectedSong.id}
           stripePriceId={selectedSong.stripePriceId}
@@ -1898,6 +1944,18 @@ function App() {
           easyPdfPages={selectedSong.easyPdfPages}
         />
       )}
+
+      {/* Support & Contextual Bug Modal */}
+      <SupportModal
+        isOpen={supportModalOpen}
+        onClose={() => setSupportModalOpen(false)}
+        language={language}
+        initialCategory={supportPayload.category}
+        initialErrorContext={supportPayload.errorContext}
+        initialEmail={supportPayload.email}
+        initialPageUrl={supportPayload.pageUrl}
+        initialMessage={supportPayload.message}
+      />
 
       {/* Elegant Cyberpunk Toast Notification */}
       {toast && (
