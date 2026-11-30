@@ -341,7 +341,7 @@ export default function Suggestions({ onBack, language, showToast, onSelectSong 
       alreadyPublished: 'Dieser Song ist bereits auf meloscribe verfügbar!',
       alreadyPublishedMsg: 'Gute Nachricht! "{title}" ist bereits auf meloscribe verfügbar.',
       viewSheetMusic: 'Noten ansehen',
-      completedStripTitle: 'Von euch gewünscht – von mir arrangiert',
+      completedStripTitle: 'Von euch gewünscht, von mir arrangiert',
       requestsTab: 'Offene Wünsche',
       completedTab: 'Bereits arrangiert',
       availableInCatalog: 'Im Noten-Katalog',

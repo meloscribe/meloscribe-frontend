@@ -166,9 +166,9 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
   if (lang === 'de') {
     return {
       title: 'Mein Klavier- & Audio-Equipment',
-      subtitle: 'Genau das Digitalpiano-, Audio- und Software-Setup, mit dem ich zu Hause nach Gehör spiele, übe und aufnehme – plus eine einfache PC- und MIDI-Alternative für kleineres Budget.',
+      subtitle: 'Genau das Digitalpiano-, Audio- und Software-Setup, mit dem ich zu Hause nach Gehör spiele, übe und aufnehme, plus eine einfache PC- und MIDI-Alternative für kleineres Budget.',
       disclosure:
-        'Werbung / Transparenz: Einige Links auf dieser Seite sind Affiliate-Links. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen – für dich entstehen keine Mehrkosten. Eingestellte Geräte verlinken auf den aktuellen Nachfolger.',
+        'Werbung / Transparenz: Einige Links auf dieser Seite sind Affiliate-Links. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Für dich entstehen keine Mehrkosten; eingestellte Geräte verlinken auf den aktuellen Nachfolger.',
       modeFull: 'Mein Full Setup (Digitalpiano)',
       modeBudget: 'Budget PC / MIDI Setup',
       bestForPc: 'Ideal am PC',
@@ -179,7 +179,7 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
       keysightPriceLabel: c.keysightPriceEu,
       acousticCategory: 'Akustik-Klavier',
       acousticTitle: 'Akustisches Klavier (Kleinanzeigen-Tipp)',
-      acousticIntro: `Ein gutes neues Klavier kostet im Laden schnell ${c.newRetailEu}. Für echtes Spielgefühl und Gehörbildung schlägt nichts echte Hämmer – auf Kleinanzeigen verschenken Familien regelmäßig brauchbare Klaviere gegen Abholung. Wenn du ehrlich mit ${c.rangeAllInEu} Nebenkosten (Check, Transport & Stimmung) rechnest, bekommst du ein echtes Klavier für einen Bruchteil des Neupreises:`,
+      acousticIntro: `Ein gutes neues Klavier kostet im Laden schnell ${c.newRetailEu}. Für echtes Spielgefühl und Gehörbildung schlägt nichts echte Hämmer, und auf Kleinanzeigen verschenken Familien regelmäßig brauchbare Klaviere gegen Abholung. Wenn du ehrlich mit ${c.rangeAllInEu} Nebenkosten (Check, Transport & Stimmung) rechnest, bekommst du ein echtes Klavier für einen Bruchteil des Neupreises:`,
       acousticSteps: [
         {
           title: '1. Vor Ort jede Taste anspielen',
@@ -191,7 +191,7 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
         },
         {
           title: `3. Transport sauber planen (${c.transportRangeEu})`,
-          desc: `Erst wenn der Stimmer grünes Licht gibt: ${c.freeZeroEu} mit eigenem Anhänger und starken Helfern samt Tragegurten – sonst ${c.moversRangeEu} für einen Klaviertransport.`,
+          desc: `Erst wenn der Stimmer grünes Licht gibt: ${c.freeZeroEu} mit eigenem Anhänger und starken Helfern samt Tragegurten, sonst ${c.moversRangeEu} für einen Klaviertransport.`,
         },
       ],
       softwareCategory: 'Software & VSTs',
@@ -225,7 +225,7 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
       keysightPriceLabel: c.keysightPriceEu,
       acousticCategory: 'Piano acoustique',
       acousticTitle: 'Piano droit acoustique (Astuce Leboncoin)',
-      acousticIntro: `Un bon piano droit neuf monte vite à ${c.newRetailEu}. Pour le toucher et l'oreille, rien ne remplace de vrais marteaux – sur Leboncoin, des familles donnent régulièrement de bons pianos juste pour faire de la place. En comptant ${c.rangeAllInEu} tout compris (vérification, transport, accord), tu repars avec un vrai acoustique pour une fraction du neuf :`,
+      acousticIntro: `Un bon piano droit neuf monte vite à ${c.newRetailEu}. Pour le toucher et l'oreille, rien ne remplace de vrais marteaux : sur Leboncoin, des familles donnent régulièrement de bons pianos juste pour faire de la place. En comptant ${c.rangeAllInEu} tout compris (vérification, transport, accord), tu repars avec un vrai acoustique pour une fraction du neuf :`,
       acousticSteps: [
         {
           title: '1. Essayer chaque touche sur place',

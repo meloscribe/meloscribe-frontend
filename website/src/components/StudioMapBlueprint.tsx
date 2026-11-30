@@ -482,7 +482,7 @@ export default function StudioMapBlueprint({
           <g
             role="button"
             tabIndex={0}
-            aria-label={`${labels.earmaster.title} — ${labels.earmaster.subtitle}`}
+            aria-label={`${labels.earmaster.title}: ${labels.earmaster.subtitle}`}
             data-map-node="earmaster"
             onMouseDown={preventFocusFlash}
             onClick={() => onSelectNode('earmaster')}

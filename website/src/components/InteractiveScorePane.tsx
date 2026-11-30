@@ -901,7 +901,7 @@ export default function InteractiveScorePane({
     };
   }, [clearActiveNoteColors]);
 
-  // Compute subtle Cyan loop measure overlay rectangles
+  // Compute persistent subtle Cyan overlay rectangles for active A-B loop measures
   const loopHighlightBoxes = useMemo(() => {
     void scoreRenderVersion;
     if (loopA === null || loopB === null || loopB <= loopA + 0.1 || !hitBoxesRef.current.length) {
@@ -917,15 +917,19 @@ export default function InteractiveScorePane({
     const bBeat = timeSecToBeat(tempoMap, bAudio);
 
     const { x: offX, y: offY } = svgOffsetRef.current;
-    return hitBoxesRef.current
+    const matched = hitBoxesRef.current
       .filter((box) => box.startBeat < bBeat - 0.05 && box.startBeat + box.durationBeats > aBeat + 0.05)
-      .map((box) => ({
-        key: box.measureIndex,
-        left: offX + box.x,
-        top: offY + box.y - 4,
-        width: box.width,
-        height: box.height + 8,
-      }));
+      .sort((a, b) => a.measureIndex - b.measureIndex);
+
+    return matched.map((box, idx) => ({
+      key: box.measureIndex,
+      left: offX + box.x,
+      top: offY + box.y - 4,
+      width: box.width,
+      height: box.height + 8,
+      isFirst: idx === 0,
+      isLast: idx === matched.length - 1,
+    }));
   }, [loopA, loopB, syncData, activeSource, normalDuration, slowDuration, scoreRenderVersion]);
 
   const dragPreviewBoxes = useMemo(() => {
@@ -1683,27 +1687,46 @@ export default function InteractiveScorePane({
             }`}
             style={{ contain: 'layout style' }}
           >
-            {/* Subtle Cyan Active A-B Loop Measure Highlight */}
-            {loopHighlightBoxes.map((box) => (
-              <div
-                key={box.key}
-                className="pointer-events-none absolute rounded-[3px] transition-opacity duration-200"
-                style={{
-                  left: `${box.left}px`,
-                  top: `${box.top}px`,
-                  width: `${box.width}px`,
-                  height: `${box.height}px`,
-                  backgroundColor: 'rgba(0, 245, 255, 0.06)',
-                  border: '1px solid rgba(0, 245, 255, 0.16)',
-                }}
-              />
-            ))}
+            {/* Persistent Subtle Cyan Active A-B Loop Measure Highlight (above OSMD SVG canvas, below playhead) */}
+            {dragPreviewBoxes.length === 0 &&
+              loopHighlightBoxes.map((box) => {
+                const topBottomBorder =
+                  scoreTheme === 'dark'
+                    ? '1px solid rgba(34, 211, 238, 0.30)'
+                    : '1px solid rgba(8, 145, 178, 0.30)';
+                const endEdgeColor = scoreTheme === 'dark' ? '#00f5ff' : '#06b6d4';
+                return (
+                  <div
+                    key={`active-loop-${box.key}`}
+                    data-active-loop-highlight="true"
+                    className="pointer-events-none absolute z-10 transition-opacity duration-200"
+                    style={{
+                      left: `${box.left}px`,
+                      top: `${box.top}px`,
+                      width: `${box.width}px`,
+                      height: `${box.height}px`,
+                      backgroundColor:
+                        scoreTheme === 'dark'
+                          ? 'rgba(34, 211, 238, 0.13)'
+                          : 'rgba(6, 182, 212, 0.14)',
+                      borderTop: topBottomBorder,
+                      borderBottom: topBottomBorder,
+                      borderLeft: box.isFirst ? `2.5px solid ${endEdgeColor}` : 'none',
+                      borderRight: box.isLast ? `2.5px solid ${endEdgeColor}` : 'none',
+                      borderTopLeftRadius: box.isFirst ? '4px' : '0px',
+                      borderBottomLeftRadius: box.isFirst ? '4px' : '0px',
+                      borderTopRightRadius: box.isLast ? '4px' : '0px',
+                      borderBottomRightRadius: box.isLast ? '4px' : '0px',
+                    }}
+                  />
+                );
+              })}
 
             {/* Interactive Drag-Select Measure Loop Preview */}
             {dragPreviewBoxes.map((box, idx) => (
               <div
                 key={`drag-${box.key}`}
-                className="pointer-events-none absolute rounded-[3px] z-10"
+                className="pointer-events-none absolute rounded-[3px] z-[15]"
                 style={{
                   left: `${box.left}px`,
                   top: `${box.top}px`,

@@ -26,7 +26,7 @@ const translations = {
     contactSupport: 'Contact Support',
     failedTitle: 'Payment Not Completed',
     failedSubtitle:
-      'Your payment could not be verified or was canceled. No worries — you were not charged if the payment failed.',
+      'Your payment could not be verified or was canceled. No worries, you were not charged if the payment failed.',
     failedError: 'Payment failed or was canceled. Please return to the catalog and try again.',
     packageReady: 'Your package is ready',
     downloadZip: 'Download Sheet Package (.zip)',
@@ -37,7 +37,7 @@ const translations = {
   de: {
     verifyingTitle: 'Zahlung wird geprüft...',
     verifyingSubtitle:
-      'Einen kleinen Moment bitte — wir bestätigen deine Zahlung und bereiten deine Noten & das Practice Studio vor.',
+      'Einen kleinen Moment bitte. Wir bestätigen deine Zahlung und bereiten deine Noten & das Practice Studio vor.',
     title: 'Zahlung erfolgreich!',
     subtitle:
       'Vielen Dank für deine Unterstützung! Dein Lernpaket mit Noten (PDF), MIDIs und Videos ist jetzt bereit.',

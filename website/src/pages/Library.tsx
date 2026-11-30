@@ -25,12 +25,12 @@ const translations = {
     pageTitle: 'My Library',
     loginTitle: 'Your Sheet Music Library',
     loginSubtitle:
-      'Enter the email you used at checkout to access all your sheets and the Practice Studio — no password needed.',
+      'Enter the email you used at checkout to access all your sheets and the Practice Studio, no password needed.',
     emailPlaceholder: 'you@example.com',
     sendMagicLink: 'Send Magic Link',
     sending: 'Sending...',
     sentMessage:
-      'Check your inbox — if you have purchased sheets with this email, your 1-click access link is on the way.',
+      'Check your inbox. If you have purchased sheets with this email, your 1-click access link is on the way.',
     sendAnother: 'Use a different email',
     loadingLibrary: 'Loading your sheet music library...',
     songCountOne: '1 arrangement',
@@ -56,12 +56,12 @@ const translations = {
     pageTitle: 'Meine Bibliothek',
     loginTitle: 'Deine Noten-Bibliothek',
     loginSubtitle:
-      'Gib die E-Mail-Adresse von deinem Kauf ein, um alle deine Noten und das Practice Studio zu öffnen — ganz ohne Passwort.',
+      'Gib die E-Mail-Adresse von deinem Kauf ein, um alle deine Noten und das Practice Studio ganz ohne Passwort zu öffnen.',
     emailPlaceholder: 'deine@email.de',
     sendMagicLink: 'Magic Link senden',
     sending: 'Sende...',
     sentMessage:
-      'Prüfe dein Postfach — falls zu dieser E-Mail-Adresse Noten gekauft wurden, ist dein 1-Klick-Zugangslink unterwegs.',
+      'Prüfe dein Postfach. Falls zu dieser E-Mail-Adresse Noten gekauft wurden, ist dein 1-Klick-Zugangslink unterwegs.',
     sendAnother: 'Andere E-Mail-Adresse eingeben',
     loadingLibrary: 'Lade deine Noten-Bibliothek...',
     songCountOne: '1 Arrangement',
@@ -87,12 +87,12 @@ const translations = {
     pageTitle: 'Ma Bibliothèque',
     loginTitle: 'Votre Bibliothèque Musicale',
     loginSubtitle:
-      'Entrez l’e-mail utilisé lors de votre achat pour accéder à toutes vos partitions et au Practice Studio — sans mot de passe.',
+      'Entrez l’e-mail utilisé lors de votre achat pour accéder à toutes vos partitions et au Practice Studio, sans mot de passe.',
     emailPlaceholder: 'vous@exemple.com',
     sendMagicLink: 'Envoyer le lien magique',
     sending: 'Envoi...',
     sentMessage:
-      'Vérifiez votre boîte de réception — si vous avez acheté des partitions avec cet e-mail, votre lien d’accès en 1 clic est en route.',
+      'Vérifiez votre boîte de réception. Si vous avez acheté des partitions avec cet e-mail, votre lien d’accès en 1 clic est en route.',
     sendAnother: 'Utiliser un autre e-mail',
     loadingLibrary: 'Chargement de votre bibliothèque...',
     songCountOne: '1 arrangement',
@@ -118,12 +118,12 @@ const translations = {
     pageTitle: 'Mi Biblioteca',
     loginTitle: 'Tu Biblioteca de Partituras',
     loginSubtitle:
-      'Introduce el correo usado en tu compra para acceder a todas tus partituras y al Practice Studio — sin contraseña.',
+      'Introduce el correo usado en tu compra para acceder a todas tus partituras y al Practice Studio, sin contraseña.',
     emailPlaceholder: 'tu@ejemplo.com',
     sendMagicLink: 'Enviar Magic Link',
     sending: 'Enviando...',
     sentMessage:
-      'Revisa tu correo — si compraste partituras con esta dirección, tu enlace de acceso en 1 clic ya está en camino.',
+      'Revisa tu correo. Si compraste partituras con esta dirección, tu enlace de acceso en 1 clic ya está en camino.',
     sendAnother: 'Usar otro correo',
     loadingLibrary: 'Cargando tu biblioteca de partituras...',
     songCountOne: '1 arreglo',
@@ -149,12 +149,12 @@ const translations = {
     pageTitle: 'La mia libreria',
     loginTitle: 'La tua Libreria di Spartiti',
     loginSubtitle:
-      'Inserisci l’email usata al momento dell’acquisto per accedere a tutti i tuoi spartiti e al Practice Studio — senza password.',
+      'Inserisci l’email usata al momento dell’acquisto per accedere a tutti i tuoi spartiti e al Practice Studio, senza password.',
     emailPlaceholder: 'tu@esempio.com',
     sendMagicLink: 'Invia Magic Link',
     sending: 'Invio...',
     sentMessage:
-      'Controlla la tua casella di posta — se hai acquistato spartiti con questa email, il tuo link di accesso con 1 clic è in arrivo.',
+      'Controlla la tua casella di posta. Se hai acquistato spartiti con questa email, il tuo link di accesso con 1 clic è in arrivo.',
     sendAnother: 'Usa un’altra email',
     loadingLibrary: 'Caricamento della tua libreria...',
     songCountOne: '1 arrangiamento',

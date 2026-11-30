@@ -100,7 +100,7 @@ const translations = {
     searchPlaceholder: 'Search songs or artists...',
     difficulty: 'Difficulty:',
     missingSongTitle: 'Missing a song you want to play?',
-    missingSongDesc: "Whether it's an arrangement from one of my videos or a brand-new piece you'd love to learn—submit it below and I'll prioritize arranging and uploading it next.",
+    missingSongDesc: "Whether it's an arrangement from one of my videos or a brand-new piece you'd love to learn, submit it below and I'll prioritize arranging and uploading it next.",
     suggestSongBtn: 'Suggest Song',
     switchLight: 'Switch to Light Mode',
     switchDark: 'Switch to Dark Mode',
@@ -115,8 +115,8 @@ const translations = {
     navSheets: 'Sheets',
     navSuggestions: 'Suggestions',
     navSuggestionsShort: 'Suggestions',
-    navStudio: 'Gear',
-    navStudioShort: 'Gear',
+    navStudio: 'Setup',
+    navStudioShort: 'Setup',
     navLibrary: 'My Library',
     navLibraryShort: 'Library',
     muteAudio: 'Mute Audio Preview',
@@ -169,7 +169,7 @@ const translations = {
     searchPlaceholder: 'Suche nach Liedern oder Künstlern...',
     difficulty: 'Schwierigkeit:',
     missingSongTitle: 'Fehlt dir ein bestimmter Song?',
-    missingSongDesc: 'Egal ob ein Arrangement aus meinen Videos oder ein komplett neuer Wunschsong – schlag ihn unten vor und ich priorisiere ihn für die nächsten Uploads.',
+    missingSongDesc: 'Egal ob ein Arrangement aus meinen Videos oder ein komplett neuer Wunschsong, schlag ihn unten vor und ich priorisiere ihn für die nächsten Uploads.',
     suggestSongBtn: 'Song vorschlagen',
     switchLight: 'In den hellen Modus wechseln',
     switchDark: 'In den dunklen Modus wechseln',
@@ -184,8 +184,8 @@ const translations = {
     navSheets: 'Noten',
     navSuggestions: 'Wunschliste',
     navSuggestionsShort: 'Wünsche',
-    navStudio: 'Equipment',
-    navStudioShort: 'Equipment',
+    navStudio: 'Setup',
+    navStudioShort: 'Setup',
     navLibrary: 'Meine Bibliothek',
     navLibraryShort: 'Bibliothek',
     muteAudio: 'Audio-Vorschau stummschalten',
@@ -253,8 +253,8 @@ const translations = {
     navSheets: 'Partitions',
     navSuggestions: 'Suggestions',
     navSuggestionsShort: 'Suggestions',
-    navStudio: 'Matériel',
-    navStudioShort: 'Matériel',
+    navStudio: 'Setup',
+    navStudioShort: 'Setup',
     navLibrary: 'Ma Bibliothèque',
     navLibraryShort: 'Bibliothèque',
     muteAudio: 'Couper l\'aperçu audio',
@@ -322,8 +322,8 @@ const translations = {
     navSheets: 'Partituras',
     navSuggestions: 'Sugerencias',
     navSuggestionsShort: 'Ideas',
-    navStudio: 'Equipo',
-    navStudioShort: 'Equipo',
+    navStudio: 'Setup',
+    navStudioShort: 'Setup',
     navLibrary: 'Mi Biblioteca',
     navLibraryShort: 'Biblioteca',
     muteAudio: 'Silenciar vista previa de audio',
@@ -391,8 +391,8 @@ const translations = {
     navSheets: 'Spartiti',
     navSuggestions: 'Suggerimenti',
     navSuggestionsShort: 'Idee',
-    navStudio: 'Attrezzatura',
-    navStudioShort: 'Gear',
+    navStudio: 'Setup',
+    navStudioShort: 'Setup',
     navLibrary: 'La mia libreria',
     navLibraryShort: 'Libreria',
     muteAudio: 'Disattiva l\'anteprima audio',
@@ -1145,15 +1145,15 @@ function App() {
   // Dynamically update document title for browser tabs
   useEffect(() => {
     if (selectedSong) {
-      document.title = `${selectedSong.title} — meloscribe`;
+      document.title = `${selectedSong.title} | meloscribe`;
     } else if (currentPath.replace(/\/+$/, '') === '/library') {
-      document.title = 'My Library — meloscribe';
+      document.title = 'My Library | meloscribe';
     } else if (isGearPath(currentPath)) {
-      document.title = 'My Piano & Audio Gear — meloscribe';
+      document.title = 'My Piano & Audio Setup | meloscribe';
     } else if (isSheetsPath(currentPath)) {
-      document.title = 'Sheet Music Catalog — meloscribe';
+      document.title = 'Sheet Music Catalog | meloscribe';
     } else if (currentPath === '/suggestions') {
-      document.title = 'Song Suggestions — meloscribe';
+      document.title = 'Song Suggestions | meloscribe';
     } else {
       document.title = 'meloscribe';
     }
@@ -1251,16 +1251,16 @@ function App() {
                   <span className="hidden sm:inline">{t.navLibrary || 'My Library'}</span>
                 </a>
                 <a 
-                  href="/studio" 
-                  onClick={(e) => { e.preventDefault(); navigate('/studio'); }}
+                  href="/setup" 
+                  onClick={(e) => { e.preventDefault(); navigate('/setup'); }}
                   className={`text-[10.5px] min-[390px]:text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-300 ${
                     isGearPath(currentPath)
                       ? 'text-neon-cyan'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
-                  <span className="sm:hidden">{t.navStudioShort || t.navStudio || 'Gear'}</span>
-                  <span className="hidden sm:inline">{t.navStudio || 'Gear'}</span>
+                  <span className="sm:hidden">{t.navStudioShort || t.navStudio || 'Setup'}</span>
+                  <span className="hidden sm:inline">{t.navStudio || 'Setup'}</span>
                 </a>
               </nav>
             </div>

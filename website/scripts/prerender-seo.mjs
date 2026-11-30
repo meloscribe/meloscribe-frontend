@@ -74,7 +74,7 @@ let renderedCount = 0;
 
 for (const song of visibleSongs) {
   const canonicalUrl = `${BASE_URL}/sheets/${song.slug}`;
-  const pageTitle = `${song.title} – ${song.artist} | Piano Sheet Music (PDF & MIDI) | meloscribe`;
+  const pageTitle = `${song.title} - ${song.artist} | Piano Sheet Music (PDF & MIDI) | meloscribe`;
   const difficultyLabel = song.difficulty || 'Original';
   const pageDesc = `PDF Sheet Music, expressive live-recorded MIDI & practice tutorial for ${song.title} by ${song.artist} (${difficultyLabel}).`;
 
@@ -122,7 +122,7 @@ for (const song of visibleSongs) {
   // Semantic initial HTML fallback inside <div id="root"> (cleanly replaced on React mount)
   const fallbackHtml =
     `<div id="root"><main data-seo-fallback="true" style="max-width:760px;margin:48px auto;padding:24px;color:#e4e4e7;font-family:system-ui,-apple-system,sans-serif;">` +
-    `<h1 style="font-size:28px;font-weight:700;margin:0 0 10px 0;">${escapeHtml(song.title)} – ${escapeHtml(song.artist)} Piano Sheet Music</h1>` +
+    `<h1 style="font-size:28px;font-weight:700;margin:0 0 10px 0;">${escapeHtml(song.title)} - ${escapeHtml(song.artist)} Piano Sheet Music</h1>` +
     `<p style="font-size:15px;color:#a1a1aa;margin:0 0 12px 0;">Difficulty: ${escapeHtml(difficultyLabel)} &bull; Instant PDF Sheet Music, Live-Recorded MIDI &amp; Practice Tutorial</p>` +
     `<p style="font-size:15px;line-height:1.6;color:#d4d4d8;margin:0;">${escapeHtml(pageDesc)}</p>` +
     `</main></div>`;

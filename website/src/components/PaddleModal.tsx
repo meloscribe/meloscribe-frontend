@@ -88,7 +88,7 @@ const translations = {
     encrypted: 'Payments are securely processed by Stripe. Instant download access after checkout.',
     secureSsl: 'Secure SSL Connection',
     merchantOfRecord: 'Payments processed by Stripe',
-    videoSegment: 'Preview Clip (Note: This is only a 60-second preview clip – the full purchase contains the complete arrangement)',
+    videoSegment: 'Preview Clip (Note: This is only a 60-second preview clip. The full purchase contains the complete arrangement)',
     
     // New translations
     fullArrangementTitle: 'Full Arrangement',
@@ -127,7 +127,7 @@ const translations = {
     redirectingStripe: 'Opening secure checkout...',
     checkoutSubtext: 'All files will be available for instant download immediately after payment.',
     easyTitle: 'Simplified Version (Easy)',
-    easyDesc: 'Specially arranged for beginners – easy to learn, yet sounds excellent.',
+    easyDesc: 'Specially arranged for beginners: easy to learn, yet sounds excellent.',
     pdfCondensedTitle: 'Sheet music (PDF)',
     pdfCondensedDesc: 'Precise piano sheets of the song section as shown in the video.',
     midiCondensedTitle: 'MIDI Files (Normal + Slow)',
@@ -199,7 +199,7 @@ const translations = {
     encrypted: 'Zahlungsabwicklung erfolgt verschlüsselt über Stripe. Sofortiger Download-Zugriff nach Kaufabschluss.',
     secureSsl: 'Sichere SSL-Verbindung',
     merchantOfRecord: 'Zahlungsabwicklung durch Stripe',
-    videoSegment: 'Ausschnitt-Vorschau (Hinweis: Dies ist nur ein 60-Sekunden-Ausschnitt – die Vollversion enthält das komplette Arrangement)',
+    videoSegment: 'Ausschnitt-Vorschau (Hinweis: Dies ist nur ein 60-Sekunden-Ausschnitt. Die Vollversion enthält das komplette Arrangement)',
     
     // New translations
     fullArrangementTitle: 'Vollständiges Arrangement',
@@ -238,7 +238,7 @@ const translations = {
     redirectingStripe: 'Öffne sicheren Checkout...',
     checkoutSubtext: 'Alle Dateien stehen direkt nach der Zahlung zum sofortigen Download bereit.',
     easyTitle: 'Vereinfachte Version (Easy)',
-    easyDesc: 'Speziell für Anfänger arrangiert – leicht zu lernen, klingt trotzdem hervorragend.',
+    easyDesc: 'Speziell für Anfänger arrangiert: leicht zu lernen, klingt trotzdem hervorragend.',
     pdfCondensedTitle: 'Klaviernoten (PDF)',
     pdfCondensedDesc: 'Präzise Klaviernoten des Song-Ausschnitts wie im Video.',
     midiCondensedTitle: 'MIDI-Dateien (Normal + Langsam)',
@@ -310,7 +310,7 @@ const translations = {
     encrypted: 'Les paiements sont traités de manière sécurisée par Stripe. Accès instantané au téléchargement après l\'achat.',
     secureSsl: 'Connexion SSL sécurisée',
     merchantOfRecord: 'Paiements traités par Stripe',
-    videoSegment: 'Aperçu (Note : Ceci est seulement un extrait de 60 secondes – l\'arrangement complet est inclus après l\'achat)',
+    videoSegment: 'Aperçu (Note : Ceci est seulement un extrait de 60 secondes. L\'arrangement complet est inclus après l\'achat)',
     
     // New translations
     fullArrangementTitle: 'Arrangement Complet',
@@ -349,7 +349,7 @@ const translations = {
     redirectingStripe: 'Redirection vers le paiement sécurisé...',
     checkoutSubtext: 'Tous les fichiers seront disponibles en téléchargement instantané immédiatement après le paiement.',
     easyTitle: 'Version Simplifiée (Easy)',
-    easyDesc: 'Spécialement arrangé pour les débutants – facile à apprendre, tout en restant excellent.',
+    easyDesc: 'Spécialement arrangé pour les débutants : facile à apprendre, tout en restant excellent.',
     pdfCondensedTitle: 'Partitions de piano (PDF)',
     pdfCondensedDesc: 'Partitions de piano précises de la section de la chanson comme indiqué dans la vidéo.',
     midiCondensedTitle: 'Fichiers MIDI (Normal + Lent)',
@@ -421,7 +421,7 @@ const translations = {
     encrypted: 'Los pagos se procesan de forma segura a través de Stripe. Acceso de descarga instantánea tras la compra.',
     secureSsl: 'Conexión SSL segura',
     merchantOfRecord: 'Pagos procesados por Stripe',
-    videoSegment: 'Vista previa (Nota: Esto es solo un fragmento de 60 segundos – la compra incluye el arreglo completo)',
+    videoSegment: 'Vista previa (Nota: Esto es solo un fragmento de 60 segundos. La compra incluye el arreglo completo)',
     
     // New translations
     fullArrangementTitle: 'Arreglo Completo',
@@ -532,7 +532,7 @@ const translations = {
     encrypted: 'I pagamenti sono elaborati in modo sicuro da Stripe. Accesso immediato al download dopo l\'acquisto.',
     secureSsl: 'Connessione SSL sicura',
     merchantOfRecord: 'Pagamenti elaborati da Stripe',
-    videoSegment: 'Anteprima (Nota: Questo è solo un estratto di 60 secondi – l\'acquisto include l\'arrangiamento completo)',
+    videoSegment: 'Anteprima (Nota: Questo è solo un estratto di 60 secondi. L\'acquisto include l\'arrangiamento completo)',
     
     // New translations
     fullArrangementTitle: 'Arrangiamento Completo',

@@ -19,7 +19,7 @@
       "title": "Casio Privia PX-870",
       "note": {
         "en": "I play and write my sheets on a Casio AP-470, which isn't sold new anymore. The Privia PX-870 has the exact same weighted keys, sound engine, and speaker power, just in a slimmer cabinet for the same price.",
-        "de": "Ich spiele und schreibe meine Noten auf einem Casio AP-470, das es neu nicht mehr gibt. Das Privia PX-870 hat dieselbe gewichtete Tastatur, Klangerzeugung und Lautsprecher – nur schmaler gebaut für denselben Preis.",
+        "de": "Ich spiele und schreibe meine Noten auf einem Casio AP-470, das es neu nicht mehr gibt. Das Privia PX-870 hat dieselbe gewichtete Tastatur, Klangerzeugung und Lautsprecher, nur schmaler gebaut für denselben Preis.",
         "fr": "Je joue et j'écris mes partitions sur un Casio AP-470, qui n'est plus fabriqué. Le Privia PX-870 garde le même toucher lourd, le même moteur sonore et les mêmes haut-parleurs, dans un meuble plus compact.",
         "es": "Toco y escribo mis arreglos en un Casio AP-470, que ya no se fabrica. El Privia PX-870 lleva exactamente las mismas teclas contrapesadas, el mismo sonido y los mismos altavoces en un mueble más compacto.",
         "it": "Suono e trascrivo su un Casio AP-470, che ormai non si trova più nuovo. Il Privia PX-870 ha gli stessi tasti pesati, lo stesso suono e gli stessi altoparlanti, solo in un mobile più compatto."
@@ -49,7 +49,7 @@
       "title": "M-Audio Keystation 88 MK3",
       "note": {
         "en": "Don't need built-in speakers? If you play plugged straight into your PC with VSTs or my Practice Studio, a simple 88-key USB keyboard saves you a ton of money. Just keep in mind the keys are semi-weighted (lighter than a real piano), and grab a sustain pedal with it.",
-        "de": "Du brauchst keine eingebauten Lautsprecher? Wenn du eh direkt am PC mit VSTs oder dem Practice Studio übst, sparst du mit einem 88-Tasten-USB-Keyboard ordentlich Geld. Bedenke nur: Die Tasten sind halbgewichtet (leichter als beim echten Klavier) – und bestell direkt ein Sustain-Pedal dazu.",
+        "de": "Du brauchst keine eingebauten Lautsprecher? Wenn du eh direkt am PC mit VSTs oder dem Practice Studio übst, sparst du mit einem 88-Tasten-USB-Keyboard ordentlich Geld. Bedenke nur: Die Tasten sind halbgewichtet (leichter als beim echten Klavier), bestell am besten direkt ein Sustain-Pedal dazu.",
         "fr": "Pas besoin d'enceintes intégrées ? Si tu joues directement sur ton PC avec des VST ou mon Practice Studio, un clavier USB 88 touches simple te fait économiser gros. Sache juste que le toucher est semi-lesté (plus léger qu'un vrai piano) et qu'il te faudra une pédale de sustain.",
         "es": "¿No necesitas altavoces integrados? Si vas a tocar conectado al PC con VSTs o con mi Practice Studio, un teclado USB de 88 teclas te ahorra bastante dinero. Eso sí, sus teclas son semicontrapesadas (más blandas que un piano real) y necesitas comprar el pedal aparte.",
         "it": "Non ti servono casse integrate? Se suoni collegato al PC con i VST o con il mio Practice Studio, una tastiera USB a 88 tasti ti fa risparmiare parecchio. Tieni solo conto che i tasti sono semipesati (più leggeri di un piano vero) e va abbinato un pedale sustain."
@@ -79,7 +79,7 @@
       "title": "M-Audio SP-2 Universal Sustain Pedal",
       "note": {
         "en": "USB keyboards almost never ship with a sustain pedal, and honestly you can't play real piano pieces without one. This metal pedal feels like an acoustic upright pedal, stays put on the floor, and has a polarity switch so it works on any keyboard.",
-        "de": "Bei USB-Keyboards liegt fast nie ein Pedal dabei – ohne Sustain kannst du echte Klavierstücke aber vergessen. Dieses Metallpedal fühlt sich an wie beim richtigen Klavier, rutscht auf dem Boden nicht weg und passt dank Polaritätsschalter an jedes Keyboard.",
+        "de": "Bei USB-Keyboards liegt fast nie ein Pedal dabei. Ohne Sustain kannst du echte Klavierstücke aber vergessen. Dieses Metallpedal fühlt sich an wie beim richtigen Klavier, rutscht auf dem Boden nicht weg und passt dank Polaritätsschalter an jedes Keyboard.",
         "fr": "Les claviers USB sont presque toujours vendus sans pédale, alors qu'aucun morceau de piano ne sonne sans sustain. Celle-ci est en métal, bien lourde, ne glisse pas sur le sol et son switch de polarité la rend compatible avec n'importe quel clavier.",
         "es": "Casi ningún teclado USB trae pedal incluido, y sin sustain no puedes tocar piezas de piano de verdad. Este pedal metálico tiene el peso y tacto de un piano acústico, no se mueve del sitio y lleva selector de polaridad para cualquier teclado.",
         "it": "Le tastiere USB arrivano quasi sempre senza pedale, ma senza sustain i brani per piano non suonano proprio. Questo in metallo ha la risposta di un vero pianoforte, non scivola e grazie all'interruttore di polarità va bene su qualsiasi tastiera."
@@ -119,8 +119,8 @@
       "noteByMode": {
         "budget_midi": {
           "en": "If you only use regular PC headphones at first, you can start without one, but as soon as you want zero-latency VST playback without blocking browser audio (YouTube / Practice Studio) or want to connect studio monitors without PC ground-loop hum, a real ASIO interface is essential.",
-          "de": "Wenn du anfangs nur normale PC-Kopfhörer nutzt, geht es zur Not ohne – sobald du aber ohne Verzögerung spielen willst, ohne dass der Browser-Ton (YouTube / Practice Studio) blockiert wird, oder echte Studiomonitore ohne PC-Störgeräusche anschließen möchtest, ist ein echtes ASIO-Interface Pflicht.",
-          "fr": "Si tu joues d'abord avec un simple casque branché au PC, tu peux commencer sans – mais dès que tu veux jouer des pianos VST sans latence tout en gardant le son du navigateur (YouTube / Practice Studio) ou brancher des enceintes de studio sans bourdonnement du PC, une vraie interface ASIO devient indispensable.",
+          "de": "Wenn du anfangs nur normale PC-Kopfhörer nutzt, geht es zur Not ohne. Sobald du aber ohne Verzögerung spielen willst, ohne dass der Browser-Ton (YouTube / Practice Studio) blockiert wird, oder echte Studiomonitore ohne PC-Störgeräusche anschließen möchtest, ist ein echtes ASIO-Interface Pflicht.",
+          "fr": "Si tu joues d'abord avec un simple casque branché au PC, tu peux commencer sans. Mais dès que tu veux jouer des pianos VST sans latence tout en gardant le son du navigateur (YouTube / Practice Studio) ou brancher des enceintes de studio sans bourdonnement du PC, une vraie interface ASIO devient indispensable.",
           "es": "Si al principio solo usas auriculares normales conectados al PC, puedes empezar sin ella; pero en cuanto quieras tocar pianos VST sin latencia sin bloquear el audio del navegador (YouTube / Practice Studio) o conectar monitores de estudio sin el zumbido de masa del PC, una interfaz ASIO de verdad es imprescindible.",
           "it": "Se all'inizio usi solo delle normali cuffie sul PC puoi partire senza, ma appena vuoi suonare i piano VST senza latenza senza bloccare l'audio del browser (YouTube / Practice Studio) o collegare monitor da studio senza ronzii del PC, una vera interfaccia ASIO diventa essenziale."
         }
@@ -152,8 +152,8 @@
       "title": "PreSonus Eris E5 Pair (5.25\")",
       "note": {
         "en": "I listen, practice, and mix strictly on speakers, since I hate practicing in headphones. I use the older Eris E5 XT pair; since those were discontinued, this goes to PreSonus's current 5.25\" monitor pair.",
-        "de": "Ich übe und mische ausschließlich über Boxen – mit Kopfhörern werde ich am Klavier nicht warm. Bei mir stehen noch die älteren Eris E5 XT; weil es die nicht mehr gibt, führt der Link zum aktuellen 5,25\"-Nachfolgepaar.",
-        "fr": "Je joue et je règle mes sons uniquement sur enceintes – impossible pour moi de m'entraîner au casque. J'utilise une paire d'Eris E5 XT ; comme le modèle a été remplacé, ce lien pointe vers la paire 5,25\" actuelle de PreSonus.",
+        "de": "Ich übe und mische ausschließlich über Boxen. Mit Kopfhörern werde ich am Klavier nicht warm. Bei mir stehen noch die älteren Eris E5 XT; weil es die nicht mehr gibt, führt der Link zum aktuellen 5,25\"-Nachfolgepaar.",
+        "fr": "Je joue et je règle mes sons uniquement sur enceintes : impossible pour moi de m'entraîner au casque. J'utilise une paire d'Eris E5 XT ; comme le modèle a été remplacé, ce lien pointe vers la paire 5,25\" actuelle de PreSonus.",
         "es": "Practico y mezclo siempre con altavoces, nunca me ha gustado estudiar con auriculares. Yo tengo los antiguos Eris E5 XT; como los retiraron, este enlace va directo a la pareja actual de 5,25\" de PreSonus.",
         "it": "Studio e sistemo i suoni solo dalle casse, odio suonare con le cuffie. Io uso la vecchia coppia Eris E5 XT; siccome non la producono più, questo link porta al modello attuale da 5,25\" di PreSonus."
       },
@@ -182,7 +182,7 @@
       "title": "Hosa CSS-202 Dual 1/4\" TRS Balanced Cable (2m)",
       "note": {
         "en": "Audio speakers come out of the box without audio cables. One dual balanced TRS lead hooks up both left and right monitors to your interface without buzzing.",
-        "de": "Studiomonitore kommen ab Werk ohne Audiokabel im Karton. Ein einziges symmetrisches Doppel-TRS-Kabel verbindet linke und rechte Box sauber mit dem Interface – ganz ohne Brummen.",
+        "de": "Studiomonitore kommen ab Werk ohne Audiokabel im Karton. Ein einziges symmetrisches Doppel-TRS-Kabel verbindet linke und rechte Box sauber mit dem Interface, ganz ohne Brummen.",
         "fr": "Les enceintes de studio sont livrées sans aucun câble audio. Ce double câble TRS symétrique branche tes deux côtés gauche et droite proprement à l'interface sans bruit parasite.",
         "es": "Las cajas de estudio vienen sin cables en la caja. Con un único cable doble TRS balanceado conectas el lado izquierdo y derecho a tu interfaz sin ningún zumbido.",
         "it": "I monitor da studio arrivano senza cavi audio nella scatola. Con un solo cavo doppio TRS bilanciato colleghi cassa destra e sinistra all'interfaccia senza alcun ronzio."
@@ -210,7 +210,7 @@
         "it": "Ear training e lettura a prima vista"
       },
       "title": "EarMaster",
-      "anchorTitle": "EarMaster — Ear Training & Sight-Singing",
+      "anchorTitle": "EarMaster: Ear Training & Sight-Singing",
       "note": {
         "en": "Every arrangement I write starts by ear. If you actually want to pick up melodies and chords on your own instead of copying falling notes, training intervals and sight-reading in EarMaster helps a lot.",
         "de": "Jedes meiner Arrangements entsteht komplett nach Gehör. Wenn du irgendwann selbst Melodien und Akkorde heraushören willst statt nur fallende Balken nachzudrücken, bringt dir Intervall- und Gehörtraining mit EarMaster richtig viel.",
@@ -297,7 +297,7 @@
       "title": "Keysight",
       "note": {
         "en": "One-time Steam purchase used to render the 4K visual piano-roll overlays in my Practice Studio videos and social previews.",
-        "de": "Einmalkauf auf Steam — rendert die 4K-Piano-Roll-Visualisierungen für meine Practice-Studio-Videos und Song-Vorschauen.",
+        "de": "Einmalkauf auf Steam, mit dem ich die 4K-Piano-Roll-Visualisierungen für meine Practice-Studio-Videos und Song-Vorschauen rendere.",
         "fr": "Achat unique sur Steam utilisé pour générer les rendus piano-roll 4K des vidéos Practice Studio.",
         "es": "Compra única en Steam con la que renderizo las animaciones piano-roll en 4K para los vídeos del Practice Studio.",
         "it": "Acquisto singolo su Steam con cui renderizzo le animazioni piano-roll in 4K per i video del Practice Studio."
