@@ -501,6 +501,8 @@ export default function PracticePlayground({
   const seekFeedbackTimerRef = useRef<number | null>(null);
   const stageActiveTimerRef = useRef<number | null>(null);
   const speedSwitchTimerRef = useRef<number | null>(null);
+  const speedUnmuteTimerRef = useRef<number | null>(null);
+  const isSpeedAdjustingRef = useRef<boolean>(false);
   const handoffTokenRef = useRef<number>(0);
   const targetRateRef = useRef<number>(targetRate);
   targetRateRef.current = targetRate;
@@ -1159,7 +1161,9 @@ export default function PracticePlayground({
   }, [activeSongHash, isSlowAvailable, resolveStreamAsset]);
 
   useEffect(() => {
-    applyVideoVolumeGain(effectiveVideoVolumeRef.current);
+    if (!isSpeedAdjustingRef.current && !speedUnmuteTimerRef.current && !speedSwitchTimerRef.current) {
+      applyVideoVolumeGain(effectiveVideoVolumeRef.current);
+    }
     applyVideoPlaybackRate(computeEffectiveRate(targetRate, streamSourceLoaded));
   }, [targetRate, streamSourceLoaded, computeEffectiveRate, applyVideoPlaybackRate, applyVideoVolumeGain]);
 
@@ -1195,6 +1199,37 @@ export default function PracticePlayground({
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [showSettingsPopover, showRampPopover]);
 
+  const scheduleSpeedUnmute = useCallback(
+    (delayMs = 240) => {
+      if (speedUnmuteTimerRef.current) {
+        window.clearTimeout(speedUnmuteTimerRef.current);
+      }
+      speedUnmuteTimerRef.current = window.setTimeout(() => {
+        speedUnmuteTimerRef.current = null;
+        if (!isSpeedAdjustingRef.current && !speedSwitchTimerRef.current) {
+          applyVideoVolumeGain(effectiveVideoVolumeRef.current);
+        }
+      }, delayMs);
+    },
+    [applyVideoVolumeGain]
+  );
+
+  useEffect(() => {
+    const finishSpeedPointerDrag = () => {
+      if (!isSpeedAdjustingRef.current) return;
+      isSpeedAdjustingRef.current = false;
+      if (!speedSwitchTimerRef.current) {
+        scheduleSpeedUnmute(180);
+      }
+    };
+    window.addEventListener('pointerup', finishSpeedPointerDrag, { passive: true });
+    window.addEventListener('pointercancel', finishSpeedPointerDrag, { passive: true });
+    return () => {
+      window.removeEventListener('pointerup', finishSpeedPointerDrag);
+      window.removeEventListener('pointercancel', finishSpeedPointerDrag);
+    };
+  }, [scheduleSpeedUnmute]);
+
   useEffect(() => {
     return () => {
       clearCountIn();
@@ -1204,6 +1239,7 @@ export default function PracticePlayground({
       if (seekFeedbackTimerRef.current) window.clearTimeout(seekFeedbackTimerRef.current);
       if (stageActiveTimerRef.current) window.clearTimeout(stageActiveTimerRef.current);
       if (speedSwitchTimerRef.current) window.clearTimeout(speedSwitchTimerRef.current);
+      if (speedUnmuteTimerRef.current) window.clearTimeout(speedUnmuteTimerRef.current);
     };
   }, [clearCountIn]);
 
@@ -1345,7 +1381,9 @@ export default function PracticePlayground({
         );
 
         applyVideoVolumeGain(0, fromVid);
-        applyVideoVolumeGain(effectiveVideoVolumeRef.current, toVid);
+        if (!isSpeedAdjustingRef.current) {
+          applyVideoVolumeGain(effectiveVideoVolumeRef.current, toVid);
+        }
         fromVid.pause();
 
         videoRef.current = toVid;
@@ -1360,6 +1398,9 @@ export default function PracticePlayground({
         lastSampledVidTimeRef.current = -1;
       } catch {
         // Keep playing seamlessly on active deck if standby load fails
+        if (!isSpeedAdjustingRef.current) {
+          applyVideoVolumeGain(effectiveVideoVolumeRef.current, fromVid);
+        }
       }
     },
     [
@@ -1391,12 +1432,19 @@ export default function PracticePlayground({
         );
       }
 
+      // Mute audio cleanly while adjusting speed so playbackRate shifts never crackle
+      if (!isAutoRamp && vid) {
+        applyVideoVolumeGain(0, vid);
+      }
+
       // Immediately glide current deck's playbackRate with 0ms pause & 0 black frames
       if (vid) {
         applyVideoPlaybackRate(computeEffectiveRate(clampedRate, streamSourceLoadedRef.current));
         if (forceAutoPlay && vid.paused) {
           ensureAudioCtx(vid);
-          applyVideoVolumeGain(effectiveVideoVolumeRef.current, vid);
+          if (isAutoRamp) {
+            applyVideoVolumeGain(effectiveVideoVolumeRef.current, vid);
+          }
           vid.play().catch(() => { });
         }
       } else if (forceAutoPlay) {
@@ -1409,6 +1457,10 @@ export default function PracticePlayground({
       }
 
       if (nextSource !== streamSourceLoadedRef.current) {
+        if (speedUnmuteTimerRef.current) {
+          window.clearTimeout(speedUnmuteTimerRef.current);
+          speedUnmuteTimerRef.current = null;
+        }
         speedSwitchTimerRef.current = window.setTimeout(() => {
           speedSwitchTimerRef.current = null;
           void executeDeckHandoff(nextSource);
@@ -1416,6 +1468,9 @@ export default function PracticePlayground({
       } else {
         // User slid back into the active deck's native range -> cancel any pending handoff
         handoffTokenRef.current += 1;
+        if (!isAutoRamp && !isSpeedAdjustingRef.current) {
+          scheduleSpeedUnmute(240);
+        }
       }
     },
     [
@@ -1426,6 +1481,7 @@ export default function PracticePlayground({
       ensureAudioCtx,
       applyVideoVolumeGain,
       executeDeckHandoff,
+      scheduleSpeedUnmute,
     ]
   );
 
@@ -3092,6 +3148,14 @@ export default function PracticePlayground({
                     max={1.15}
                     step={0.05}
                     value={targetRate}
+                    onPointerDown={() => {
+                      isSpeedAdjustingRef.current = true;
+                      if (speedUnmuteTimerRef.current) {
+                        window.clearTimeout(speedUnmuteTimerRef.current);
+                        speedUnmuteTimerRef.current = null;
+                      }
+                      applyVideoVolumeGain(0);
+                    }}
                     onChange={(e) => handleSelectTargetRate(parseFloat(e.target.value))}
                     aria-label="Playback speed"
                     className="w-16 sm:w-20 lg:w-10 xl:w-[76px] h-1.5 accent-[#00f5ff] bg-white/10 rounded-lg cursor-pointer"

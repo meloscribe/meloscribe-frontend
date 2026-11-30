@@ -667,6 +667,43 @@ export default function InteractiveScorePane({
             durationBeats,
           });
         }
+
+        // Normalize measures per horizontal system row so loop/drag highlights stay completely flush top & bottom
+        const rows: MeasureHitBox[][] = [];
+        let curRow: MeasureHitBox[] = [];
+        let curRowMinY = 0;
+        let curRowMaxBottom = 0;
+        let curRowLastX = -1;
+        for (const box of boxes) {
+          const boxBottom = box.y + box.height;
+          const overlapsVertically =
+            curRow.length > 0 &&
+            Math.min(boxBottom, curRowMaxBottom) - Math.max(box.y, curRowMinY) > 12;
+          const continuesRight = curRow.length > 0 && box.x >= curRowLastX - 10;
+          if (overlapsVertically && continuesRight) {
+            curRow.push(box);
+            curRowMinY = Math.min(curRowMinY, box.y);
+            curRowMaxBottom = Math.max(curRowMaxBottom, boxBottom);
+            curRowLastX = Math.max(curRowLastX, box.x);
+          } else {
+            if (curRow.length) rows.push(curRow);
+            curRow = [box];
+            curRowMinY = box.y;
+            curRowMaxBottom = boxBottom;
+            curRowLastX = box.x;
+          }
+        }
+        if (curRow.length) rows.push(curRow);
+
+        for (const row of rows) {
+          const rowTop = Math.min(...row.map((b) => b.y));
+          const rowBottom = Math.max(...row.map((b) => b.y + b.height));
+          const rowHeight = Math.max(24, rowBottom - rowTop);
+          for (const b of row) {
+            b.y = rowTop;
+            b.height = rowHeight;
+          }
+        }
       } catch (err) {
         console.warn('[InteractiveScore] Failed indexing measure boxes:', err);
       }
@@ -921,15 +958,25 @@ export default function InteractiveScorePane({
       .filter((box) => box.startBeat < bBeat - 0.05 && box.startBeat + box.durationBeats > aBeat + 0.05)
       .sort((a, b) => a.measureIndex - b.measureIndex);
 
-    return matched.map((box, idx) => ({
-      key: box.measureIndex,
-      left: offX + box.x,
-      top: offY + box.y - 4,
-      width: box.width,
-      height: box.height + 8,
-      isFirst: idx === 0,
-      isLast: idx === matched.length - 1,
-    }));
+    return matched.map((box, idx) => {
+      const prev = idx > 0 ? matched[idx - 1] : null;
+      const next = idx < matched.length - 1 ? matched[idx + 1] : null;
+      const sameRowPrev = Boolean(prev && Math.abs(prev.y - box.y) < 4);
+      const sameRowNext = Boolean(next && Math.abs(next.y - box.y) < 4);
+      const snappedWidth =
+        sameRowNext && next && Math.abs(box.x + box.width - next.x) <= 4
+          ? next.x - box.x
+          : box.width;
+      return {
+        key: box.measureIndex,
+        left: offX + box.x,
+        top: offY + box.y - 4,
+        width: snappedWidth,
+        height: box.height + 8,
+        isFirst: !sameRowPrev,
+        isLast: !sameRowNext,
+      };
+    });
   }, [loopA, loopB, syncData, activeSource, normalDuration, slowDuration, scoreRenderVersion]);
 
   const dragPreviewBoxes = useMemo(() => {
