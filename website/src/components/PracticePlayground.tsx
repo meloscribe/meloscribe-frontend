@@ -55,21 +55,34 @@ const STREAM_CACHE_TTL_MS = 45 * 60 * 1000;
 const DEFAULT_KEYSIGHT_PREROLL_SEC = 3.061;
 const AUDIO_PREFS_KEY = 'meloscribe_studio_audio_prefs';
 
+const MOBILE_AUDIO_GAIN_BOOST = 2.6;
+
+const isMobileAudioDevice = (): boolean => {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) return true;
+  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  return Boolean(coarse && navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+};
+
 interface StudioAudioPrefs {
   videoVolume: number;
   videoMuted: boolean;
   metronomeVolume: number;
   metronomeSyncMs: number;
   volCalibratedV2?: boolean;
+  metronomeDefaultV2?: boolean;
 }
 
 const loadStudioAudioPrefs = (): StudioAudioPrefs => {
+  const mobile = isMobileAudioDevice();
   const defaults: StudioAudioPrefs = {
-    videoVolume: 0.5,
+    videoVolume: mobile ? 0.8 : 0.5,
     videoMuted: false,
-    metronomeVolume: 0.75,
+    metronomeVolume: 0.5,
     metronomeSyncMs: 0,
     volCalibratedV2: true,
+    metronomeDefaultV2: true,
   };
   if (typeof window === 'undefined') return defaults;
   try {
@@ -79,21 +92,25 @@ const loadStudioAudioPrefs = (): StudioAudioPrefs => {
     const rawVol =
       typeof p.videoVolume === 'number' && p.videoVolume >= 0 && p.videoVolume <= 1
         ? p.videoVolume
-        : 0.5;
+        : defaults.videoVolume;
     // Calibrate once when transitioning to +6 dB boosted practice streams so old 80–100% users aren't blasted
     const calibratedVol = !p.volCalibratedV2 && rawVol > 0.65 ? 0.5 : rawVol;
+    const rawMet =
+      typeof p.metronomeVolume === 'number' && p.metronomeVolume >= 0.1 && p.metronomeVolume <= 1
+        ? p.metronomeVolume
+        : 0.5;
+    // Migrate legacy default (0.75) once to 50%
+    const calibratedMet = !p.metronomeDefaultV2 && Math.abs(rawMet - 0.75) < 0.01 ? 0.5 : rawMet;
     return {
       videoVolume: calibratedVol,
       videoMuted: Boolean(p.videoMuted),
-      metronomeVolume:
-        typeof p.metronomeVolume === 'number' && p.metronomeVolume >= 0.1 && p.metronomeVolume <= 1
-          ? p.metronomeVolume
-          : 0.75,
+      metronomeVolume: calibratedMet,
       metronomeSyncMs:
         typeof p.metronomeSyncMs === 'number' && p.metronomeSyncMs >= -200 && p.metronomeSyncMs <= 100
           ? p.metronomeSyncMs
           : 0,
       volCalibratedV2: true,
+      metronomeDefaultV2: true,
     };
   } catch {
     return defaults;
@@ -731,9 +748,10 @@ export default function PracticePlayground({
     const clamped = Math.max(0, Math.min(1, targetVol));
     if (!vid) return;
     const hooked = hookedVideosRef.current.get(vid);
+    const boost = isMobileAudioDevice() ? MOBILE_AUDIO_GAIN_BOOST : 1.0;
     if (hooked && hooked.ctx === audioCtxRef.current) {
       try {
-        hooked.gain.gain.setTargetAtTime(clamped, hooked.ctx.currentTime, 0.008);
+        hooked.gain.gain.setTargetAtTime(clamped * boost, hooked.ctx.currentTime, 0.008);
         vid.volume = 1;
         vid.muted = false;
         return;
@@ -777,10 +795,23 @@ export default function PracticePlayground({
           try {
             const source = ctx.createMediaElementSource(vid);
             const gain = ctx.createGain();
-            const initGain = vid === videoRef.current ? effectiveVideoVolumeRef.current : 0;
+            const isMobile = isMobileAudioDevice();
+            const boost = isMobile ? MOBILE_AUDIO_GAIN_BOOST : 1.0;
+            const initGain = vid === videoRef.current ? effectiveVideoVolumeRef.current * boost : 0;
             gain.gain.setValueAtTime(initGain, ctx.currentTime);
             source.connect(gain);
-            gain.connect(ctx.destination);
+            if (isMobile && typeof ctx.createDynamicsCompressor === 'function') {
+              const limiter = ctx.createDynamicsCompressor();
+              limiter.threshold.setValueAtTime(-8, ctx.currentTime);
+              limiter.knee.setValueAtTime(6, ctx.currentTime);
+              limiter.ratio.setValueAtTime(12, ctx.currentTime);
+              limiter.attack.setValueAtTime(0.002, ctx.currentTime);
+              limiter.release.setValueAtTime(0.12, ctx.currentTime);
+              gain.connect(limiter);
+              limiter.connect(ctx.destination);
+            } else {
+              gain.connect(ctx.destination);
+            }
             hookedVideosRef.current.set(vid, { ctx, source, gain });
             vid.volume = 1;
             vid.muted = false;
@@ -914,13 +945,14 @@ export default function PracticePlayground({
       return;
     }
     const hooked = hookedVideosRef.current.get(vid);
+    const boost = isMobileAudioDevice() ? MOBILE_AUDIO_GAIN_BOOST : 1.0;
     if (hooked && hooked.ctx === audioCtxRef.current) {
       try {
         const now = hooked.ctx.currentTime;
         const clamped = Math.max(0, Math.min(1, toVol));
         hooked.gain.gain.cancelScheduledValues(now);
         hooked.gain.gain.setValueAtTime(hooked.gain.gain.value, now);
-        hooked.gain.gain.linearRampToValueAtTime(clamped, now + Math.max(0.005, durationMs / 1000));
+        hooked.gain.gain.linearRampToValueAtTime(clamped * boost, now + Math.max(0.005, durationMs / 1000));
         window.setTimeout(() => onDone?.(), Math.max(1, durationMs));
         return;
       } catch { }
@@ -1179,6 +1211,7 @@ export default function PracticePlayground({
           metronomeVolume,
           metronomeSyncMs,
           volCalibratedV2: true,
+          metronomeDefaultV2: true,
         })
       );
     } catch { }
