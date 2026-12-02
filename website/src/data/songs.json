@@ -4,7 +4,7 @@
     "title": "Carol of the Bells",
     "artist": "Traditional",
     "difficulty": "Original / Easy",
-    "price": "6 €",
+    "price": "Free",
     "coverImage": "/covers/Carol of the Bells_clean.jpg",
     "gradient": "from-neon-cyan/20 via-dark-700 to-neon-cyan/5",
     "stripePriceId": "price_1UcunKQ4cuBqoYoXqXdlOEJt",
@@ -19,10 +19,12 @@
     "paymentsDisabled": false,
     "hasOriginal": true,
     "hasEasy": true,
-    "easyPrice": "6 €",
+    "easyPrice": "Free",
     "easyStripePriceId": "price_1Ucuo6Q4cuBqoYoXWt8Z0zrG",
     "easyKofiId": "price_1Ucuo6Q4cuBqoYoXWt8Z0zrG",
-    "easyId": "62"
+    "easyId": "62",
+    "arrangemeUrl": "",
+    "arrangemeEasyUrl": ""
   },
   {
     "id": "61",
