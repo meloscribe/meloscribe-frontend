@@ -79,7 +79,7 @@
     "gradient": "from-orange-500/20 via-dark-700 to-orange-500/5",
     "theme": "warm",
     "isArrangeMe": false,
-    "paymentsDisabled": false,
+    "paymentsDisabled": true,
     "hasOriginal": true,
     "hasEasy": true,
     "trending": true,
@@ -89,7 +89,9 @@
     "easyKofiId": "price_1UPhVRQ4cuBqoYoX1xSuqYqW",
     "easyId": "60",
     "pdfPages": 5,
-    "easyPdfPages": 4
+    "easyPdfPages": 4,
+    "arrangemeUrl": "",
+    "arrangemeEasyUrl": ""
   },
   {
     "id": "9",
