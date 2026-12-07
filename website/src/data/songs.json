@@ -412,7 +412,7 @@
     "title": "Greensleeves",
     "artist": "Traditional",
     "difficulty": "Original",
-    "price": "4 €",
+    "price": "Free",
     "kofiId": "prod_dummy123",
     "stripePriceId": "pri_01kwap85kbhf0zpdd77p0d1fwv",
     "coverImage": "/covers/Greensleeves_clean.jpg",
@@ -421,7 +421,12 @@
     "theme": "cold",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 1
+    "pdfPages": 1,
+    "easyPrice": "4",
+    "easyStripePriceId": "",
+    "arrangemeUrl": "",
+    "arrangemeEasyUrl": "",
+    "isArrangeMe": false
   },
   {
     "id": "18",
