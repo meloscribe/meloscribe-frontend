@@ -31,7 +31,8 @@ const getThemeIconColorClass = (theme: string | undefined): string => {
   if (theme === 'cold') return 'text-neon-cyan dark:text-neon-cyan/80';
   if (theme === 'green') return 'text-emerald-500 dark:text-emerald-400';
   if (theme === 'violet') return 'text-violet-500 dark:text-violet-400';
-  if (theme === 'platinum') return 'text-slate-400 dark:text-slate-350';
+  if (theme === 'platinum') return 'text-slate-400 dark:text-slate-300';
+  if (theme === 'crimson') return 'text-rose-500 dark:text-rose-400';
   return 'text-orange-500 dark:text-orange-400'; // warm or default
 };
 
