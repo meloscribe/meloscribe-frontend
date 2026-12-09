@@ -1174,15 +1174,6 @@ function App() {
   };
 
   const handleDownloadClick = (song: Song, preferredDifficulty?: 'Original' | 'Easy') => {
-    const isArrangeMe = Boolean(song.arrangemeUrl || song.arrangemeEasyUrl) && (song.isArrangeMe ?? true);
-    const hasDual = Boolean(song.hasEasy || song.difficulty === 'Original / Easy' || (song.arrangemeUrl && song.arrangemeEasyUrl));
-    if (isArrangeMe && !hasDual) {
-      const url = (preferredDifficulty === 'Easy' && song.arrangemeEasyUrl) ? song.arrangemeEasyUrl : (song.arrangemeUrl || song.arrangemeEasyUrl);
-      if (url) {
-        window.open(url, '_blank', 'noopener,noreferrer');
-        return;
-      }
-    }
     setModalInitialDifficulty(preferredDifficulty);
     setSelectedSong(song);
     setIsKofiModalOpen(true);

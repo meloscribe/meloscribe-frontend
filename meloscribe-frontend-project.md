@@ -235,6 +235,7 @@ npm run dev
 - **Updated Theme Shop Covers, Hyphen-Free Card Artists & ArrangeMe PDF-Only Modal Clarity (`2026-12-09`):**
   - Replaced website `/covers/*_clean.jpg` assets (`cold`, `green`, `platinum`) to match the updated stage backdrops and removed em-/en-dashes around song card artists.
   - Updated `PaddleModal.tsx` across all 5 languages (`en`, `de`, `fr`, `es`, `it`) so licensed ArrangeMe / Sheet Music Direct entries no longer display bundle/practice-asset/Stripe wording: switches modal header to *"Get Official Sheet Music"*, left heading to *"Included via Sheet Music Direct:"*, displays an explicit copyright licensing note (*"only the sheet music PDF is available; MIDI files, practice videos, and the Interactive Practice Studio cannot be included"*), states Hal Leonard distribution above the CTA, keeps mobile summaries clean and readable, and hides the `"Payments secured by Stripe"` footer.
+  - Updated `handleDownloadClick()` in `App.tsx` so ALL ArrangeMe songs (including single Original-only titles without Easy) open `PaddleModal` consistently instead of triggering an instant external redirect.
 
 ## Active Blockers / Next Steps
 
