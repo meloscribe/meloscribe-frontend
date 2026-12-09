@@ -177,8 +177,12 @@ const translations = {
     inAppDownloadNotice: 'If downloads do not start in the in-app browser: Tap "..." in the top right corner and choose "Open in browser" (Chrome / Safari).',
     tapHere: 'Tap here (...) and open browser',
     getOnArrangeMe: 'Get on Sheet Music Direct',
-    getOnArrangeMeDesc: 'Purchase and download the official sheet music (PDF) directly via Sheet Music Direct / Sheet Music Plus.',
-    packageIncludesArrangeMe: 'Official Piano Sheet Music (PDF)',
+    getOnArrangeMeDesc: "Licensed sheet music (PDF) distributed via Hal Leonard's Sheet Music Direct / Sheet Music Plus.",
+    packageIncludesArrangeMe: 'Piano Sheet Music (PDF)',
+    arrangeMeEyebrow: 'Licensed Sheet Music',
+    arrangeMeTitle: 'Get Official Sheet Music',
+    includedArrangeMe: 'Included via Sheet Music Direct:',
+    arrangeMeNote: 'Note: Due to copyright licensing for this song, only the sheet music PDF is available. MIDI files, practice videos, and the Interactive Practice Studio cannot be included.',
   },
   de: {
     checkoutGate: 'Sicherer Checkout',
@@ -288,8 +292,12 @@ const translations = {
     inAppDownloadNotice: 'Falls der Download im App-Browser nicht startet: Tippe oben rechts auf „...“ und wähle „Im Browser öffnen“ (Chrome / Safari).',
     tapHere: 'Hier tippen (...) und im Browser öffnen',
     getOnArrangeMe: 'Auf Sheet Music Direct kaufen',
-    getOnArrangeMeDesc: 'Erwirb und lade die offiziellen Noten (PDF) direkt über Sheet Music Direct / Sheet Music Plus herunter.',
-    packageIncludesArrangeMe: 'Offizielle Klaviernoten (PDF)',
+    getOnArrangeMeDesc: 'Lizenzierte Klaviernoten (PDF), vertrieben über Hal Leonards Sheet Music Direct / Sheet Music Plus.',
+    packageIncludesArrangeMe: 'Klaviernoten (PDF)',
+    arrangeMeEyebrow: 'Lizenzierte Klaviernoten',
+    arrangeMeTitle: 'Offizielle Noten erhalten',
+    includedArrangeMe: 'Enthalten über Sheet Music Direct:',
+    arrangeMeNote: 'Hinweis: Aus urheberrechtlichen Gründen ist für diesen Song nur das Noten-PDF verfügbar. MIDI-Dateien, Übungsvideos und das Interactive Practice Studio können nicht enthalten sein.',
   },
   fr: {
     checkoutGate: 'Paiement Sécurisé',
@@ -399,8 +407,12 @@ const translations = {
     inAppDownloadNotice: 'Si le téléchargement ne démarre pas : appuyez sur « ... » en haut à droite et choisissez « Ouvrir dans le navigateur » (Safari / Chrome).',
     tapHere: 'Appuyez ici (...) et ouvrez dans le navigateur',
     getOnArrangeMe: 'Acheter sur Sheet Music Direct',
-    getOnArrangeMeDesc: 'Achetez et téléchargez la partition officielle (PDF) directement sur Sheet Music Direct / Sheet Music Plus.',
-    packageIncludesArrangeMe: 'Partition de piano officielle (PDF)',
+    getOnArrangeMeDesc: 'Partition sous licence (PDF) distribuée via Sheet Music Direct / Sheet Music Plus de Hal Leonard.',
+    packageIncludesArrangeMe: 'Partition de piano (PDF)',
+    arrangeMeEyebrow: 'Partition sous licence',
+    arrangeMeTitle: 'Obtenir la partition officielle',
+    includedArrangeMe: 'Inclus via Sheet Music Direct :',
+    arrangeMeNote: 'Remarque : En raison des droits d\u2019auteur de ce morceau, seule la partition PDF est disponible. Les fichiers MIDI, vidéos de pratique et le Practice Studio interactif ne peuvent pas être inclus.',
   },
   es: {
     checkoutGate: 'Pago Seguro',
@@ -510,8 +522,12 @@ const translations = {
     inAppDownloadNotice: 'Si la descarga no se inicia: toca "..." en la esquina superior derecha y selecciona "Abrir en el navegador" (Safari / Chrome).',
     tapHere: 'Toca aquí (...) y abre en el navegador',
     getOnArrangeMe: 'Comprar en Sheet Music Direct',
-    getOnArrangeMeDesc: 'Compra y descarga la partitura oficial (PDF) directamente a través de Sheet Music Direct / Sheet Music Plus.',
-    packageIncludesArrangeMe: 'Partitura de piano oficial (PDF)',
+    getOnArrangeMeDesc: 'Partitura con licencia (PDF) distribuida a través de Sheet Music Direct / Sheet Music Plus de Hal Leonard.',
+    packageIncludesArrangeMe: 'Partitura de piano (PDF)',
+    arrangeMeEyebrow: 'Partitura con licencia',
+    arrangeMeTitle: 'Obtener partitura oficial',
+    includedArrangeMe: 'Incluido vía Sheet Music Direct:',
+    arrangeMeNote: 'Nota: Por motivos de licencia de derechos de autor de esta canción, solo está disponible la partitura en PDF. Los archivos MIDI, videos de práctica y el Practice Studio interactivo no pueden incluirse.',
   },
   it: {
     checkoutGate: 'Pagamento Sicuro',
@@ -621,8 +637,12 @@ const translations = {
     inAppDownloadNotice: 'Se il download non si avvia: tocca "..." in alto a destra e seleziona "Apri nel browser" (Safari / Chrome).',
     tapHere: 'Tocca qui (...) e apri nel browser',
     getOnArrangeMe: 'Acquista su Sheet Music Direct',
-    getOnArrangeMeDesc: 'Acquista e scarica lo spartito ufficiale (PDF) direttamente tramite Sheet Music Direct / Sheet Music Plus.',
-    packageIncludesArrangeMe: 'Spartito per pianoforte ufficiale (PDF)',
+    getOnArrangeMeDesc: 'Spartito con licenza (PDF) distribuito tramite Sheet Music Direct / Sheet Music Plus di Hal Leonard.',
+    packageIncludesArrangeMe: 'Spartito per pianoforte (PDF)',
+    arrangeMeEyebrow: 'Spartito con licenza',
+    arrangeMeTitle: 'Ottieni spartito ufficiale',
+    includedArrangeMe: 'Incluso tramite Sheet Music Direct:',
+    arrangeMeNote: 'Nota: Per motivi di licenza sui diritti d\u2019autore di questo brano, è disponibile solo lo spartito PDF. File MIDI, video di pratica e Practice Studio interattivo non possono essere inclusi.',
   }
 };
 
@@ -1688,9 +1708,11 @@ export default function PaddleModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-dark-600/50 relative z-10">
           <div>
-            <span className="text-xs font-semibold text-neon-cyan tracking-wider uppercase">{t.checkoutGate}</span>
+            <span className="text-xs font-semibold text-neon-cyan tracking-wider uppercase">
+              {isArrangeMe ? t.arrangeMeEyebrow : t.checkoutGate}
+            </span>
             <h3 className="text-xl font-display font-semibold text-gray-900 dark:text-white mt-0.5">
-              {t.title}
+              {isArrangeMe ? t.arrangeMeTitle : t.title}
             </h3>
           </div>
           <button 
@@ -1794,7 +1816,9 @@ export default function PaddleModal({
 
             {/* Included Features Checklist */}
             <div>
-              <h5 className="text-xs font-semibold text-gray-550 dark:text-gray-400 uppercase tracking-wider mb-3">{t.included}</h5>
+              <h5 className="text-xs font-semibold text-gray-550 dark:text-gray-400 uppercase tracking-wider mb-3">
+                {isArrangeMe ? t.includedArrangeMe : t.included}
+              </h5>
               <div className="space-y-3">
                 {isSelectedEasy && (
                   <div className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
@@ -1849,6 +1873,13 @@ export default function PaddleModal({
                     </p>
                   </div>
                 </div>
+
+                {isArrangeMe && (
+                  <div className="rounded-xl bg-gray-100/80 dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 px-3 py-2.5 text-xs text-gray-600 dark:text-gray-400 leading-relaxed flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 text-cyan-500/80 dark:text-neon-cyan/70 mt-0.5 flex-shrink-0" />
+                    <span>{t.arrangeMeNote}</span>
+                  </div>
+                )}
 
                 {!isArrangeMe && (
                   <>
@@ -2381,10 +2412,13 @@ export default function PaddleModal({
                     {/* Mobile Only: Compact Package Summary for ArrangeMe */}
                     <div className="md:hidden w-full text-center bg-gray-50 dark:bg-dark-800/40 border border-cyan-500/30 p-3 rounded-xl text-sm leading-relaxed">
                       <p className="font-semibold text-gray-900 dark:text-white text-xs mb-1.5 uppercase tracking-wider">
-                        {t.packageIncludes}
+                        {t.includedArrangeMe}
                       </p>
-                      <p className="text-[11px] text-cyan-400 font-medium leading-relaxed">
+                      <p className="text-xs text-cyan-500 dark:text-cyan-400 font-medium leading-relaxed">
                         {t.packageIncludesArrangeMe}
+                      </p>
+                      <p className="mt-2.5 pt-2.5 border-t border-gray-200/80 dark:border-white/10 text-[11px] text-gray-600 dark:text-gray-400 leading-relaxed text-left">
+                        {t.arrangeMeNote}
                       </p>
                     </div>
 
@@ -2506,9 +2540,11 @@ export default function PaddleModal({
           <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-500">
             <ShieldCheck className="w-4 h-4 text-neon-cyan" /> {t.secureSsl}
           </span>
-          <span className="text-gray-500 dark:text-gray-500">
-            {t.paymentsSecuredByStripe}
-          </span>
+          {!isArrangeMe && (
+            <span className="text-gray-500 dark:text-gray-500">
+              {t.paymentsSecuredByStripe}
+            </span>
+          )}
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 # meloscribe-frontend — Project Status & Roadmap
 
-Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). Last updated: 2026-09-12.
+Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). Last updated: 2026-12-09.
 
 **GitHub repo:** https://github.com/meloscribe/meloscribe-frontend (public)
 **Hosted on:** Vercel (auto-deploy on push to `main`)
@@ -26,9 +26,9 @@ npm run dev
 - **Framework:** React SPA built with Vite + TypeScript
 - **Styling:** Tailwind CSS + custom neon/glassmorphism aesthetics
 - **Routing:** Lightweight client-side routing via `window.location.pathname` state
-- **Song catalog:** `website/src/songs.json` — read by both React and the Python upload pipeline
-- **Payment:** Stripe Checkout redirect flow (FastAPI session creation)
-- **Download security:** `/order/:hash` success page → `api.meloscribe.dev/order/:hash` → 15-min R2 presigned URLs (max 50 downloads)
+- **Song catalog:** `website/src/data/songs.json` — read by both React and the Python upload pipeline
+- **Payment:** Stripe Checkout redirect & embedded flow (FastAPI session creation)
+- **Download security:** `/order/:hash` success page → `api.meloscribe.dev/api/order/details` → 15-min R2 presigned URLs (max 50 downloads, max 12 unique IPs)
 
 - **Audio previews:** HTML5 `Audio` with programmatic 300ms fade-in / 200ms fade-out (no Web Audio API to avoid CORS)
 - **Analytics:** Vercel Analytics (no cookie consent required)
@@ -232,6 +232,9 @@ npm run dev
   - `InteractiveScorePane.tsx`: Fixed z-index stacking where opaque OSMD SVG canvas painted over `loopHighlightBoxes` after releasing bar drag; rendered persistent `bg-cyan-400/12`-style fills + start/end `2.5px` Cyan bar borders at `z-10` (`data-active-loop-highlight="true"`) across zoom, light/dark themes, and Dual-Deck speed switches until loop clear. Also normalized measure hit-box `y`/`height` per system row in `extractScoreIndices` + snapped subpixel adjacent bar seams in `loopHighlightBoxes` so multi-bar highlights stay completely flush top & bottom.
   - `PracticePlayground.tsx`: Muted playback cleanly via Web Audio `GainNode` (`applyVideoVolumeGain(0)`) during speed slider pointer drags, key steps, and `executeDeckHandoff` switches, smoothly restoring volume once speed adjustment settles (`scheduleSpeedUnmute`) so WSOLA pitch-shift grain crackling is eliminated. Also updated default `metronomeVolume` from `0.75` to `0.5` (50%) and added a mobile-only Web Audio `2.6x` gain boost (`MOBILE_AUDIO_GAIN_BOOST`) routed through a soft `DynamicsCompressorNode` limiter (`threshold -8 dB`, `ratio 12:1`) so handheld phones play loudly without affecting PC volume.
   - `App.tsx`: Standardized top navbar `navStudio` / `navStudioShort` across all 5 languages (`en/de/fr/es/it`), `href="/setup"`, and document title (`My Piano & Audio Setup | meloscribe`) to `Setup`. Verified cleanly with `npm run build` and live deployment (`meloscribesheets.com`).
+- **Updated Theme Shop Covers, Hyphen-Free Card Artists & ArrangeMe PDF-Only Modal Clarity (`2026-12-09`):**
+  - Replaced website `/covers/*_clean.jpg` assets (`cold`, `green`, `platinum`) to match the updated stage backdrops and removed em-/en-dashes around song card artists.
+  - Updated `PaddleModal.tsx` across all 5 languages (`en`, `de`, `fr`, `es`, `it`) so licensed ArrangeMe / Sheet Music Direct entries no longer display bundle/practice-asset/Stripe wording: switches modal header to *"Get Official Sheet Music"*, left heading to *"Included via Sheet Music Direct:"*, displays an explicit copyright licensing note (*"only the sheet music PDF is available; MIDI files, practice videos, and the Interactive Practice Studio cannot be included"*), states Hal Leonard distribution above the CTA, keeps mobile summaries clean and readable, and hides the `"Payments secured by Stripe"` footer.
 
 ## Active Blockers / Next Steps
 
