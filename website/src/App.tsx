@@ -1709,7 +1709,7 @@ function App() {
                               </h3>
                             </div>
                             <p className="text-gray-300 font-sans text-[10.5px] sm:text-xs md:text-sm tracking-wider sm:tracking-widest drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] whitespace-nowrap truncate max-w-[92%]">
-                              — {song.artist} —
+                              {song.artist}
                             </p>
                           </div>
                         )}
