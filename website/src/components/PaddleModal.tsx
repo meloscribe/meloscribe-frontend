@@ -183,6 +183,8 @@ const translations = {
     arrangeMeTitle: 'Get Official Sheet Music',
     includedArrangeMe: 'Included via Sheet Music Direct:',
     arrangeMeNote: 'Note: Due to copyright licensing for this song, only the sheet music PDF is available. MIDI files, practice videos, and the Interactive Practice Studio cannot be included.',
+    hostedCheckoutFallback: 'Pay via Stripe Checkout Page',
+    iabApplePayHint: 'Prefer Apple Pay? Tap ··· top-right and choose Open in Browser (Safari).',
   },
   de: {
     checkoutGate: 'Sicherer Checkout',
@@ -298,6 +300,8 @@ const translations = {
     arrangeMeTitle: 'Offizielle Noten erhalten',
     includedArrangeMe: 'Enthalten über Sheet Music Direct:',
     arrangeMeNote: 'Hinweis: Aus urheberrechtlichen Gründen ist für diesen Song nur das Noten-PDF verfügbar. MIDI-Dateien, Übungsvideos und das Interactive Practice Studio können nicht enthalten sein.',
+    hostedCheckoutFallback: 'Über Stripe Checkout-Seite bezahlen',
+    iabApplePayHint: 'Lieber Apple Pay? Tippe oben rechts auf ··· und wähle „Im Browser öffnen“.',
   },
   fr: {
     checkoutGate: 'Paiement Sécurisé',
@@ -413,6 +417,8 @@ const translations = {
     arrangeMeTitle: 'Obtenir la partition officielle',
     includedArrangeMe: 'Inclus via Sheet Music Direct :',
     arrangeMeNote: 'Remarque : En raison des droits d\u2019auteur de ce morceau, seule la partition PDF est disponible. Les fichiers MIDI, vidéos de pratique et le Practice Studio interactif ne peuvent pas être inclus.',
+    hostedCheckoutFallback: 'Payer via la page Stripe Checkout',
+    iabApplePayHint: 'Vous préférez Apple Pay ? Appuyez sur ··· en haut à droite → Ouvrir dans le navigateur.',
   },
   es: {
     checkoutGate: 'Pago Seguro',
@@ -528,6 +534,8 @@ const translations = {
     arrangeMeTitle: 'Obtener partitura oficial',
     includedArrangeMe: 'Incluido vía Sheet Music Direct:',
     arrangeMeNote: 'Nota: Por motivos de licencia de derechos de autor de esta canción, solo está disponible la partitura en PDF. Los archivos MIDI, videos de práctica y el Practice Studio interactivo no pueden incluirse.',
+    hostedCheckoutFallback: 'Pagar en la página de Stripe Checkout',
+    iabApplePayHint: '¿Prefieres Apple Pay? Toca ··· arriba a la derecha → Abrir en el navegador.',
   },
   it: {
     checkoutGate: 'Pagamento Sicuro',
@@ -643,6 +651,8 @@ const translations = {
     arrangeMeTitle: 'Ottieni spartito ufficiale',
     includedArrangeMe: 'Incluso tramite Sheet Music Direct:',
     arrangeMeNote: 'Nota: Per motivi di licenza sui diritti d\u2019autore di questo brano, è disponibile solo lo spartito PDF. File MIDI, video di pratica e Practice Studio interattivo non possono essere inclusi.',
+    hostedCheckoutFallback: 'Paga tramite la pagina Stripe Checkout',
+    iabApplePayHint: 'Preferisci Apple Pay? Tocca ··· in alto a destra → Apri nel browser.',
   }
 };
 
@@ -781,6 +791,9 @@ export default function PaddleModal({
       try {
         const savedVerified = (localStorage.getItem('meloscribe_verified_email') || '').trim().toLowerCase();
         setVerifiedEmail(savedVerified);
+        if (savedVerified) {
+          setCustomerEmail((prev) => (prev ? prev : savedVerified));
+        }
         setUseDifferentEmail(false);
       } catch {
         setVerifiedEmail('');
@@ -1442,6 +1455,11 @@ export default function PaddleModal({
         checkBothReady(false, true);
       });
 
+      expressCheckout.on('cancel', () => {
+        if (mountSessionIdRef.current !== activeMountId) return;
+        setIsSubmittingPayment(false);
+      });
+
       expressCheckout.on('confirm', async (event: any) => {
         setIsSubmittingPayment(true);
         setPaymentFormError(null);
@@ -1515,6 +1533,23 @@ export default function PaddleModal({
           } catch (_) {}
         }
         checkBothReady(true, false);
+      });
+
+      paymentElement.on('loaderror', (ev: any) => {
+        if (mountSessionIdRef.current !== activeMountId) return;
+        delete sessionCacheRef.current[cacheKey];
+        delete prefetchPromiseRef.current[cacheKey];
+        if (hardSafetyTimerRef.current) {
+          clearTimeout(hardSafetyTimerRef.current);
+          hardSafetyTimerRef.current = null;
+        }
+        if (readyFallbackTimerRef.current) {
+          clearTimeout(readyFallbackTimerRef.current);
+          readyFallbackTimerRef.current = null;
+        }
+        setEmbeddedError(ev?.error?.message || t.errorLoad || t.failedToLoadCheckout);
+        setIsEmbeddedLoading(false);
+        setIsCheckoutReady(false);
       });
 
       requestAnimationFrame(() => {
@@ -1944,13 +1979,26 @@ export default function PaddleModal({
                   {embeddedError ? (
                     <div className="p-6 text-center space-y-3">
                       <p className="text-sm text-red-400 font-medium">{embeddedError}</p>
-                      <div className="flex justify-center gap-3">
+                      <div className="flex flex-wrap justify-center gap-2.5">
                         <button
                           type="button"
-                          onClick={handleBuyClick}
+                          onClick={() => {
+                            const ck = `${currentSongId}_${selectedDifficulty}_${currentPriceId || ''}_${language}`;
+                            delete sessionCacheRef.current[ck];
+                            delete prefetchPromiseRef.current[ck];
+                            void handleBuyClick();
+                          }}
                           className="px-4 py-2 rounded-lg text-xs font-semibold bg-neon-cyan/20 border border-neon-cyan text-neon-cyan hover:bg-neon-cyan/30 transition-all cursor-pointer"
                         >
                           {t.retry}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleStripeCheckoutRedirect()}
+                          disabled={isRedirecting}
+                          className="px-4 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-neon-cyan to-neon-pink text-white hover:opacity-90 transition-all cursor-pointer disabled:opacity-50"
+                        >
+                          {isRedirecting ? t.redirectingStripe : t.hostedCheckoutFallback}
                         </button>
                         <button
                           type="button"
@@ -2055,6 +2103,14 @@ export default function PaddleModal({
                           )}
                         </div>
 
+                        {/* Non-blocking Apple Pay tip inside Meta iOS In-App Browsers (FB/IG WKWebView) */}
+                        {isCheckoutReady && !hasStripeExpress && typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent) && /(FBAN|FBAV|Instagram)/i.test(navigator.userAgent) && (
+                          <div className="rounded-xl bg-amber-500/10 border border-amber-400/25 px-3 py-2 text-[11px] text-amber-200/90 flex items-center gap-2">
+                            <Info className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                            <span>{t.iabApplePayHint}</span>
+                          </div>
+                        )}
+
                         {/* Contact Information (Email) */}
                         <div>
                           <label className="flex items-center justify-between text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-1.5">
@@ -2068,7 +2124,10 @@ export default function PaddleModal({
                           <input
                             type="email"
                             value={customerEmail}
-                            onChange={(e) => setCustomerEmail(e.target.value)}
+                            onChange={(e) => {
+                              setCustomerEmail(e.target.value);
+                              if (paymentFormError) setPaymentFormError(null);
+                            }}
                             placeholder={selectedPaymentMethod === 'paypal' ? (t.emailPlaceholderPaypal || t.emailPlaceholder) : t.emailPlaceholder}
                             className="w-full bg-[#161616] border border-[#262626] rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-gray-500 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan outline-none transition-all shadow-inner"
                           />
