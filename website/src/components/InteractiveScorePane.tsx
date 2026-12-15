@@ -63,6 +63,12 @@ interface ScoreCursorStep {
   x: number;
   y: number;
   height: number;
+  jumpOccurred: boolean;
+}
+
+interface MeasureEnrolledPass {
+  startBeat: number;
+  endBeat: number;
 }
 
 interface MeasureHitBox {
@@ -73,6 +79,7 @@ interface MeasureHitBox {
   height: number;
   startBeat: number;
   durationBeats: number;
+  enrolledPasses: MeasureEnrolledPass[];
 }
 
 interface InteractiveScorePaneProps {
@@ -569,6 +576,7 @@ export default function InteractiveScorePane({
 
       const steps: ScoreCursorStep[] = [];
       const stepNotes: GraphicalNote[][] = [];
+      const passesByMeasure = new Map<number, MeasureEnrolledPass[]>();
       if (cursor && mountEl && mountRect) {
         try {
           cursor.SkipInvisibleNotes = false;
@@ -592,12 +600,37 @@ export default function InteractiveScorePane({
               height = Math.max(24, r.height || parseFloat(ce.style.height || '60') || 60);
             }
             const ts = cursor.iterator.CurrentEnrolledTimestamp;
+            const wholeNotes = ts ? ts.RealValue : 0;
+            const measureIndex = cursor.iterator.CurrentMeasureIndex ?? 0;
+            const iterAny = cursor.iterator as unknown as {
+              JumpOccurred?: boolean;
+              backJumpOccurred?: boolean;
+              forwardJumpOccurred?: boolean;
+              CurrentRelativeInMeasureTimestamp?: { RealValue: number };
+              CurrentMeasure?: { Duration?: { RealValue: number } };
+            };
+            const relWholeNotes = iterAny.CurrentRelativeInMeasureTimestamp?.RealValue ?? 0;
+            const jumpOccurred = Boolean(
+              iterAny.JumpOccurred || iterAny.backJumpOccurred || iterAny.forwardJumpOccurred
+            );
+            const passStartBeat = Math.max(0, (wholeNotes - relWholeNotes) * 4);
+            const mDurBeats = (iterAny.CurrentMeasure?.Duration?.RealValue ?? 1) * 4;
+            const existingPasses = passesByMeasure.get(measureIndex);
+            if (!existingPasses) {
+              passesByMeasure.set(measureIndex, [
+                { startBeat: passStartBeat, endBeat: passStartBeat + mDurBeats },
+              ]);
+            } else if (!existingPasses.some((p) => Math.abs(p.startBeat - passStartBeat) < 0.02)) {
+              existingPasses.push({ startBeat: passStartBeat, endBeat: passStartBeat + mDurBeats });
+            }
+
             steps.push({
-              wholeNotes: ts ? ts.RealValue : 0,
-              measureIndex: cursor.iterator.CurrentMeasureIndex ?? 0,
+              wholeNotes,
+              measureIndex,
               x,
               y,
               height,
+              jumpOccurred,
             });
             try {
               stepNotes.push(cursor.GNotesUnderCursor?.() || []);
@@ -656,6 +689,13 @@ export default function InteractiveScorePane({
           const yBottom = (botPos.y + botSize.height) * unitToPx;
           const startBeat = (topStaff.parentSourceMeasure?.AbsoluteTimestamp?.RealValue ?? 0) * 4;
           const durationBeats = (topStaff.parentSourceMeasure?.Duration?.RealValue ?? 1) * 4;
+          const rawPasses = passesByMeasure.get(mIdx);
+          const enrolledPasses: MeasureEnrolledPass[] =
+            rawPasses && rawPasses.length > 0
+              ? [...rawPasses]
+                  .sort((a, b) => a.startBeat - b.startBeat)
+                  .map((p) => ({ startBeat: p.startBeat, endBeat: p.startBeat + durationBeats }))
+              : [{ startBeat, endBeat: startBeat + durationBeats }];
 
           boxes.push({
             measureIndex: mIdx,
@@ -663,8 +703,9 @@ export default function InteractiveScorePane({
             y: yTop,
             width: Math.max(8, topSize.width * unitToPx),
             height: Math.max(24, yBottom - yTop),
-            startBeat,
+            startBeat: enrolledPasses[0].startBeat,
             durationBeats,
+            enrolledPasses,
           });
         }
 
@@ -955,7 +996,11 @@ export default function InteractiveScorePane({
 
     const { x: offX, y: offY } = svgOffsetRef.current;
     const matched = hitBoxesRef.current
-      .filter((box) => box.startBeat < bBeat - 0.05 && box.startBeat + box.durationBeats > aBeat + 0.05)
+      .filter((box) =>
+        box.enrolledPasses.some(
+          (p) => p.startBeat < bBeat - 0.05 && p.endBeat > aBeat + 0.05
+        )
+      )
       .sort((a, b) => a.measureIndex - b.measureIndex);
 
     return matched.map((box, idx) => {
@@ -1034,8 +1079,14 @@ export default function InteractiveScorePane({
         nextDiffIdx += 1;
       }
       const nextStep = nextDiffIdx < steps.length ? steps[nextDiffIdx] : null;
+      const nextIsJump =
+        Boolean(nextStep) &&
+        (nextStep!.jumpOccurred ||
+          nextStep!.measureIndex < curStep.measureIndex ||
+          nextStep!.measureIndex > curStep.measureIndex + 1);
       const sameSystem =
         Boolean(nextStep) &&
+        !nextIsJump &&
         Math.abs((nextStep as ScoreCursorStep).y - curStep.y) < 16 &&
         (nextStep as ScoreCursorStep).x >= curStep.x - 4;
 
@@ -1048,13 +1099,21 @@ export default function InteractiveScorePane({
         smoothX = curStep.x + frac * (nextStep.x - curStep.x);
       } else {
         const mBox = hitBoxByMeasureIdxRef.current.get(curStep.measureIndex) || hitBoxesRef.current[curStep.measureIndex];
-        const mEndWholeNotes = mBox && mBox.durationBeats > 0 ? (mBox.startBeat + mBox.durationBeats) / 4 : curStep.wholeNotes + 0.25;
+        const curBeat = curStep.wholeNotes * 4;
+        const curPass = mBox?.enrolledPasses.find(
+          (p) => curBeat >= p.startBeat - 0.05 && curBeat <= p.endBeat + 0.05
+        );
+        const mEndWholeNotes = curPass
+          ? curPass.endBeat / 4
+          : mBox && mBox.durationBeats > 0
+            ? (mBox.startBeat + mBox.durationBeats) / 4
+            : curStep.wholeNotes + 0.25;
         const measureRightX = mBox
           ? Math.max(curStep.x + 10, svgOffsetRef.current.x + mBox.x + mBox.width - 2)
           : curStep.x + 18;
         const spanEndWholeNotes =
-          nextStep && nextStep.wholeNotes > curStep.wholeNotes
-            ? nextStep.wholeNotes
+          nextStep && nextStep.wholeNotes > curStep.wholeNotes && !nextIsJump
+            ? Math.min(nextStep.wholeNotes, mEndWholeNotes)
             : Math.max(curStep.wholeNotes + 0.25, mEndWholeNotes);
         if (measureRightX > curStep.x && spanEndWholeNotes > curStep.wholeNotes) {
           const frac = Math.max(
@@ -1285,6 +1344,50 @@ export default function InteractiveScorePane({
     [mxlAvailable]
   );
 
+  const getCurrentAudioBeat = useCallback(
+    (tempoMap: TempoPoint[]): number | null => {
+      const vid = videoRef.current;
+      if (!vid || !Number.isFinite(vid.currentTime)) return null;
+      const audioSec = videoTimeToAudioSec(
+        vid.currentTime,
+        syncData,
+        activeSource,
+        normalDuration,
+        slowDuration
+      );
+      return timeSecToBeat(tempoMap, audioSec);
+    },
+    [videoRef, syncData, activeSource, normalDuration, slowDuration]
+  );
+
+  const pickEnrolledPassForMeasure = useCallback(
+    (box: MeasureHitBox, curBeat: number | null): MeasureEnrolledPass => {
+      const passes = box.enrolledPasses;
+      if (!passes.length) {
+        return { startBeat: box.startBeat, endBeat: box.startBeat + box.durationBeats };
+      }
+      if (passes.length === 1 || curBeat === null) {
+        return passes[0];
+      }
+      const firstStart = passes[0].startBeat;
+      const lastEnd = passes[passes.length - 1].endBeat;
+      if (curBeat >= firstStart - 1 && curBeat <= lastEnd + 1) {
+        let bestPass = passes[0];
+        let bestDist = Infinity;
+        for (const p of passes) {
+          const dist = Math.abs(0.5 * (p.startBeat + p.endBeat) - curBeat);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestPass = p;
+          }
+        }
+        return bestPass;
+      }
+      return passes[0];
+    },
+    []
+  );
+
   const measureRangeToVideoTimes = useCallback(
     (idxA: number, idxB: number): { startSec: number; endSec: number } | null => {
       const minIdx = Math.min(idxA, idxB);
@@ -1301,8 +1404,46 @@ export default function InteractiveScorePane({
         ? syncData.tempo_map
         : [{ tick: 0, beat: 0, time_sec: 0, bpm: 120 }];
 
-      const startAudioSec = beatToTimeSec(tempoMap, startBox.startBeat);
-      const endAudioSec = beatToTimeSec(tempoMap, endBox.startBeat + endBox.durationBeats);
+      const curBeat = getCurrentAudioBeat(tempoMap);
+      const pairs: Array<{ sp: MeasureEnrolledPass; ep: MeasureEnrolledPass; span: number }> = [];
+      for (const sp of startBox.enrolledPasses) {
+        for (const ep of endBox.enrolledPasses) {
+          if (ep.endBeat > sp.startBeat + 0.05) {
+            pairs.push({ sp, ep, span: ep.endBeat - sp.startBeat });
+          }
+        }
+      }
+
+      let bestStart = startBox.enrolledPasses[0];
+      let bestEnd = endBox.enrolledPasses[endBox.enrolledPasses.length - 1];
+      if (pairs.length > 0) {
+        let minSpan = Infinity;
+        for (const pair of pairs) {
+          if (pair.span < minSpan) minSpan = pair.span;
+        }
+        const candidates = pairs.filter((pair) => pair.span <= minSpan + 0.5);
+        const firstPassStart = candidates[0].sp.startBeat;
+        const lastPassEnd = candidates[candidates.length - 1].ep.endBeat;
+        if (curBeat !== null && curBeat >= firstPassStart - 1 && curBeat <= lastPassEnd + 1) {
+          let chosen = candidates[0];
+          let bestDist = Infinity;
+          for (const pair of candidates) {
+            const dist = Math.abs(0.5 * (pair.sp.startBeat + pair.ep.endBeat) - curBeat);
+            if (dist < bestDist) {
+              bestDist = dist;
+              chosen = pair;
+            }
+          }
+          bestStart = chosen.sp;
+          bestEnd = chosen.ep;
+        } else {
+          bestStart = candidates[0].sp;
+          bestEnd = candidates[0].ep;
+        }
+      }
+
+      const startAudioSec = beatToTimeSec(tempoMap, bestStart.startBeat);
+      const endAudioSec = beatToTimeSec(tempoMap, bestEnd.endBeat);
 
       const startSec = audioSecToVideoTime(
         startAudioSec,
@@ -1320,7 +1461,7 @@ export default function InteractiveScorePane({
       );
       return { startSec, endSec };
     },
-    [syncData, activeSource, normalDuration, slowDuration]
+    [syncData, activeSource, normalDuration, slowDuration, getCurrentAudioBeat]
   );
 
   dragCallbacksRef.current = {
@@ -1576,11 +1717,12 @@ export default function InteractiveScorePane({
       }
     }
 
-    const clickedBeat = hit.box.startBeat + hit.relX * hit.box.durationBeats;
-
     const tempoMap = syncData?.tempo_map?.length
       ? syncData.tempo_map
       : [{ tick: 0, beat: 0, time_sec: 0, bpm: 120 }];
+    const curBeat = getCurrentAudioBeat(tempoMap);
+    const chosenPass = pickEnrolledPassForMeasure(hit.box, curBeat);
+    const clickedBeat = chosenPass.startBeat + hit.relX * hit.box.durationBeats;
     const audioSec = beatToTimeSec(tempoMap, clickedBeat);
     const targetVideoSec = audioSecToVideoTime(
       audioSec,
