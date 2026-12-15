@@ -1,5 +1,26 @@
 [
   {
+    "id": "22",
+    "title": "Hallelujah",
+    "artist": "Leonard Cohen",
+    "difficulty": "Original",
+    "price": "6 €",
+    "coverImage": "/covers/Hallelujah_clean.jpg",
+    "gradient": "from-orange-500/20 via-dark-700 to-orange-500/5",
+    "stripePriceId": "",
+    "theme": "warm",
+    "audioPreviewUrl": "/audio-previews/Hallelujah.mp3",
+    "kofiId": "",
+    "paymentsDisabled": true,
+    "isArrangeMe": true,
+    "trending": false,
+    "isTrending": false,
+    "pdfPages": 4,
+    "arrangemeUrl": "",
+    "arrangemeEasyUrl": "",
+    "hasOriginal": true
+  },
+  {
     "id": "19",
     "title": "Carol of the Bells",
     "artist": "Traditional",
@@ -63,8 +84,8 @@
     "pdfPages": 3,
     "hasOriginal": true,
     "hasEasy": false,
-    "trending": true,
-    "isTrending": true
+    "trending": false,
+    "isTrending": false
   },
   {
     "id": "59",
@@ -129,8 +150,8 @@
     "easyStripePriceId": "price_1UCmWzQ4cuBqoYoXCuDpwsgr",
     "easyKofiId": "price_1UCmWzQ4cuBqoYoXCuDpwsgr",
     "easyId": "59",
-    "trending": false,
-    "isTrending": false,
+    "trending": true,
+    "isTrending": true,
     "pdfPages": 4,
     "easyPdfPages": 4
   },
@@ -459,24 +480,6 @@
     "audioPreviewUrl": "/audio-previews/Silent Night.mp3",
     "kofiId": "prod_dummy123",
     "format": "full_arrangement",
-    "trending": false,
-    "isTrending": false,
-    "pdfPages": 1
-  },
-  {
-    "id": "22",
-    "title": "Hallelujah",
-    "artist": "Leonard Cohen",
-    "difficulty": "Original",
-    "price": "4 €",
-    "coverImage": "/covers/Hallelujah_clean.jpg",
-    "gradient": "from-orange-500/20 via-dark-700 to-orange-500/5",
-    "stripePriceId": "pri_01kwap8afx26p78hem1c2hz3n9",
-    "theme": "warm",
-    "audioPreviewUrl": "/audio-previews/Hallelujah.mp3",
-    "kofiId": "prod_dummy123",
-    "paymentsDisabled": true,
-    "isArrangeMe": false,
     "trending": false,
     "isTrending": false,
     "pdfPages": 1
