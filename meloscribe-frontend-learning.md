@@ -187,3 +187,14 @@ Technical insights and resolved bugs specific to the meloscribe website (`C:\Dev
   1. In `vercel.json`, use explicit `"statusCode": 301` inside the `redirects` array rather than `"permanent": true` (which defaults to 308).
   2. For domain-level redirection (apex to `www` or vice versa), configure the redirect directly in the Vercel Dashboard under **Project Settings > Domains** and set the status code dropdown explicitly to **301 Moved Permanently**.
 
+
+
+---
+
+### OSMD 3.0 Repeats, Voltas, D.S. / Coda & Enrolled Timestamps (`InteractiveScorePane.tsx`, 2026-12-15)
+- **Bug / Phenomenon:** On scores containing repeats (`<repeat>`), 1st/2nd endings (`<ending>`), or jumps (`D.C.` / `D.S.` / `Coda`), Live Score playhead playback jumped back properly, but clicking measures after a repeat sought to the wrong video timestamp, Shift/drag looping mapped the wrong bars, and Cyan loop highlights highlighted earlier bars or disappeared altogether. Forward jumps on the same system row also interpolated smoothly across skipped 1st endings.
+- **Root Cause:** `cursor.iterator.CurrentEnrolledTimestamp` tracks the unrolled performance timeline, whereas `MeasureHitBox.startBeat` read `parentSourceMeasure.AbsoluteTimestamp` (the written notated score measure start).
+- **Solution:**
+  1. During the single `cursor.iterator` indexing walk, collect `enrolledPasses: Array<{ startBeat, endBeat }>` per `measureIndex` using `(CurrentEnrolledTimestamp - CurrentRelativeInMeasureTimestamp) * 4`, plus `jumpOccurred` (`JumpOccurred || backJumpOccurred || forwardJumpOccurred`).
+  2. Filter `loopHighlightBoxes` against all `enrolledPasses` overlapping the A-B range; pick the closest/active enrolled pass in `handleScoreClick` and minimal-span pass pairs in `measureRangeToVideoTimes`.
+  3. Set `nextIsJump = nextStep.jumpOccurred || nextStep.measureIndex < curStep.measureIndex || nextStep.measureIndex > curStep.measureIndex + 1` in `syncPlayheadToVideoTime` so the playhead snaps across jumps cleanly instead of gliding over skipped bars.

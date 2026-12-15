@@ -1,6 +1,6 @@
 # meloscribe-frontend — Project Status & Roadmap
 
-Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). Last updated: 2026-12-09.
+Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). Last updated: 2026-12-15.
 
 **GitHub repo:** https://github.com/meloscribe/meloscribe-frontend (public)
 **Hosted on:** Vercel (auto-deploy on push to `main`)
@@ -236,6 +236,12 @@ npm run dev
   - Replaced website `/covers/*_clean.jpg` assets (`cold`, `green`, `platinum`) to match the updated stage backdrops and removed em-/en-dashes around song card artists.
   - Updated `PaddleModal.tsx` across all 5 languages (`en`, `de`, `fr`, `es`, `it`) so licensed ArrangeMe / Sheet Music Direct entries no longer display bundle/practice-asset/Stripe wording: switches modal header to *"Get Official Sheet Music"*, left heading to *"Included via Sheet Music Direct:"*, displays an explicit copyright licensing note (*"only the sheet music PDF is available; MIDI files, practice videos, and the Interactive Practice Studio cannot be included"*), states Hal Leonard distribution above the CTA, keeps mobile summaries clean and readable, and hides the `"Payments secured by Stripe"` footer.
   - Updated `handleDownloadClick()` in `App.tsx` so ALL ArrangeMe songs (including single Original-only titles without Easy) open `PaddleModal` consistently instead of triggering an instant external redirect.
+- **Stripe Express Checkout Hardening (`PaddleModal.tsx`, `2026-12-11`):**
+  - Added automatic `loaderror` Hosted Checkout fallback, `expressCheckout.on('cancel')` state reset, email prefill with automatic error-clear on edit, and a non-blocking Apple Pay browser hint for iOS Facebook/Instagram In-App Browsers (`fec0b6d`).
+- **OSMD Live Score Repeat/Jump Enrollment Sync & Hallelujah ArrangeMe Catalog Update (`InteractiveScorePane.tsx`, `songs.json`, `2026-12-15`):**
+  - Fixed all 4 repeat/volta/`D.C.`/`D.S.`/`Coda` bugs in `InteractiveScorePane.tsx` by recording every enrolled measure pass (`enrolledPasses`) and `jumpOccurred` flag from OSMD's `CurrentEnrolledTimestamp` + `CurrentRelativeInMeasureTimestamp` during cursor indexing (`7e6552b`).
+  - Updated click-to-seek (`handleScoreClick`), drag/Shift-click measure loop selection (`measureRangeToVideoTimes`), cyan A-B loop measure highlights (`loopHighlightBoxes`), and playhead interpolation (`syncPlayheadToVideoTime`) to use the active enrolled pass and suppress forward-jump glide over skipped endings/codas. Verified with `npx tsc --noEmit` + `npm run build` (`vite build` + 29 SEO pages).
+  - Updated `Hallelujah` in `website/src/data/songs.json` (`d2af763`) as copyright-managed `isArrangeMe: true` / `paymentsDisabled: true` awaiting automatic Sheet Music Direct URL sync.
 
 ## Active Blockers / Next Steps
 
