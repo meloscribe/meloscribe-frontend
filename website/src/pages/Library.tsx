@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Library as LibraryIcon, Loader2, LogOut, Mail, Music, Send, X } from 'lucide-react';
 import PurchasedSongsSection, { PurchasedSongItem } from '../components/PurchasedSongsSection';
 import { trackStudioEvent } from '../lib/outboundTracker';
@@ -18,7 +18,8 @@ interface LibraryProps {
   showToast: (message: string) => void;
 }
 
-const TOKEN_STORAGE_KEY = 'meloscribe_library_token';
+const SESSION_STORAGE_KEY = 'meloscribe_library_session';
+const LEGACY_TOKEN_STORAGE_KEY = 'meloscribe_library_token';
 
 const translations = {
   en: {
@@ -30,12 +31,12 @@ const translations = {
     sendMagicLink: 'Send Magic Link',
     sending: 'Sending...',
     sentMessage:
-      'Check your inbox. If you have purchased sheets with this email, your 1-click access link is on the way.',
+      'Check your inbox. If you have purchased sheets with this email, your 1-click access link is on the way. It stays valid for 2 hours, and once opened your browser stays signed in for 60 days.',
     sendAnother: 'Use a different email',
     loadingLibrary: 'Loading your sheet music library...',
     songCountOne: '1 arrangement',
     songCountMany: '{count} arrangements',
-    signOut: 'Sign out',
+    signOut: 'Log out',
     emptyTitle: 'No sheets in your library yet',
     emptyDesc: 'Browse the catalog to grab your first piano arrangement.',
     browseCatalog: 'Browse Sheets',
@@ -43,6 +44,8 @@ const translations = {
     supportLink: 'Email support',
     invalidEmailErr: 'Please enter a valid email address.',
     requestErr: 'Could not send link right now. Please try again.',
+    linkExpiredErr: 'This login link has expired or is invalid. Please request a new one below.',
+    linkAlreadyUsedErr: 'This login link has already been used. Please request a fresh login link below.',
     studioHintText: 'Curious what piano, audio setup, or ear-training tools I use?',
     studioHintCta: 'Explore My Gear',
     upsellReminder3For2: '24h order bundle active: add 3 more sheets for the price of 2',
@@ -61,7 +64,7 @@ const translations = {
     sendMagicLink: 'Magic Link senden',
     sending: 'Sende...',
     sentMessage:
-      'Prüfe dein Postfach. Falls zu dieser E-Mail-Adresse Noten gekauft wurden, ist dein 1-Klick-Zugangslink unterwegs.',
+      'Prüfe dein Postfach. Falls zu dieser E-Mail-Adresse Noten gekauft wurden, ist dein 1-Klick-Zugangslink unterwegs. Der Link ist 2 Stunden gültig; danach bleibst du auf diesem Gerät 60 Tage angemeldet.',
     sendAnother: 'Andere E-Mail-Adresse eingeben',
     loadingLibrary: 'Lade deine Noten-Bibliothek...',
     songCountOne: '1 Arrangement',
@@ -74,6 +77,8 @@ const translations = {
     supportLink: 'Support anschreiben',
     invalidEmailErr: 'Bitte gib eine gültige E-Mail-Adresse ein.',
     requestErr: 'Link konnte gerade nicht gesendet werden. Bitte versuche es erneut.',
+    linkExpiredErr: 'Dieser Anmelde-Link ist abgelaufen oder ungültig. Fordere unten einfach einen neuen an.',
+    linkAlreadyUsedErr: 'Dieser Anmelde-Link wurde bereits verwendet. Fordere unten einen frischen Link an.',
     studioHintText: 'Neugierig, welches Piano, Audio-Setup oder Gehörbildungs-Tool ich nutze?',
     studioHintCta: 'Mein Equipment ansehen',
     upsellReminder3For2: '24h-Bestell-Bundle aktiv: 3 weitere Songs zum Preis von 2',
@@ -92,7 +97,7 @@ const translations = {
     sendMagicLink: 'Envoyer le lien magique',
     sending: 'Envoi...',
     sentMessage:
-      'Vérifiez votre boîte de réception. Si vous avez acheté des partitions avec cet e-mail, votre lien d’accès en 1 clic est en route.',
+      'Vérifiez votre boîte de réception. Si vous avez acheté des partitions avec cet e-mail, votre lien d’accès en 1 clic est en route. Ce lien est valable 2 heures, puis votre navigateur reste connecté 60 jours.',
     sendAnother: 'Utiliser un autre e-mail',
     loadingLibrary: 'Chargement de votre bibliothèque...',
     songCountOne: '1 arrangement',
@@ -105,6 +110,8 @@ const translations = {
     supportLink: 'Contacter le support',
     invalidEmailErr: 'Veuillez entrer une adresse e-mail valide.',
     requestErr: "Impossible d'envoyer le lien pour le moment. Veuillez réessayer.",
+    linkExpiredErr: 'Ce lien de connexion a expiré ou est invalide. Demandez-en un nouveau ci-dessous.',
+    linkAlreadyUsedErr: 'Ce lien de connexion a déjà été utilisé. Veuillez demander un nouveau lien ci-dessous.',
     studioHintText: 'Curieux de découvrir mon piano, mon setup audio ou mes outils d’oreille musicale ?',
     studioHintCta: 'Voir mon matériel',
     upsellReminder3For2: 'Offre 24h active : 3 partitions en plus pour le prix de 2',
@@ -123,7 +130,7 @@ const translations = {
     sendMagicLink: 'Enviar Magic Link',
     sending: 'Enviando...',
     sentMessage:
-      'Revisa tu correo. Si compraste partituras con esta dirección, tu enlace de acceso en 1 clic ya está en camino.',
+      'Revisa tu correo. Si compraste partituras con esta dirección, tu enlace de acceso en 1 clic ya está en camino. Es válido durante 2 horas y luego permanecerás conectado 60 días en este dispositivo.',
     sendAnother: 'Usar otro correo',
     loadingLibrary: 'Cargando tu biblioteca de partituras...',
     songCountOne: '1 arreglo',
@@ -136,6 +143,8 @@ const translations = {
     supportLink: 'Contactar soporte',
     invalidEmailErr: 'Por favor, introduce un correo electrónico válido.',
     requestErr: 'No se pudo enviar el enlace ahora mismo. Inténtalo de nuevo.',
+    linkExpiredErr: 'Este enlace de acceso ha caducado o no es válido. Solicita uno nuevo abajo.',
+    linkAlreadyUsedErr: 'Este enlace de acceso ya se ha utilizado. Solicita un enlace nuevo abajo.',
     studioHintText: '¿Tienes curiosidad por el piano, setup de audio o herramientas de oído que uso?',
     studioHintCta: 'Ver mi equipo',
     upsellReminder3For2: 'Paquete 24h activo: 3 partituras más al precio de 2',
@@ -154,7 +163,7 @@ const translations = {
     sendMagicLink: 'Invia Magic Link',
     sending: 'Invio...',
     sentMessage:
-      'Controlla la tua casella di posta. Se hai acquistato spartiti con questa email, il tuo link di accesso con 1 clic è in arrivo.',
+      'Controlla la tua casella di posta. Se hai acquistato spartiti con questa email, il tuo link di accesso con 1 clic è in arrivo. Resta valido per 2 ore e poi il tuo browser rimarrà connesso per 60 giorni.',
     sendAnother: 'Usa un’altra email',
     loadingLibrary: 'Caricamento della tua libreria...',
     songCountOne: '1 arrangiamento',
@@ -167,6 +176,8 @@ const translations = {
     supportLink: 'Contatta supporto',
     invalidEmailErr: 'Inserisci un indirizzo email valido.',
     requestErr: 'Impossibile inviare il link in questo momento. Riprova.',
+    linkExpiredErr: 'Questo link di accesso è scaduto o non è valido. Richiedine uno nuovo qui sotto.',
+    linkAlreadyUsedErr: 'Questo link di accesso è già stato utilizzato. Richiedi un nuovo link qui sotto.',
     studioHintText: 'Curioso di scoprire il piano, il setup audio e gli strumenti per l’orecchio che uso?',
     studioHintCta: 'Scopri la mia attrezzatura',
     upsellReminder3For2: 'Bundle 24h attivo: 3 spartiti in più al prezzo di 2',
@@ -208,6 +219,7 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [linkSent, setLinkSent] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const exchangedTokenRef = useRef<string | null>(null);
 
   const loadLibraryWithToken = useCallback(
     async (token: string) => {
@@ -216,7 +228,8 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
         const res = await fetch(`${API_BASE}/api/library/${encodeURIComponent(token)}`);
         if (!res.ok) {
           try {
-            localStorage.removeItem(TOKEN_STORAGE_KEY);
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
           } catch {}
           setLibraryEmail(null);
           setItems([]);
@@ -283,31 +296,86 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
   }, [activeUpsell, upsellDismissed, upsellRemainingSec]);
 
   useEffect(() => {
-    let token: string | null = null;
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const urlToken = (params.get('token') || '').trim();
-      if (urlToken) {
-        token = urlToken;
-        try {
-          localStorage.setItem(TOKEN_STORAGE_KEY, urlToken);
-        } catch {}
-        try {
-          window.history.replaceState({}, '', '/library');
-        } catch {}
-      } else {
-        try {
-          token = localStorage.getItem(TOKEN_STORAGE_KEY);
-        } catch {}
-      }
+    if (typeof window === 'undefined') {
+      setLoading(false);
+      return;
     }
 
-    if (token) {
-      loadLibraryWithToken(token);
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = (params.get('token') || '').trim();
+
+    if (urlToken) {
+      if (exchangedTokenRef.current === urlToken) {
+        return;
+      }
+      exchangedTokenRef.current = urlToken;
+      try {
+        window.history.replaceState({}, '', '/library');
+      } catch {}
+
+      const exchangeAndLoad = async () => {
+        setLoading(true);
+        setFormError(null);
+        setLinkSent(false);
+        try {
+          const exRes = await fetch(`${API_BASE}/api/library/exchange`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: urlToken }),
+          });
+          const exData = await exRes.json().catch(() => ({}));
+          if (!exRes.ok || !exData?.session_token) {
+            try {
+              localStorage.removeItem(SESSION_STORAGE_KEY);
+              localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+            } catch {}
+            const isAlreadyUsed = exRes.status === 410 || exData?.detail === 'link_already_used';
+            setFormError(isAlreadyUsed ? t.linkAlreadyUsedErr : t.linkExpiredErr);
+            setLibraryEmail(null);
+            setItems([]);
+            setActiveUpsell(null);
+            setLoading(false);
+            return;
+          }
+
+          try {
+            localStorage.setItem(SESSION_STORAGE_KEY, exData.session_token);
+            localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+            if (exData.email) {
+              localStorage.setItem('meloscribe_verified_email', String(exData.email).trim().toLowerCase());
+            }
+          } catch {}
+
+          await loadLibraryWithToken(exData.session_token);
+        } catch {
+          try {
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+          } catch {}
+          setFormError(t.linkExpiredErr);
+          setLibraryEmail(null);
+          setItems([]);
+          setActiveUpsell(null);
+          setLoading(false);
+        }
+      };
+
+      exchangeAndLoad();
+      return;
+    }
+
+    let storedSession: string | null = null;
+    try {
+      storedSession =
+        localStorage.getItem(SESSION_STORAGE_KEY) || localStorage.getItem(LEGACY_TOKEN_STORAGE_KEY);
+    } catch {}
+
+    if (storedSession) {
+      loadLibraryWithToken(storedSession);
     } else {
       setLoading(false);
     }
-  }, [loadLibraryWithToken]);
+  }, [API_BASE, loadLibraryWithToken, t.linkAlreadyUsedErr, t.linkExpiredErr]);
 
   const handleRequestMagicLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -337,17 +405,19 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
   };
 
   const handleSignOut = () => {
-    let existingToken: string | null = null;
+    let existingSession: string | null = null;
     try {
-      existingToken = localStorage.getItem(TOKEN_STORAGE_KEY);
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      existingSession =
+        localStorage.getItem(SESSION_STORAGE_KEY) || localStorage.getItem(LEGACY_TOKEN_STORAGE_KEY);
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
       localStorage.removeItem('meloscribe_verified_email');
     } catch {}
-    if (existingToken) {
+    if (existingSession) {
       fetch(`${API_BASE}/api/library/logout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: existingToken }),
+        body: JSON.stringify({ session_token: existingSession }),
         keepalive: true,
       }).catch(() => {});
     }
