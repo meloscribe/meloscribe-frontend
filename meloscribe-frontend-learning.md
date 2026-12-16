@@ -4,6 +4,10 @@ Technical insights and resolved bugs specific to the meloscribe website (`C:\Dev
 
 ---
 
+### 2026-12-17: Private Master Catalog Stripping & Historical Purchase Cover Fallback (`PurchasedSongsSection.tsx`)
+- **Zero-Byte Public Repo Cleanup**: Moving `hidden: true` songs solely to the private backend repos + stripping hidden `.mp3` previews and `.jpg` covers from `website/public/` prevents copyright/scraper exposure in the public `meloscribe-frontend` repo and JS/HTML bundle (`0` hidden title hits across `dist/`).
+- **No 404 Cover Requests on Legacy Orders**: Historical purchases or unlocks of hidden songs still resolve downloads via R2/SQLite on `/order/:hash` and `/library`; updating `getSongCoverSrc()` in `PurchasedSongsSection.tsx` to return `""` when absent from `CATALOG_COVER_BY_TITLE` (rendering `<Music />` only) eliminates 404 image requests without restoring song artwork or filenames to the public repo.
+
 ### 2026-12-16: Google Indexing Failure on SPA Song Pages (`/sheets/<slug>`)
 - **Root Causes**:
   1. **Zero Internal `<a href>` Links (`App.tsx`)**: Wrapping song cards in `<div onClick>` and "View All" in `<button onClick>` left all `/sheets/<slug>` URLs invisible in the internal link graph (orphan pages).
@@ -98,10 +102,10 @@ Technical insights and resolved bugs specific to the meloscribe website (`C:\Dev
 
 ---
 
-### songs.json sync — Python pipeline writes, React reads
-- The desktop upload pipeline writes directly to `website/src/songs.json` in this repo and syncs to Oracle VM. React reads it at build time.
-- Ensure the pipeline path reference points to `C:\Dev\meloscribe-frontend\website\src\data\songs.json`.
-- Songs use `stripePriceId` as the primary purchase identifier.
+### songs.json sync — Private Master writes, stripped public export for React
+- Private Master `songs.json` (including all `hidden: true` entries) lives exclusively in `meloscribe-app`, `meloscribe-backend`, and Oracle VM (`resolve_master_songs_path` / `sync_catalog_repos_and_public_assets` in `shared.py`).
+- `C:\Dev\meloscribe-frontend\website\src\data\songs.json` receives ONLY visible songs (`not s.get("hidden")`) plus technical `global_settings`, while `.mp3` previews and `.jpg` covers for hidden songs are automatically archived out of `website/public/`. React reads the stripped catalog at build time (`vite build` + `prerender-seo.mjs`).
+- Songs use `stripePriceId` (or `isArrangeMe` + `arrangemeUrl`) as the primary purchase/redirect identifier.
 
 ---
 

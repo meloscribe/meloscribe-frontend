@@ -55,7 +55,7 @@ const CATALOG_COVER_BY_TITLE: Record<string, string> = (() => {
 
 export const getSongCoverSrc = (songName: string): string => {
   const canon = getCanonicalSongTitle(songName);
-  return CATALOG_COVER_BY_TITLE[canon.toLowerCase()] || `/covers/${canon}.jpg`;
+  return CATALOG_COVER_BY_TITLE[canon.toLowerCase()] || '';
 };
 
 const translations = {
@@ -643,14 +643,16 @@ export default function PurchasedSongsSection({
                 <div className="flex items-center justify-between gap-2.5 min-w-0">
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-dark-900 flex-shrink-0 flex items-center justify-center border border-white/10 overflow-hidden relative">
-                      <img
-                        src={coverSrc}
-                        alt={group.title}
-                        className="w-full h-full object-cover relative z-10"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
+                      {coverSrc && (
+                        <img
+                          src={coverSrc}
+                          alt={group.title}
+                          className="w-full h-full object-cover relative z-10"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      )}
                       <Music className="w-4 h-4 text-neon-cyan absolute" />
                     </div>
 

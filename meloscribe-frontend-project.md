@@ -1,6 +1,6 @@
 # meloscribe-frontend — Project Status & Roadmap
 
-Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). Last updated: 2026-12-15.
+Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). Last updated: 2026-12-17.
 
 **GitHub repo:** https://github.com/meloscribe/meloscribe-frontend (public)
 **Hosted on:** Vercel (auto-deploy on push to `main`)
@@ -26,7 +26,7 @@ npm run dev
 - **Framework:** React SPA built with Vite + TypeScript
 - **Styling:** Tailwind CSS + custom neon/glassmorphism aesthetics
 - **Routing:** Lightweight client-side routing via `window.location.pathname` state
-- **Song catalog:** `website/src/data/songs.json` — read by both React and the Python upload pipeline
+- **Song catalog:** `website/src/data/songs.json` — filtered public export generated automatically from private Master `songs.json` (`meloscribe-app` / `meloscribe-backend` + Oracle VM). Hidden entries (`hidden: true`) and their public audio previews/covers are stripped before pushing to GitHub/Vercel so zero bytes exist in the public repo or JS bundle.
 - **Payment:** Stripe Checkout redirect & embedded flow (FastAPI session creation)
 - **Download security:** `/order/:hash` success page → `api.meloscribe.dev/api/order/details` → 15-min R2 presigned URLs (max 50 downloads, max 12 unique IPs)
 
@@ -246,6 +246,11 @@ npm run dev
 - [x] **Google Index Fix: Internal Song `<a href>` Links, Self-Canonicals & Rich JSON-LD Prerender (`2026-12-16`):**
   - Diagnosed why `site:meloscribesheets.com` indexed only `/` without individual `/sheets/<slug>` pages: (1) all homepage & `/sheets` song cards used `<div onClick>`/`<button>` instead of `<a href="/sheets/<slug>">` leaving all 29 song pages as crawl-orphans; (2) `/sheets`, `/suggestions`, and `/setup` lacked prerendered `dist/<route>/index.html` files, so Vercel served the root `index.html` with `<link rel="canonical" href="https://meloscribesheets.com/" />` causing Google to treat the catalog as a homepage duplicate; (3) prerendered `/sheets/<slug>` pages contained only a 35-word stub with no JSON-LD or internal links.
   - Updated `website/src/App.tsx` (crawlable `<a href="/sheets/<slug>">` on all song cards and `<a href="/sheets">` on View All CTA, plus dynamic `<title>`, `<meta name="description">`, `<link rel="canonical">`, and `og:url` updates on SPA transitions), removed legacy `cdn.paddle.com/paddle/v2/paddle.js` from `website/index.html`, and upgraded `website/scripts/prerender-seo.mjs` to prerender `/`, `/sheets` (full 29-song semantic list + `CollectionPage`/`ItemList` JSON-LD), `/suggestions`, `/setup`, legal routes (each with its own self-canonical), and rich `/sheets/<slug>` pages (`BreadcrumbList` + `Product` + `MusicComposition` JSON-LD, cover image, details, and 6 internal related-song links). Verified with `npm run build` (`vite build` + 29 song pages + 33-URL sitemap).
+
+- [x] **Two-Token `/library` Session Auth, Stripped 17-Song Public Catalog & Safe Purchase Cover Fallback (2026-12-16 / 2026-12-17):**
+  - Updated `website/src/pages/Library.tsx` for Two-Token Auth: strips `?token=...` immediately via `window.history.replaceState`, exchanges the 2h single-use link via `POST /api/library/exchange` for a 60-day `localStorage` session (`meloscribe_library_session`), displays localized expired/used errors (`401`/`410`) and 2h email notices across all 5 languages (`en/de/fr/es/it`), and adds a localized Logout button calling `POST /api/library/logout`.
+  - Switched catalog publishing to strip all `12` copyright-sensitive `hidden: true` songs (*Experience*, *River Flows in You*, *Icarus*, *Cornfield Chase*, *Succession Theme*, *No Surprises*, *Mary On A Cross*, *Past Lives*, *Your love is my drug*, *The Scientist*, *Mockingbird*, *Believer*) plus their `99` `.mp3`/`.jpg` assets out of `meloscribe-frontend`, leaving `17` visible songs (`+ global_settings`) and verified `0` bundle/sitemap leaks (`vite build` + `prerender-seo.mjs` prerenders `17` song pages / `21` URLs). Updated `Hallelujah` with live Sheet Music Direct link (`ID 2349289`).
+  - Updated `PurchasedSongsSection.tsx` (`getSongCoverSrc`) to return `""` instead of guessing `/covers/${canon}.jpg` for removed hidden covers, avoiding 404 requests while cleanly rendering `<Music />` fallback icons on existing customer `/order/:hash` and `/library` views.
 
 ## Active Blockers / Next Steps
 
