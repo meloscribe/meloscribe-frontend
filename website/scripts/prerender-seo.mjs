@@ -123,6 +123,9 @@ if (!fs.existsSync(distHtmlPath)) {
   process.exit(1);
 }
 
+// Keep <div id="root"></div> empty in all static HTML outputs so JS users never see a plain-HTML FOUC flash on reload.
+// Put full semantic HTML + internal song links in <noscript> (for no-JS crawlers like Pinterestbot), while Googlebot
+// executes the React bundle and crawls real <a href="/sheets/<slug>"> elements + <head> JSON-LD & self-canonicals.
 const baseHtml = fs.readFileSync(distHtmlPath, 'utf8');
 const allSongs = JSON.parse(fs.readFileSync(songsPath, 'utf8'));
 
@@ -137,7 +140,7 @@ for (const song of allSongs) {
   visibleSongs.push({ ...song, slug });
 }
 
-// 1. Prerender each visible song page (/sheets/<slug>) with rich HTML + JSON-LD + internal cross-links
+// 1. Prerender each visible song page (/sheets/<slug>)
 let renderedCount = 0;
 
 for (let i = 0; i < visibleSongs.length; i++) {
@@ -195,11 +198,9 @@ for (let i = 0; i < visibleSongs.length; i++) {
         '@type': 'MusicComposition',
         name: song.title,
         composer: { '@type': 'Person', name: song.artist },
-        musicalKey: undefined,
         musicArrangement: {
           '@type': 'MusicComposition',
           name: `${song.title} (${difficultyLabel} Solo Piano Arrangement)`,
-          lyricist: undefined,
         },
       },
     ],
@@ -215,7 +216,6 @@ for (let i = 0; i < visibleSongs.length; i++) {
     jsonLd,
   });
 
-  // Related internal links to eliminate orphan graphs
   const related = [];
   for (let offset = 1; offset <= 6 && offset < visibleSongs.length; offset++) {
     related.push(visibleSongs[(i + offset) % visibleSongs.length]);
@@ -223,7 +223,7 @@ for (let i = 0; i < visibleSongs.length; i++) {
   const relatedHtml = related
     .map(
       (r) =>
-        `<li><a href="/sheets/${escapeHtml(r.slug)}" style="color:#00f5ff;text-decoration:underline;">${escapeHtml(r.title)} &mdash; ${escapeHtml(r.artist)} (${escapeHtml(r.difficulty || 'Original')})</a></li>`
+        `<li><a href="/sheets/${escapeHtml(r.slug)}" style="color:#00f5ff;text-decoration:underline;">${escapeHtml(r.title)} by ${escapeHtml(r.artist)} (${escapeHtml(r.difficulty || 'Original')})</a></li>`
     )
     .join('');
 
@@ -231,10 +231,10 @@ for (let i = 0; i < visibleSongs.length; i++) {
     ? `Licensed solo piano score distributed via Hal Leonard / Sheet Music Direct (${pagesInfo}).`
     : `Includes ${pagesInfo}, expressive live-recorded MIDI file, 60fps overhead piano tutorial video, and Interactive Practice Studio with Live Score playback.`;
 
-  const fallbackHtml =
-    `<div id="root"><main data-seo-fallback="true" style="max-width:780px;margin:48px auto;padding:24px;color:#e4e4e7;font-family:system-ui,-apple-system,sans-serif;">` +
+  const noscriptSong =
+    `<noscript><main style="max-width:780px;margin:48px auto;padding:24px;color:#e4e4e7;font-family:system-ui,-apple-system,sans-serif;">` +
     `<nav aria-label="Breadcrumb" style="font-size:13px;color:#a1a1aa;margin-bottom:16px;"><a href="/" style="color:#00f5ff;">Home</a> / <a href="/sheets" style="color:#00f5ff;">Sheet Music Catalog</a> / <span>${escapeHtml(song.title)}</span></nav>` +
-    `<h1 style="font-size:30px;font-weight:700;margin:0 0 10px 0;">${escapeHtml(song.title)} &mdash; ${escapeHtml(song.artist)} Piano Sheet Music</h1>` +
+    `<h1 style="font-size:30px;font-weight:700;margin:0 0 10px 0;">${escapeHtml(song.title)} (${escapeHtml(song.artist)}) Piano Sheet Music</h1>` +
     `<p style="font-size:15px;color:#a1a1aa;margin:0 0 16px 0;">Difficulty: ${escapeHtml(difficultyLabel)} &bull; Price: ${escapeHtml(priceText)} &bull; ${escapeHtml(pagesInfo)}</p>` +
     `<img src="${escapeHtml(rawCover)}" alt="${escapeHtml(song.title)} by ${escapeHtml(song.artist)} piano sheet cover" width="640" height="480" style="max-width:100%;height:auto;border-radius:12px;margin:0 0 18px 0;" />` +
     `<p style="font-size:16px;line-height:1.65;color:#e4e4e7;margin:0 0 14px 0;">${escapeHtml(pageDesc)}</p>` +
@@ -243,14 +243,9 @@ for (let i = 0; i < visibleSongs.length; i++) {
     `<h2 style="font-size:18px;font-weight:600;margin:0 0 10px 0;">More Piano Sheet Music Arrangements</h2>` +
     `<ul style="line-height:1.8;padding-left:20px;margin:0 0 14px 0;">${relatedHtml}</ul>` +
     `<p style="margin:0;"><a href="/sheets" style="color:#00f5ff;text-decoration:underline;">Browse all ${visibleSongs.length} piano arrangements in the catalog</a></p>` +
-    `</section>` +
-    `</main></div>`;
+    `</section></main></noscript>`;
 
-  html = html.replace(/<div\s+id=["']root["']\s*><\/div>/i, fallbackHtml);
-  html = html.replace(
-    /<noscript>[\s\S]*?<\/noscript>/i,
-    `<noscript><p style="padding:16px 24px;color:#d4d4d8;text-align:center;">JavaScript enables the interactive audio preview and instant checkout for ${escapeHtml(song.title)} by ${escapeHtml(song.artist)}. <a href="/sheets" style="color:#00f5ff;">Back to catalog</a>.</p></noscript>`
-  );
+  html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, noscriptSong);
 
   const outDir = path.join(distDir, 'sheets', song.slug);
   fs.mkdirSync(outDir, { recursive: true });
@@ -258,11 +253,11 @@ for (let i = 0; i < visibleSongs.length; i++) {
   renderedCount += 1;
 }
 
-// 2. Prerender /sheets catalog with its own self-canonical and full semantic list of internal links
+// 2. Prerender /sheets catalog with self-canonical and JSON-LD (no visible #root flash)
 const catalogListHtml = visibleSongs
   .map(
     (s) =>
-      `<li><a href="/sheets/${escapeHtml(s.slug)}" style="color:#00f5ff;text-decoration:underline;">${escapeHtml(s.title)} &mdash; ${escapeHtml(s.artist)}</a> (${escapeHtml(s.difficulty || 'Original')}, ${escapeHtml(s.price || '6 €')})</li>`
+      `<li><a href="/sheets/${escapeHtml(s.slug)}" style="color:#00f5ff;text-decoration:underline;">${escapeHtml(s.title)} by ${escapeHtml(s.artist)}</a> (${escapeHtml(s.difficulty || 'Original')}, ${escapeHtml(s.price || '6 €')})</li>`
   )
   .join('');
 
@@ -291,13 +286,13 @@ let sheetsIndexHtml = setHeadMetadata(baseHtml, {
   jsonLd: catalogJsonLd,
 });
 sheetsIndexHtml = sheetsIndexHtml.replace(
-  /<div\s+id=["']root["']\s*><\/div>/i,
-  `<div id="root"><main data-seo-fallback="true" style="max-width:860px;margin:48px auto;padding:24px;color:#e4e4e7;font-family:system-ui,-apple-system,sans-serif;"><h1 style="font-size:30px;font-weight:700;margin:0 0 12px 0;">Piano Sheet Music Catalog</h1><p style="font-size:15px;line-height:1.6;color:#d4d4d8;margin:0 0 18px 0;">Explore all ${visibleSongs.length} piano arrangements arranged by ear by Tobias Baumann. Each arrangement includes printable PDF sheet music, live-recorded MIDI, and interactive practice tools.</p><ul style="line-height:1.9;padding-left:20px;">${catalogListHtml}</ul></main></div>`
+  /<noscript>[\s\S]*?<\/noscript>/i,
+  `<noscript><main style="max-width:860px;margin:48px auto;padding:24px;color:#e4e4e7;font-family:system-ui,-apple-system,sans-serif;"><h1 style="font-size:30px;font-weight:700;margin:0 0 12px 0;">Piano Sheet Music Catalog</h1><p style="font-size:15px;line-height:1.6;color:#d4d4d8;margin:0 0 18px 0;">Explore all ${visibleSongs.length} piano arrangements arranged by ear by Tobias Baumann. Each arrangement includes printable PDF sheet music, live-recorded MIDI, and interactive practice tools.</p><ul style="line-height:1.9;padding-left:20px;">${catalogListHtml}</ul></main></noscript>`
 );
 fs.mkdirSync(path.join(distDir, 'sheets'), { recursive: true });
 fs.writeFileSync(path.join(distDir, 'sheets', 'index.html'), sheetsIndexHtml, 'utf8');
 
-// 3. Prerender secondary public routes with self-canonicals so they never collide with '/'
+// 3. Prerender secondary public routes with self-canonicals
 const secondaryRoutes = [
   {
     route: 'suggestions',
@@ -344,22 +339,15 @@ for (const page of secondaryRoutes) {
     pageDesc: page.desc,
   });
   routeHtml = routeHtml.replace(
-    /<div\s+id=["']root["']\s*><\/div>/i,
-    `<div id="root"><main data-seo-fallback="true" style="max-width:780px;margin:48px auto;padding:24px;color:#e4e4e7;font-family:system-ui,-apple-system,sans-serif;"><h1 style="font-size:28px;font-weight:700;margin:0 0 12px 0;">${escapeHtml(page.heading)}</h1><p style="font-size:15px;line-height:1.6;color:#d4d4d8;margin:0 0 16px 0;">${escapeHtml(page.desc)}</p><p><a href="/sheets" style="color:#00f5ff;text-decoration:underline;">Browse Sheet Music Catalog</a></p></main></div>`
+    /<noscript>[\s\S]*?<\/noscript>/i,
+    `<noscript><main style="max-width:780px;margin:48px auto;padding:24px;color:#e4e4e7;font-family:system-ui,-apple-system,sans-serif;"><h1 style="font-size:28px;font-weight:700;margin:0 0 12px 0;">${escapeHtml(page.heading)}</h1><p style="font-size:15px;line-height:1.6;color:#d4d4d8;margin:0 0 16px 0;">${escapeHtml(page.desc)}</p><p><a href="/sheets" style="color:#00f5ff;text-decoration:underline;">Browse Sheet Music Catalog</a></p></main></noscript>`
   );
   const routeDir = path.join(distDir, page.route);
   fs.mkdirSync(routeDir, { recursive: true });
   fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf8');
 }
 
-// 4. Enrich home dist/index.html with semantic song links inside #root + WebSite JSON-LD
-const featuredOrTop = visibleSongs.slice(0, 12);
-const homeSongLinks = featuredOrTop
-  .map(
-    (s) =>
-      `<li><a href="/sheets/${escapeHtml(s.slug)}" style="color:#00f5ff;text-decoration:underline;">${escapeHtml(s.title)} &mdash; ${escapeHtml(s.artist)} Piano Sheet Music</a></li>`
-  )
-  .join('');
+// 4. Enrich home dist/index.html head JSON-LD + <noscript> links without touching empty #root (zero flash)
 const homeJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -375,8 +363,8 @@ let homeHtml = setHeadMetadata(baseHtml, {
   jsonLd: homeJsonLd,
 });
 homeHtml = homeHtml.replace(
-  /<div\s+id=["']root["']\s*><\/div>/i,
-  `<div id="root"><main data-seo-fallback="true" style="max-width:860px;margin:48px auto;padding:24px;color:#e4e4e7;font-family:system-ui,-apple-system,sans-serif;"><h1 style="font-size:32px;font-weight:700;margin:0 0 12px 0;">meloscribe &mdash; Handcrafted Piano Sheet Music, MIDI &amp; Tutorials</h1><p style="font-size:16px;line-height:1.6;color:#d4d4d8;margin:0 0 18px 0;">Discover ${visibleSongs.length} solo piano arrangements transcribed by ear, complete with printable PDF sheet music, live-recorded MIDI, and 60fps overhead tutorials.</p><nav aria-label="Primary"><a href="/sheets" style="color:#00f5ff;margin-right:16px;">Sheet Music Catalog (${visibleSongs.length})</a><a href="/suggestions" style="color:#00f5ff;margin-right:16px;">Song Suggestions</a><a href="/setup" style="color:#00f5ff;">Piano Setup</a></nav><h2 style="font-size:20px;margin:24px 0 10px 0;">Featured Piano Arrangements</h2><ul style="line-height:1.9;padding-left:20px;">${homeSongLinks}</ul></main></div>`
+  /<p style="margin-top: 12px;"><a href="https:\/\/meloscribesheets\.com\/sheets"[\s\S]*?<\/a><\/p>/i,
+  `<p style="margin-top: 12px;"><a href="https://meloscribesheets.com/sheets" style="color: #00f5ff; text-decoration: underline;">Browse the Sheet Music Catalog (${visibleSongs.length} arrangements)</a></p><ul style="line-height: 1.8; margin-left: 20px;">${catalogListHtml}</ul>`
 );
 fs.writeFileSync(distHtmlPath, homeHtml, 'utf8');
 
@@ -411,4 +399,4 @@ fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapContent, 'utf8');
 fs.mkdirSync(publicDir, { recursive: true });
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapContent, 'utf8');
 
-console.log(`[prerender-seo] Prerendered ${renderedCount} song pages + catalog/core routes, updated index.html & sitemap.xml (${staticUrls.length + songUrls.length} URLs).`);
+console.log(`[prerender-seo] Prerendered ${renderedCount} song pages + catalog/core routes cleanly without FOUC (${staticUrls.length + songUrls.length} URLs).`);
