@@ -112,7 +112,8 @@
     "pdfPages": 5,
     "easyPdfPages": 4,
     "arrangemeUrl": "",
-    "arrangemeEasyUrl": ""
+    "arrangemeEasyUrl": "",
+    "hidden": true
   },
   {
     "id": "9",
@@ -153,7 +154,8 @@
     "trending": true,
     "isTrending": true,
     "pdfPages": 4,
-    "easyPdfPages": 4
+    "easyPdfPages": 4,
+    "hidden": true
   },
   {
     "id": "56",
@@ -243,7 +245,7 @@
     "price": "4 €",
     "coverImage": "/covers/Mary On A Cross_clean.jpg",
     "gradient": "from-orange-500/20 via-dark-700 to-orange-500/5",
-    "hidden": false,
+    "hidden": true,
     "stripePriceId": "pri_01kwap7nmbmfnwewwx2npgxd2m",
     "paymentsDisabled": false,
     "theme": "warm",
@@ -394,7 +396,8 @@
     "theme": "warm",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 1
+    "pdfPages": 1,
+    "hidden": true
   },
   {
     "id": "15",
@@ -410,7 +413,8 @@
     "theme": "warm",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 1
+    "pdfPages": 1,
+    "hidden": true
   },
   {
     "id": "16",
@@ -428,7 +432,8 @@
     "paymentsDisabled": false,
     "isArrangeMe": false,
     "isTrending": false,
-    "pdfPages": 1
+    "pdfPages": 1,
+    "hidden": true
   },
   {
     "id": "17",
@@ -498,7 +503,8 @@
     "kofiId": "prod_dummy123",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 1
+    "pdfPages": 1,
+    "hidden": true
   },
   {
     "id": "30",
@@ -514,7 +520,8 @@
     "kofiId": "prod_dummy123",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 1
+    "pdfPages": 1,
+    "hidden": true
   },
   {
     "id": "37",
@@ -530,7 +537,8 @@
     "theme": "warm",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 4
+    "pdfPages": 4,
+    "hidden": true
   },
   {
     "id": "41",
