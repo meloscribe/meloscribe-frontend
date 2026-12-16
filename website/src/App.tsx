@@ -19,6 +19,14 @@ import Library from './pages/Library';
 
 // Format auto-detection helper removed: all items are Full Arrangements
 
+const toSlug = (text: string): string =>
+  text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
 const isSongFree = (priceStr: string | number | undefined): boolean => {
   if (priceStr === undefined || priceStr === null || priceStr === '') return true;
   const p = priceStr.toString().trim().toLowerCase();
@@ -1107,13 +1115,6 @@ function App() {
         : null;
       const rawSongSlug = params.get('song') || pathSlug;
       if (rawSongSlug) {
-        const toSlug = (text: string) =>
-          text
-            .normalize('NFKD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)/g, '');
         let versionParam = params.get('version')?.toLowerCase() || null;
         
         let songSlug = rawSongSlug.toLowerCase();
@@ -1143,21 +1144,39 @@ function App() {
     }
   }, [currentPath, allSongs]);
 
-  // Dynamically update document title for browser tabs
+  // Dynamically update document title, canonical URL, and meta description for browser & crawler navigation
   useEffect(() => {
+    const normPath = currentPath.length > 1 ? currentPath.replace(/\/+$/, '') : currentPath;
+    let nextTitle = 'meloscribe';
+    let nextCanonical = 'https://meloscribesheets.com/';
+    let nextDesc = 'Handcrafted piano arrangements, digital PDF sheet music, expressive live-recorded MIDI files, and Interactive Practice Studio tutorials.';
+
     if (selectedSong) {
-      document.title = `${selectedSong.title} | meloscribe`;
-    } else if (currentPath.replace(/\/+$/, '') === '/library') {
-      document.title = 'My Library | meloscribe';
+      const slug = toSlug(selectedSong.title);
+      nextTitle = `${selectedSong.title} - ${selectedSong.artist} | Piano Sheet Music (PDF & MIDI) | meloscribe`;
+      nextCanonical = `https://meloscribesheets.com/sheets/${slug}`;
+      nextDesc = `PDF Sheet Music, expressive live-recorded MIDI & practice tutorial for ${selectedSong.title} by ${selectedSong.artist} (${selectedSong.difficulty || 'Original'}).`;
+    } else if (normPath === '/library') {
+      nextTitle = 'My Library | meloscribe';
+      nextCanonical = 'https://meloscribesheets.com/library';
     } else if (isGearPath(currentPath)) {
-      document.title = 'My Piano & Audio Setup | meloscribe';
+      nextTitle = 'My Piano & Audio Setup | meloscribe';
+      nextCanonical = 'https://meloscribesheets.com/setup';
     } else if (isSheetsPath(currentPath)) {
-      document.title = 'Sheet Music Catalog | meloscribe';
-    } else if (currentPath === '/suggestions') {
-      document.title = 'Song Suggestions | meloscribe';
-    } else {
-      document.title = 'meloscribe';
+      nextTitle = 'Sheet Music Catalog | Piano Sheets (PDF & MIDI) | meloscribe';
+      nextCanonical = 'https://meloscribesheets.com/sheets';
+    } else if (normPath === '/suggestions') {
+      nextTitle = 'Song Suggestions | meloscribe';
+      nextCanonical = 'https://meloscribesheets.com/suggestions';
     }
+
+    document.title = nextTitle;
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) canonicalEl.setAttribute('href', nextCanonical);
+    const ogUrlEl = document.querySelector('meta[property="og:url"]');
+    if (ogUrlEl) ogUrlEl.setAttribute('content', nextCanonical);
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', nextDesc);
   }, [selectedSong, currentPath]);
 
   const navigate = (path: string) => {
@@ -1383,10 +1402,16 @@ function App() {
                           onMouseEnter={() => handleCardMouseEnter(song)}
                           onMouseLeave={handleCardMouseLeave}
                         >
-                      {/* Header visual - image or gradient background */}
-                      <div 
-                        onClick={() => !isPaymentsDisabled && handleDownloadClick(song)}
-                        className={`relative w-full aspect-[4/3] overflow-hidden select-none ${isPaymentsDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                      {/* Header visual - crawlable link + modal trigger */}
+                      <a
+                        href={`/sheets/${toSlug(song.title)}`}
+                        aria-label={`${song.title} - ${song.artist}`}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          if (!isPaymentsDisabled) handleDownloadClick(song);
+                        }}
+                        className={`block relative w-full aspect-[4/3] overflow-hidden select-none ${isPaymentsDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                       >
                         {song.coverImage ? (
                           <img 
@@ -1446,7 +1471,7 @@ function App() {
                           <div className="visualizer-bar" />
                           <div className="visualizer-bar" />
                         </div>
-                      </div>
+                      </a>
   
                       <div className="p-2 sm:p-3 bg-white/40 dark:bg-dark-900/40 border-t border-gray-100 dark:border-dark-700/50 flex flex-col mt-auto">
                         <button
@@ -1484,12 +1509,17 @@ function App() {
           })()}
 
               <div className="text-center mt-12">
-                <button 
-                  onClick={() => navigate('/sheets')}
+                <a
+                  href="/sheets"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    navigate('/sheets');
+                  }}
                   className="btn-neon px-8 py-3 inline-block cursor-pointer bg-transparent"
                 >
                   {t.viewAll}
-                </button>
+                </a>
               </div>
             </div>
           </section>
@@ -1667,10 +1697,16 @@ function App() {
                       onMouseEnter={() => handleCardMouseEnter(song)}
                       onMouseLeave={handleCardMouseLeave}
                     >
-                      {/* Header visual - image or gradient background */}
-                      <div 
-                        onClick={() => !isPaymentsDisabled && handleDownloadClick(song)}
-                        className={`relative w-full aspect-[4/3] overflow-hidden select-none ${isPaymentsDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                      {/* Header visual - crawlable link + modal trigger */}
+                      <a
+                        href={`/sheets/${toSlug(song.title)}`}
+                        aria-label={`${song.title} - ${song.artist}`}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          if (!isPaymentsDisabled) handleDownloadClick(song);
+                        }}
+                        className={`block relative w-full aspect-[4/3] overflow-hidden select-none ${isPaymentsDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                       >
                         {song.coverImage ? (
                           <img 
@@ -1729,7 +1765,7 @@ function App() {
                           <div className="visualizer-bar" />
                           <div className="visualizer-bar" />
                         </div>
-                      </div>
+                      </a>
   
                       <div className="p-2 sm:p-3 bg-white/40 dark:bg-dark-900/40 border-t border-gray-100 dark:border-dark-700/50 flex flex-col mt-auto">
                         <button

@@ -4,6 +4,13 @@ Technical insights and resolved bugs specific to the meloscribe website (`C:\Dev
 
 ---
 
+### 2026-12-16: Google Indexing Failure on SPA Song Pages (`/sheets/<slug>`)
+- **Root Causes**:
+  1. **Zero Internal `<a href>` Links (`App.tsx`)**: Wrapping song cards in `<div onClick>` and "View All" in `<button onClick>` left all `/sheets/<slug>` URLs invisible in the internal link graph (orphan pages).
+  2. **Shared Root Canonical on `/sheets`**: Because `prerender-seo.mjs` only generated `/sheets/<slug>/index.html` and omitted `/sheets/index.html`, Vercel served `/` HTML with `<link rel="canonical" href="https://meloscribesheets.com/" />` for `/sheets`, telling Google to drop the catalog page as a homepage duplicate.
+  3. **Thin 35-Word Fallback & Missing Structured Data**: Prerendered `/sheets/<slug>` HTML lacked `Product`/`MusicComposition` JSON-LD and internal cross-links (`Crawled - currently not indexed` risk).
+- **Fix**: Wrap card headers in semantic `<a href="/sheets/<slug>">` (keeping left-click `preventDefault()` modal UX intact), sync `<link rel="canonical">` + meta description in `App.tsx`, prerender `/sheets` and secondary routes with self-canonicals, and output rich fallback + JSON-LD + related-song links across all 29 song pages.
+
 ### 2026-11-16: Fail-Safe Multi-Touch Checkout Attribution (`utm_source`, `referrer`, In-App WebViews)
 - **Context**: In-app browsers (TikTok, Facebook, Instagram) and returning Safari/Chrome buyers previously lost external origin context when reaching Stripe Checkout on Vercel, because SPA navigation sets `Referer` on API requests to `meloscribesheets.com`.
 - **Implementation (`website/src/utils/attribution.ts`, `main.tsx`, `PaddleModal.tsx`)**: Captures UTM params, platform click IDs (`fbclid`, `ttclid`, `gclid`, `epik`, `igsh`/`igshid`), WebView User-Agents, and non-internal `document.referrer` at app bootstrap (stored in `sessionStorage` + 14-day `localStorage` fallback), passing clipped values optionally into `/api/checkout/create-session`. Wrapped in defensive `try/catch` blocks so storage restrictions can never block checkout.
