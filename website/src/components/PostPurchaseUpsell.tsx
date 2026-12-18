@@ -903,40 +903,41 @@ export default function PostPurchaseUpsell({
   return (
     <div
       id="upsell-section"
-      className="rounded-2xl border border-white/10 bg-[#111111]/95 backdrop-blur-xl p-5 sm:p-6 text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] relative overflow-hidden"
+      className="rounded-2xl border border-white/10 bg-[#111111]/95 backdrop-blur-xl p-3.5 sm:p-6 text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] relative overflow-hidden"
     >
       <div className="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-[#00f5ff]/10 blur-3xl pointer-events-none" />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-5 relative z-10">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00f5ff]/10 border border-[#00f5ff]/30 text-[#00f5ff] text-[11px] font-semibold mb-2">
+      <div className="mb-3.5 sm:mb-5 relative z-10">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00f5ff]/10 border border-[#00f5ff]/30 text-[#00f5ff] text-[11px] font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t.badge}</span>
           </div>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
-            {t.title}
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-400 mt-1">
-            {maxSelectable < 3
-              ? t.subtitleLimited.replace('{max}', String(maxSelectable))
-              : t.subtitle
-                  .replace('{p12}', formatMoney(tier3Price))
-                  .replace('{p18}', formatMoney(regular3Price))}
-          </p>
+
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#161616] border border-white/10 text-[11px] sm:text-xs font-medium text-gray-300 tabular-nums shrink-0">
+            <Clock className="w-3.5 h-3.5 text-[#00f5ff]" />
+            <span>{formatCountdown()}</span>
+          </div>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#161616] border border-white/10 text-xs font-medium text-gray-300 tabular-nums self-start shrink-0">
-          <Clock className="w-3.5 h-3.5 text-[#00f5ff]" />
-          <span>{formatCountdown()}</span>
-        </div>
+        <h2 className="font-display text-lg sm:text-2xl font-bold text-white tracking-tight leading-tight">
+          {t.title}
+        </h2>
+        <p className="text-xs sm:text-sm text-gray-400 mt-1 leading-snug">
+          {maxSelectable < 3
+            ? t.subtitleLimited.replace('{max}', String(maxSelectable))
+            : t.subtitle
+                .replace('{p12}', formatMoney(tier3Price))
+                .replace('{p18}', formatMoney(regular3Price))}
+        </p>
       </div>
 
       {/* 3-Slot Visual Price-Anchor Bar (Tier 3 highlighted as 3-for-2 Hero) */}
       <div
-        className={`grid grid-cols-1 ${
-          maxSelectable === 1 ? 'sm:grid-cols-1' : maxSelectable === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
-        } gap-2 mb-5 relative z-10`}
+        className={`grid ${
+          maxSelectable === 1 ? 'grid-cols-1' : maxSelectable === 2 ? 'grid-cols-2' : 'grid-cols-3'
+        } gap-1.5 sm:gap-2 mb-3.5 sm:mb-5 relative z-10`}
       >
         {[0, 1, 2].slice(0, maxSelectable).map((slotIdx) => {
           const item = selected[slotIdx];
@@ -945,19 +946,19 @@ export default function PostPurchaseUpsell({
           return (
             <div
               key={slotIdx}
-              className={`min-h-[48px] sm:min-h-[52px] px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-2 transition-all duration-300 ${
+              className={`min-w-0 min-h-[54px] sm:min-h-[52px] px-2 py-1.5 sm:px-3.5 sm:py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-center sm:justify-between gap-1 sm:gap-2 transition-all duration-300 ${
                 item
-                  ? 'bg-[#00f5ff]/12 border-[#00f5ff]/60 text-white'
+                  ? 'bg-[#00f5ff]/12 border-[#00f5ff]/60 text-white justify-between'
                   : isSlot3Lit
-                  ? 'border-neon-pink/70 bg-gradient-to-r from-neon-pink/15 via-[#161616] to-neon-cyan/15 text-white shadow-[0_0_20px_rgba(255,45,146,0.22)]'
+                  ? 'border-neon-pink/70 bg-gradient-to-b sm:bg-gradient-to-r from-neon-pink/15 via-[#161616] to-neon-cyan/15 text-white shadow-[0_0_20px_rgba(255,45,146,0.22)]'
                   : slotIdx === 2
-                  ? 'border-neon-pink/45 bg-gradient-to-r from-neon-pink/10 via-[#161616] to-neon-cyan/10 text-gray-200 shadow-[0_0_16px_rgba(255,45,146,0.12)]'
+                  ? 'border-neon-pink/50 bg-gradient-to-b sm:bg-gradient-to-r from-neon-pink/10 via-[#161616] to-neon-cyan/10 text-gray-200 shadow-[0_0_16px_rgba(255,45,146,0.14)]'
                   : 'bg-[#161616] border-white/10 text-gray-400'
               }`}
             >
               {item ? (
                 <>
-                  <span className="truncate text-sm font-semibold">
+                  <span className="truncate text-[11px] sm:text-sm font-semibold">
                     {item.title}
                     {item.difficulty === 'Easy' ? ` (${t.diffEasy})` : ''}
                   </span>
@@ -967,46 +968,71 @@ export default function PostPurchaseUpsell({
                     className="p-0.5 rounded-md hover:bg-white/10 text-gray-300 hover:text-white shrink-0 cursor-pointer"
                     aria-label="Remove"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </button>
                 </>
               ) : slotIdx === 0 ? (
-                <div className="w-full flex items-center justify-center gap-2 whitespace-nowrap tabular-nums text-xs sm:text-sm">
-                  <span className="text-gray-300 font-semibold">{t.slot1Label} •</span>
-                  <span className="line-through decoration-gray-300/80 decoration-[1.5px] text-gray-400 font-medium">
-                    {formatCompactMoney(regular1Price)}
+                <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 whitespace-nowrap tabular-nums text-center">
+                  <span className="text-gray-300 font-semibold text-[11px] sm:text-sm leading-tight">
+                    {t.slot1Label}
+                    <span className="hidden sm:inline"> •</span>
                   </span>
-                  <span className="font-extrabold text-white text-sm sm:text-base">{formatMoney(tier1Price)}</span>
+                  <div className="flex items-baseline justify-center gap-1">
+                    <span className="line-through decoration-gray-300/80 decoration-[1.5px] text-gray-400 font-medium text-[10px] sm:text-sm">
+                      {formatCompactMoney(regular1Price)}
+                    </span>
+                    <span className="font-extrabold text-white text-xs sm:text-base">{formatMoney(tier1Price)}</span>
+                  </div>
                 </div>
               ) : slotIdx === 1 ? (
-                <div className="w-full flex items-center justify-center gap-2 whitespace-nowrap tabular-nums text-xs sm:text-sm">
-                  <span className="text-gray-300 font-semibold">{t.slot2Label} •</span>
-                  <span className="line-through decoration-gray-300/80 decoration-[1.5px] text-gray-400 font-medium">
-                    {formatCompactMoney(regular1Price * 2)}
+                <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 whitespace-nowrap tabular-nums text-center">
+                  <span className="text-gray-300 font-semibold text-[11px] sm:text-sm leading-tight">
+                    {t.slot2Label}
+                    <span className="hidden sm:inline"> •</span>
                   </span>
-                  <span className="font-extrabold text-white text-sm sm:text-base">{formatMoney(tier2Price)}</span>
+                  <div className="flex items-baseline justify-center gap-1">
+                    <span className="line-through decoration-gray-300/80 decoration-[1.5px] text-gray-400 font-medium text-[10px] sm:text-sm">
+                      {formatCompactMoney(regular1Price * 2)}
+                    </span>
+                    <span className="font-extrabold text-white text-xs sm:text-base">{formatMoney(tier2Price)}</span>
+                  </div>
                 </div>
               ) : isSlot3Lit ? (
-                <div className="w-full flex items-center justify-center gap-2 whitespace-nowrap tabular-nums text-xs sm:text-sm">
-                  <span className="font-semibold text-neon-cyan">{t.slot3UnlockedLabel} •</span>
-                  <span className="line-through decoration-gray-300/80 decoration-[1.5px] text-gray-400 font-medium">
-                    {formatCompactMoney(regular1Price)}
+                <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 whitespace-nowrap tabular-nums text-center">
+                  <span className="font-semibold text-neon-cyan text-[11px] sm:text-sm leading-tight truncate max-w-full">
+                    {t.slot3UnlockedLabel}
+                    <span className="hidden sm:inline"> •</span>
                   </span>
-                  <span className="font-extrabold text-white text-sm sm:text-base">+{formatMoney(diff2To3)}</span>
-                  <span className="ml-0.5 px-2 py-0.5 rounded-full bg-neon-pink/20 text-neon-pink border border-neon-pink/45 text-[11px] font-bold tracking-wide">
-                    {t.free1Badge}
-                  </span>
+                  <div className="flex items-center justify-center gap-1 flex-wrap">
+                    <span className="line-through decoration-gray-300/80 decoration-[1.5px] text-gray-400 font-medium text-[10px] sm:text-sm">
+                      {formatCompactMoney(regular1Price)}
+                    </span>
+                    <span className="font-extrabold text-white text-xs sm:text-base">+{formatMoney(diff2To3)}</span>
+                    <span className="px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-full bg-neon-pink/20 text-neon-pink border border-neon-pink/45 text-[9px] sm:text-[11px] font-bold tracking-wide">
+                      {t.free1Badge}
+                    </span>
+                  </div>
                 </div>
               ) : (
-                <div className="w-full flex items-center justify-center gap-2 whitespace-nowrap tabular-nums text-xs sm:text-sm">
-                  <span className="text-gray-200 font-semibold">{t.slot3Label} •</span>
-                  <span className="line-through decoration-gray-300/80 decoration-[1.5px] text-gray-400 font-medium">
-                    {formatCompactMoney(regular3Price)}
-                  </span>
-                  <span className="font-extrabold text-white text-sm sm:text-base">{formatMoney(tier3Price)}</span>
-                  <span className="ml-0.5 px-2 py-0.5 rounded-full bg-neon-pink/20 text-neon-pink border border-neon-pink/45 text-[11px] font-bold tracking-wide">
-                    {t.free1Badge}
-                  </span>
+                <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 whitespace-nowrap tabular-nums text-center">
+                  <div className="flex items-center justify-center gap-1">
+                    <span className="text-gray-200 font-semibold text-[11px] sm:text-sm leading-tight">
+                      {t.slot3Label}
+                      <span className="hidden sm:inline"> •</span>
+                    </span>
+                    <span className="sm:hidden px-1.5 py-[1px] rounded-full bg-neon-pink/20 text-neon-pink border border-neon-pink/45 text-[9px] font-bold tracking-wide">
+                      {t.free1Badge}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-center gap-1">
+                    <span className="line-through decoration-gray-300/80 decoration-[1.5px] text-gray-400 font-medium text-[10px] sm:text-sm">
+                      {formatCompactMoney(regular3Price)}
+                    </span>
+                    <span className="font-extrabold text-white text-xs sm:text-base">{formatMoney(tier3Price)}</span>
+                    <span className="hidden sm:inline-block ml-0.5 px-2 py-0.5 rounded-full bg-neon-pink/20 text-neon-pink border border-neon-pink/45 text-[11px] font-bold tracking-wide">
+                      {t.free1Badge}
+                    </span>
+                  </div>
                 </div>
               )}
             </div>
@@ -1015,7 +1041,7 @@ export default function PostPurchaseUpsell({
       </div>
 
       {/* Search Bar */}
-      <div className="relative mb-4 z-10">
+      <div className="relative mb-3 sm:mb-4 z-10">
         <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="text"
@@ -1041,7 +1067,7 @@ export default function PostPurchaseUpsell({
           {t.noResults}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6 relative z-10 max-h-[460px] overflow-y-auto pr-0.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5 mb-4 sm:mb-6 relative z-10 max-h-[420px] sm:max-h-[460px] overflow-y-auto pr-0.5">
           {filteredSongs.map((song) => {
             const activeDiff = getActiveDifficulty(song);
             const activeTier = song.pricing?.[activeDiff] || { regular: regular1Price, upsell: tier1Price };
@@ -1079,7 +1105,7 @@ export default function PostPurchaseUpsell({
                 }`}
               >
                 {/* Cover + Dual Media Preview Buttons */}
-                <div className="relative aspect-[4/3] bg-[#0c0c0f] overflow-hidden flex items-center justify-center shrink-0">
+                <div className="relative aspect-[16/10] sm:aspect-[4/3] bg-[#0c0c0f] overflow-hidden flex items-center justify-center shrink-0">
                   {song.cover ? (
                     <img
                       src={encodePublicAssetPath(song.cover)}
@@ -1091,36 +1117,36 @@ export default function PostPurchaseUpsell({
                       }}
                     />
                   ) : (
-                    <Music className="w-7 h-7 text-[#00f5ff]/50" />
+                    <Music className="w-6 h-6 sm:w-7 sm:h-7 text-[#00f5ff]/50" />
                   )}
 
                   {song.isSiblingVersion ? (
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 border border-[#00f5ff]/50 text-[10px] font-semibold text-[#00f5ff] backdrop-blur-sm">
+                    <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-black/75 border border-[#00f5ff]/50 text-[9px] sm:text-[10px] font-semibold text-[#00f5ff] backdrop-blur-sm">
                       {t.siblingTag}
                     </span>
                   ) : isJumpPrice ? (
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#00f5ff]/15 border border-[#00f5ff]/60 text-[10px] font-semibold text-[#00f5ff] backdrop-blur-sm">
+                    <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#00f5ff]/15 border border-[#00f5ff]/60 text-[9px] sm:text-[10px] font-semibold text-[#00f5ff] backdrop-blur-sm">
                       {t.thirdSlotDeal}
                     </span>
                   ) : null}
 
                   {/* Preview Controls: Headphones (Click-only Audio) & Play (Video Lightbox) */}
-                  <div className="absolute bottom-2 right-2 flex items-center gap-1.5 z-10">
+                  <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 flex items-center gap-1 sm:gap-1.5 z-10">
                     <button
                       type="button"
                       onClick={(e) => handleAudioClick(e, song, activeDiff)}
                       title={t.listenAudioTitle}
                       aria-label={t.listenAudioTitle}
-                      className={`w-7 h-7 rounded-full flex items-center justify-center backdrop-blur-md border transition-all cursor-pointer ${
+                      className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center backdrop-blur-md border transition-all cursor-pointer ${
                         isAudioPlaying
                           ? 'bg-[#00f5ff] text-black border-[#00f5ff] shadow-[0_0_10px_rgba(0,245,255,0.6)]'
                           : 'bg-black/75 text-white border-white/25 hover:border-[#00f5ff] hover:text-[#00f5ff]'
                       }`}
                     >
                       {isAudioPlaying ? (
-                        <Pause className="w-3.5 h-3.5" />
+                        <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       ) : (
-                        <Headphones className="w-3.5 h-3.5" />
+                        <Headphones className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       )}
                     </button>
 
@@ -1129,20 +1155,20 @@ export default function PostPurchaseUpsell({
                       onClick={(e) => handleOpenVideoPreview(e, song, activeDiff)}
                       title={t.playVideoTitle}
                       aria-label={t.playVideoTitle}
-                      className="w-7 h-7 rounded-full flex items-center justify-center backdrop-blur-md border bg-black/75 text-white border-white/25 hover:border-[#00f5ff] hover:text-[#00f5ff] transition-all cursor-pointer"
+                      className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center backdrop-blur-md border bg-black/75 text-white border-white/25 hover:border-[#00f5ff] hover:text-[#00f5ff] transition-all cursor-pointer"
                     >
-                      <Play className="w-3.5 h-3.5 ml-0.5" />
+                      <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 ml-0.5" />
                     </button>
                   </div>
                 </div>
 
                 {/* Card Body */}
-                <div className="p-2.5 flex flex-col flex-1 gap-2">
+                <div className="p-2 sm:p-2.5 flex flex-col flex-1 gap-1.5 sm:gap-2">
                   <div>
                     <h3 className="font-semibold text-xs sm:text-sm text-white leading-snug line-clamp-1">
                       {song.title}
                     </h3>
-                    <p className="text-[11px] text-gray-400 truncate mt-0.5">
+                    <p className="text-[10.5px] sm:text-[11px] text-gray-400 truncate mt-0.5">
                       {song.artist}
                     </p>
                   </div>
@@ -1186,22 +1212,22 @@ export default function PostPurchaseUpsell({
                   </div>
 
                   {/* Consistent Bottom Row: identical height, alignment & +/Check on every card */}
-                  <div className="mt-auto pt-2 border-t border-white/10 flex items-center justify-between gap-1.5">
+                  <div className="mt-auto pt-1.5 sm:pt-2 border-t border-white/10 flex items-center justify-between gap-1">
                     <span
-                      className={`inline-flex items-center gap-1 text-xs font-semibold truncate ${
+                      className={`inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold truncate ${
                         isSelected ? 'text-[#00f5ff]' : 'text-gray-200'
                       }`}
                     >
                       {isSelected ? (
-                        <Check className="w-3.5 h-3.5 shrink-0" />
+                        <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                       ) : (
-                        <Plus className="w-3.5 h-3.5 shrink-0 text-[#00f5ff]" />
+                        <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[#00f5ff]" />
                       )}
                       <span className="truncate">{isSelected ? t.addedBtn : t.addBtn}</span>
                     </span>
 
-                    <span className="inline-flex items-baseline gap-1.5 tabular-nums shrink-0">
-                      <span className="line-through text-gray-500 text-[11px]">
+                    <span className="inline-flex items-baseline gap-1 tabular-nums shrink-0">
+                      <span className="line-through text-gray-500 text-[10px] sm:text-[11px]">
                         {formatCompactMoney(activeTier.regular)}
                       </span>
                       <span

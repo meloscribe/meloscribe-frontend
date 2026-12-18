@@ -4,6 +4,7 @@ import { loadStripe } from '@stripe/stripe-js';
 import type { Stripe, StripeElements, StripePaymentElement, StripeExpressCheckoutElement } from '@stripe/stripe-js';
 import { getCheckoutAttribution } from '../utils/attribution';
 import { openSupportModal } from '../lib/supportTrigger';
+import { onOutboundClick } from '../lib/outboundTracker';
 
 interface PaddleModalProps {
   isOpen: boolean;
@@ -2493,6 +2494,12 @@ export default function PaddleModal({
                       onClick={() => {
                         const targetUrl = (isSelectedEasy && arrangemeEasyUrl) ? arrangemeEasyUrl : (arrangemeUrl || arrangemeEasyUrl);
                         if (targetUrl) {
+                          const rawSlug = `${songTitle || songId || 'song'}-${isSelectedEasy ? 'easy' : 'orig'}`
+                            .toLowerCase()
+                            .replace(/[^a-z0-9]+/g, '-')
+                            .replace(/^-+|-+$/g, '')
+                            .slice(0, 44);
+                          onOutboundClick(`sheetmusicdirect-${rawSlug || 'item'}`, 'checkout_modal');
                           window.open(targetUrl, '_blank', 'noopener,noreferrer');
                         }
                       }}
