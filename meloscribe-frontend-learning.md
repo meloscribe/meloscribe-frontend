@@ -4,6 +4,14 @@ Technical insights and resolved bugs specific to the meloscribe website (`C:\Dev
 
 ---
 
+### 2026-12-23: Dark Concert Studio Rework, Duplicate `<head>` Regression & Mobile Facts Wrap
+- **Duplicate `<head>` Tag (`website/index.html`)**: An open editor tab re-saved a stray second `<head>` block causing Vite `parse5` error `misplaced-start-tag-for-head-element`. Overwrote cleanly with a single `<head>` including `?v=11` transparent Cream-Ivory favicons.
+- **Mobile Hero Facts Wrapping & Euro Line-Break**: On `390px` viewports, bullet separators wrapped onto orphan lines and `12 €` split across lines. Fixed with `hidden sm:inline-block` dots + `whitespace-nowrap` in `HeroShowcase.tsx` and non-breaking space (`\u00A0€`) in `PostPurchaseUpsell.tsx`.
+- **Keyboard Accessibility Note (`PaddleModal.tsx`)**: Modal currently lacks an `Escape` key handler (good polish item before merging `rework/dark-concert-studio` -> `main`).
+- **ArrangeMe Truthfulness**: Never claim `Offline Video & MIDI included` globally in hero copy since ArrangeMe/Sheet Music Direct songs redirect externally; replaced with `Arranged by ear · Printable PDF Sheets · Original & Easy Versions` across all 5 locales.
+
+---
+
 ### 2026-12-17: Private Master Catalog Stripping & Historical Purchase Cover Fallback (`PurchasedSongsSection.tsx`)
 - **Zero-Byte Public Repo Cleanup**: Moving `hidden: true` songs solely to the private backend repos + stripping hidden `.mp3` previews and `.jpg` covers from `website/public/` prevents copyright/scraper exposure in the public `meloscribe-frontend` repo and JS/HTML bundle (`0` hidden title hits across `dist/`).
 - **No 404 Cover Requests on Legacy Orders**: Historical purchases or unlocks of hidden songs still resolve downloads via R2/SQLite on `/order/:hash` and `/library`; updating `getSongCoverSrc()` in `PurchasedSongsSection.tsx` to return `""` when absent from `CATALOG_COVER_BY_TITLE` (rendering `<Music />` only) eliminates 404 image requests without restoring song artwork or filenames to the public repo.

@@ -14,6 +14,7 @@ export interface Song {
   easyKofiId?: string;
   easyId?: string;
   coverImage: string;
+  sheetPreviewImage?: string;
   gradient?: string;
   hidden?: boolean;
   audioPreviewUrl?: string;

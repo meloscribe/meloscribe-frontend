@@ -29,7 +29,7 @@ const NODE_LABELS: Record<StudioLanguage, Record<StudioMapNodeId, { title: strin
     monitors: { title: 'Studio Monitors', subtitle: 'PreSonus Eris E5' },
     cables: { title: 'TRS Cables', subtitle: 'Hosa CSS-202' },
     earmaster: { title: 'EarMaster', subtitle: 'Ear Training' },
-    software: { title: 'Software & VSTs', subtitle: 'MuseScore • DAW • Keysight' },
+    software: { title: 'Software & VSTs', subtitle: 'MuseScore • DAW • Visualizer' },
   },
   de: {
     acoustic: { title: 'Akustik-Klavier', subtitle: 'Kleinanzeigen-Tipp' },
@@ -39,7 +39,7 @@ const NODE_LABELS: Record<StudioLanguage, Record<StudioMapNodeId, { title: strin
     monitors: { title: 'Studiomonitore', subtitle: 'PreSonus Eris E5' },
     cables: { title: 'TRS-Kabel', subtitle: 'Hosa CSS-202' },
     earmaster: { title: 'EarMaster', subtitle: 'Gehörbildung' },
-    software: { title: 'Software & VSTs', subtitle: 'MuseScore • DAW • Keysight' },
+    software: { title: 'Software & VSTs', subtitle: 'MuseScore • DAW • Visualizer' },
   },
   fr: {
     acoustic: { title: 'Piano acoustique', subtitle: 'Astuce Leboncoin' },
@@ -49,7 +49,7 @@ const NODE_LABELS: Record<StudioLanguage, Record<StudioMapNodeId, { title: strin
     monitors: { title: 'Enceintes studio', subtitle: 'PreSonus Eris E5' },
     cables: { title: 'Câbles TRS', subtitle: 'Hosa CSS-202' },
     earmaster: { title: 'EarMaster', subtitle: 'Oreille musicale' },
-    software: { title: 'Logiciels & VST', subtitle: 'MuseScore • DAW • Keysight' },
+    software: { title: 'Logiciels & VST', subtitle: 'MuseScore • DAW • Visualizer' },
   },
   es: {
     acoustic: { title: 'Piano acústico', subtitle: 'Truco Wallapop' },
@@ -59,7 +59,7 @@ const NODE_LABELS: Record<StudioLanguage, Record<StudioMapNodeId, { title: strin
     monitors: { title: 'Monitores estudio', subtitle: 'PreSonus Eris E5' },
     cables: { title: 'Cables TRS', subtitle: 'Hosa CSS-202' },
     earmaster: { title: 'EarMaster', subtitle: 'Oído musical' },
-    software: { title: 'Software y VSTs', subtitle: 'MuseScore • DAW • Keysight' },
+    software: { title: 'Software y VSTs', subtitle: 'MuseScore • DAW • Visualizer' },
   },
   it: {
     acoustic: { title: 'Piano acustico', subtitle: 'Trucco Subito' },
@@ -69,7 +69,7 @@ const NODE_LABELS: Record<StudioLanguage, Record<StudioMapNodeId, { title: strin
     monitors: { title: 'Monitor studio', subtitle: 'PreSonus Eris E5' },
     cables: { title: 'Cavi TRS', subtitle: 'Hosa CSS-202' },
     earmaster: { title: 'EarMaster', subtitle: 'Ear Training' },
-    software: { title: 'Software e VST', subtitle: 'MuseScore • DAW • Keysight' },
+    software: { title: 'Software e VST', subtitle: 'MuseScore • DAW • Visualizer' },
   },
 };
 
@@ -83,7 +83,7 @@ const MIDI_CONTROLLER_TITLE: Record<StudioLanguage, string> = {
 
 const MAP_ARIA_LABEL: Record<StudioLanguage, string> = {
   en: 'Interactive Studio Room Blueprint',
-  de: 'Interaktive Studio-Raum-Map',
+  de: 'Interaktive Übersicht meines Setups',
   fr: 'Plan interactif du studio',
   es: 'Mapa interactivo del estudio',
   it: 'Mappa interattiva dello studio',
@@ -120,9 +120,9 @@ export default function StudioMapBlueprint({
   const pedalActive = selectedNode === 'pedal' || selectedNode === 'piano';
 
   const strokeFor = (nodeId: StudioMapNodeId) =>
-    isHighlighted(nodeId) ? '#00f5ff' : 'rgba(255,255,255,0.22)';
+    isHighlighted(nodeId) ? '#7EA6CC' : 'rgba(236,231,221,0.20)';
   const fillFor = (nodeId: StudioMapNodeId) =>
-    isHighlighted(nodeId) ? 'rgba(0, 245, 255, 0.11)' : 'rgba(13, 18, 28, 0.90)';
+    isHighlighted(nodeId) ? 'rgba(78, 110, 142, 0.18)' : 'rgba(24, 26, 29, 0.96)';
   const dimOpacity = (nodeId: StudioMapNodeId) => (isHighlighted(nodeId) ? 1 : 0.84);
 
   const handleKeyActivate = (nodeId: StudioMapNodeId) => (e: React.KeyboardEvent<SVGGElement>) => {
@@ -149,7 +149,7 @@ export default function StudioMapBlueprint({
         className="pointer-events-none absolute inset-0 opacity-35"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 20% 20%, rgba(0,245,255,0.10), transparent 45%), radial-gradient(circle at 85% 80%, rgba(255,45,146,0.06), transparent 45%)',
+            'radial-gradient(circle at 20% 20%, rgba(78,110,142,0.10), transparent 48%), radial-gradient(circle at 85% 80%, rgba(196,164,109,0.06), transparent 46%)',
         }}
       />
 
@@ -189,7 +189,7 @@ export default function StudioMapBlueprint({
           strokeWidth="1.25"
           className="pointer-events-none"
         />
-        <line x1="194" y1="296" x2="910" y2="296" stroke="rgba(0,245,255,0.15)" strokeWidth="1" className="pointer-events-none" />
+        <line x1="194" y1="296" x2="910" y2="296" stroke="rgba(236,231,221,0.12)" strokeWidth="1" className="pointer-events-none" />
 
         {/* ---------------------------------------------------------------
             NODE 1: ACOUSTIC UPRIGHT PIANO (3/4 Perspective Upright Silhouette)
@@ -209,8 +209,8 @@ export default function StudioMapBlueprint({
           <rect x="10" y="98" width="174" height="304" rx="12" fill="transparent" />
 
           {/* Top Badge */}
-          <rect x="18" y="104" width="154" height="24" rx="12" fill="rgba(0, 245, 255, 0.14)" stroke="rgba(0, 245, 255, 0.45)" strokeWidth="1" />
-          <circle cx="32" cy="116" r="3" fill="#00f5ff" className="animate-pulse" />
+          <rect x="18" y="104" width="154" height="24" rx="12" fill="rgba(78, 110, 142, 0.18)" stroke="rgba(126, 166, 204, 0.50)" strokeWidth="1" />
+          <circle cx="32" cy="116" r="3" fill="#C4A46D" className="animate-pulse" />
           <text x="101" y="120" textAnchor="middle" fill="#67e8f9" fontSize="10.5" fontWeight="700" fontFamily="Inter, sans-serif">
             {labels.acoustic.subtitle}
           </text>
@@ -218,7 +218,7 @@ export default function StudioMapBlueprint({
           {/* 3/4 Isometric Top Lid & Right-Side Depth Cheek */}
           <path
             d="M 42 142 L 154 142 L 166 152 L 54 152 Z"
-            fill="rgba(0, 245, 255, 0.08)"
+            fill="rgba(78, 110, 142, 0.10)"
             stroke={strokeFor('acoustic')}
             strokeWidth="1.2"
           />
@@ -239,7 +239,7 @@ export default function StudioMapBlueprint({
           />
 
           {/* Music Desk Ledge + Open Sheet Music Score */}
-          <rect x="68" y="160" width="60" height="44" rx="2.5" fill="rgba(255,255,255,0.06)" stroke="rgba(0,245,255,0.42)" strokeWidth="1" />
+          <rect x="68" y="160" width="60" height="44" rx="2.5" fill="rgba(255,255,255,0.06)" stroke="rgba(126,166,204,0.42)" strokeWidth="1" />
           <line x1="98" y1="160" x2="98" y2="204" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
           {[170, 178, 186, 194].map((sy) => (
             <g key={sy}>
@@ -285,9 +285,9 @@ export default function StudioMapBlueprint({
 
           {/* Floor 3-Pedal Box */}
           <rect x="78" y="340" width="40" height="14" rx="2" fill="rgba(10, 14, 22, 0.95)" stroke="rgba(255,255,255,0.16)" strokeWidth="0.9" />
-          <rect x="85" y="343" width="6" height="9" rx="1.5" fill="#00f5ff" opacity="0.65" />
-          <rect x="95" y="343" width="6" height="9" rx="1.5" fill="#00f5ff" opacity="0.65" />
-          <rect x="105" y="343" width="6" height="9" rx="1.5" fill="#00f5ff" opacity="0.65" />
+          <rect x="85" y="343" width="6" height="9" rx="1.5" fill="#C4A46D" opacity="0.65" />
+          <rect x="95" y="343" width="6" height="9" rx="1.5" fill="#C4A46D" opacity="0.65" />
+          <rect x="105" y="343" width="6" height="9" rx="1.5" fill="#C4A46D" opacity="0.65" />
 
           <text x="96" y="384" textAnchor="middle" fill="#e2e8f0" fontSize="13.5" fontWeight="600" fontFamily="Inter, sans-serif">
             {labels.acoustic.title}
@@ -300,7 +300,7 @@ export default function StudioMapBlueprint({
         <path
           d="M 526 320 L 526 202"
           fill="none"
-          stroke={midiActive ? '#00f5ff' : 'rgba(255,255,255,0.20)'}
+          stroke={midiActive ? '#7EA6CC' : 'rgba(255,255,255,0.20)'}
           strokeWidth={midiActive ? '2.4' : '1.4'}
           strokeDasharray="6 6"
           className={midiActive ? 'studio-signal-active pointer-events-none' : 'pointer-events-none'}
@@ -310,7 +310,7 @@ export default function StudioMapBlueprint({
         <path
           d="M 652 136 L 690 136"
           fill="none"
-          stroke={midiActive ? '#00f5ff' : 'rgba(255,255,255,0.20)'}
+          stroke={midiActive ? '#7EA6CC' : 'rgba(255,255,255,0.20)'}
           strokeWidth={midiActive ? '2.2' : '1.4'}
           strokeDasharray="5 5"
           className={midiActive ? 'studio-signal-active pointer-events-none' : 'pointer-events-none'}
@@ -345,30 +345,30 @@ export default function StudioMapBlueprint({
           <path
             d="M 712 162 L 712 252 L 266 252 L 266 204"
             fill="none"
-            stroke={trsActive ? '#00f5ff' : 'rgba(255,255,255,0.24)'}
+            stroke={trsActive ? '#C4A46D' : 'rgba(255,255,255,0.24)'}
             strokeWidth={trsActive ? '2.8' : '1.7'}
             strokeDasharray="7 5"
-            className={`${trsActive ? 'studio-signal-active' : 'group-hover:stroke-neon-cyan'} transition-colors`}
+            className={`${trsActive ? 'studio-signal-active' : 'group-hover:stroke-[#C4A46D]'} transition-colors`}
             filter={trsActive ? 'url(#studioCyanGlow)' : undefined}
           />
           <path
             d="M 736 162 L 736 252 L 856 252 L 856 204"
             fill="none"
-            stroke={trsActive ? '#00f5ff' : 'rgba(255,255,255,0.24)'}
+            stroke={trsActive ? '#C4A46D' : 'rgba(255,255,255,0.24)'}
             strokeWidth={trsActive ? '2.8' : '1.7'}
             strokeDasharray="7 5"
-            className={`${trsActive ? 'studio-signal-active' : 'group-hover:stroke-neon-cyan'} transition-colors`}
+            className={`${trsActive ? 'studio-signal-active' : 'group-hover:stroke-[#C4A46D]'} transition-colors`}
             filter={trsActive ? 'url(#studioCyanGlow)' : undefined}
           />
           <text
             x="796"
             y="272"
             textAnchor="middle"
-            fill={isHighlighted('cables') ? '#00f5ff' : '#94a3b8'}
+            fill={isHighlighted('cables') ? '#C4A46D' : '#94a3b8'}
             fontSize="12"
             fontWeight="600"
             fontFamily="Inter, sans-serif"
-            className="group-hover:fill-[#00f5ff] transition-colors"
+            className="group-hover:fill-[#C4A46D] transition-colors"
           >
             {labels.cables.title}
           </text>
@@ -378,7 +378,7 @@ export default function StudioMapBlueprint({
           <path
             d="M 556 432 L 556 386"
             fill="none"
-            stroke={pedalActive ? '#00f5ff' : 'rgba(255,255,255,0.24)'}
+            stroke={pedalActive ? '#7EA6CC' : 'rgba(255,255,255,0.24)'}
             strokeWidth={pedalActive ? '2.6' : '1.5'}
             strokeDasharray="5 5"
             className={pedalActive ? 'studio-signal-active pointer-events-none' : 'pointer-events-none'}
@@ -413,11 +413,11 @@ export default function StudioMapBlueprint({
               filter={isHighlighted('monitors') ? 'url(#studioCyanGlow)' : undefined}
             />
             <circle cx="266" cy="114" r="11" fill="none" stroke={strokeFor('monitors')} strokeWidth="1.4" />
-            <circle cx="266" cy="114" r="3.5" fill="#00f5ff" opacity="0.85" />
+            <circle cx="266" cy="114" r="3.5" fill="#C4A46D" opacity="0.85" />
             <circle cx="266" cy="158" r="22" fill="none" stroke={strokeFor('monitors')} strokeWidth="1.4" />
-            <circle cx="266" cy="158" r="8" fill="rgba(0,245,255,0.12)" stroke={strokeFor('monitors')} strokeWidth="1" />
+            <circle cx="266" cy="158" r="8" fill="rgba(78,110,142,0.16)" stroke={strokeFor('monitors')} strokeWidth="1" />
             <circle cx="291" cy="96" r="22" fill="transparent" />
-            <circle cx="291" cy="96" r="4.5" fill="#00f5ff" className="animate-pulse" />
+            <circle cx="291" cy="96" r="4.5" fill="#C4A46D" className="animate-pulse" />
             <text x="266" y="222" textAnchor="middle" fill="#e2e8f0" fontSize="13" fontWeight="600" fontFamily="Inter, sans-serif">
               {labels.monitors.title}
             </text>
@@ -446,9 +446,9 @@ export default function StudioMapBlueprint({
               filter={isHighlighted('monitors') ? 'url(#studioCyanGlow)' : undefined}
             />
             <circle cx="856" cy="114" r="11" fill="none" stroke={strokeFor('monitors')} strokeWidth="1.4" />
-            <circle cx="856" cy="114" r="3.5" fill="#00f5ff" opacity="0.85" />
+            <circle cx="856" cy="114" r="3.5" fill="#C4A46D" opacity="0.85" />
             <circle cx="856" cy="158" r="22" fill="none" stroke={strokeFor('monitors')} strokeWidth="1.4" />
-            <circle cx="856" cy="158" r="8" fill="rgba(0,245,255,0.12)" stroke={strokeFor('monitors')} strokeWidth="1" />
+            <circle cx="856" cy="158" r="8" fill="rgba(78,110,142,0.16)" stroke={strokeFor('monitors')} strokeWidth="1" />
           </g>
         </g>
 
@@ -465,7 +465,7 @@ export default function StudioMapBlueprint({
             fill="rgba(10, 14, 22, 0.94)"
             stroke={
               isHighlighted('earmaster') || isHighlighted('software')
-                ? 'rgba(0,245,255,0.45)'
+                ? 'rgba(126,166,204,0.50)'
                 : 'rgba(255,255,255,0.18)'
             }
             strokeWidth="1.4"
@@ -496,18 +496,18 @@ export default function StudioMapBlueprint({
               width="116"
               height="116"
               rx="9"
-              fill={isHighlighted('earmaster') ? 'rgba(0, 245, 255, 0.17)' : 'rgba(0, 245, 255, 0.07)'}
-              stroke={isHighlighted('earmaster') ? '#00f5ff' : 'rgba(0, 245, 255, 0.42)'}
+              fill={isHighlighted('earmaster') ? 'rgba(78, 110, 142, 0.22)' : 'rgba(78, 110, 142, 0.09)'}
+              stroke={isHighlighted('earmaster') ? '#7EA6CC' : 'rgba(126, 166, 204, 0.42)'}
               strokeWidth={isHighlighted('earmaster') ? '2' : '1.2'}
               filter={isHighlighted('earmaster') ? 'url(#studioCyanGlow)' : undefined}
             />
             <line x1="412" y1="102" x2="500" y2="102" stroke="rgba(255,255,255,0.18)" strokeWidth="1" />
             <line x1="412" y1="112" x2="500" y2="112" stroke="rgba(255,255,255,0.18)" strokeWidth="1" />
             <line x1="412" y1="122" x2="500" y2="122" stroke="rgba(255,255,255,0.18)" strokeWidth="1" />
-            <circle cx="434" cy="112" r="4" fill="#00f5ff" />
-            <circle cx="458" cy="102" r="4" fill="#00f5ff" />
-            <circle cx="482" cy="122" r="4" fill="#ff2d92" />
-            <circle cx="498" cy="88" r="4.5" fill="#00f5ff" className="animate-pulse" />
+            <circle cx="434" cy="112" r="4" fill="#C4A46D" />
+            <circle cx="458" cy="102" r="4" fill="#C4A46D" />
+            <circle cx="482" cy="122" r="4" fill="#C4A46D" />
+            <circle cx="498" cy="88" r="4.5" fill="#C4A46D" className="animate-pulse" />
             <text x="456" y="156" textAnchor="middle" fill="#ffffff" fontSize="13.5" fontWeight="700" fontFamily="Inter, sans-serif">
               {labels.earmaster.title}
             </text>
@@ -534,8 +534,8 @@ export default function StudioMapBlueprint({
               width="116"
               height="116"
               rx="9"
-              fill={isHighlighted('software') ? 'rgba(0, 245, 255, 0.14)' : 'rgba(18, 25, 38, 0.90)'}
-              stroke={isHighlighted('software') ? '#00f5ff' : 'rgba(255, 255, 255, 0.22)'}
+              fill={isHighlighted('software') ? 'rgba(78, 110, 142, 0.20)' : 'rgba(24, 26, 29, 0.96)'}
+              stroke={isHighlighted('software') ? '#7EA6CC' : 'rgba(236, 231, 221, 0.20)'}
               strokeWidth={isHighlighted('software') ? '2' : '1.2'}
               filter={isHighlighted('software') ? 'url(#studioCyanGlow)' : undefined}
             />
@@ -549,11 +549,11 @@ export default function StudioMapBlueprint({
                   width="7"
                   height={h}
                   rx="2"
-                  fill={i % 3 === 1 ? 'rgba(255,45,146,0.58)' : 'rgba(0,245,255,0.58)'}
+                  fill={i % 3 === 1 ? 'rgba(196,164,109,0.65)' : 'rgba(126,166,204,0.60)'}
                 />
               );
             })}
-            <circle cx="624" cy="88" r="4.5" fill="#00f5ff" className="animate-pulse" />
+            <circle cx="624" cy="88" r="4.5" fill="#C4A46D" className="animate-pulse" />
             <text x="582" y="156" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700" fontFamily="Inter, sans-serif">
               {labels.software.title}
             </text>
@@ -593,9 +593,9 @@ export default function StudioMapBlueprint({
           <circle cx="708" cy="136" r="7" fill="rgba(255,255,255,0.06)" stroke={strokeFor('interface')} strokeWidth="1.2" />
           <circle cx="730" cy="136" r="7" fill="rgba(255,255,255,0.06)" stroke={strokeFor('interface')} strokeWidth="1.2" />
           <circle cx="752" cy="130" r="3" fill="#10b981" />
-          <circle cx="752" cy="142" r="3" fill="#00f5ff" />
+          <circle cx="752" cy="142" r="3" fill="#C4A46D" />
           <circle cx="756" cy="120" r="22" fill="transparent" />
-          <circle cx="756" cy="120" r="4.5" fill="#00f5ff" className="animate-pulse" />
+          <circle cx="756" cy="120" r="4.5" fill="#C4A46D" className="animate-pulse" />
           <text x="727" y="178" textAnchor="middle" fill="#e2e8f0" fontSize="13" fontWeight="600" fontFamily="Inter, sans-serif">
             {labels.interface.title}
           </text>
@@ -655,14 +655,14 @@ export default function StudioMapBlueprint({
               <line x1="340" y1="400" x2="340" y2="454" stroke="rgba(255,255,255,0.16)" strokeWidth="2" />
               <line x1="772" y1="400" x2="772" y2="454" stroke="rgba(255,255,255,0.16)" strokeWidth="2" />
               <rect x="500" y="448" width="112" height="16" rx="4" fill="rgba(16,22,34,0.9)" stroke="rgba(255,255,255,0.18)" strokeWidth="1" />
-              <rect x="524" y="452" width="10" height="8" rx="2" fill="#00f5ff" opacity="0.55" />
-              <rect x="551" y="452" width="10" height="8" rx="2" fill="#00f5ff" opacity="0.55" />
-              <rect x="578" y="452" width="10" height="8" rx="2" fill="#00f5ff" opacity="0.55" />
+              <rect x="524" y="452" width="10" height="8" rx="2" fill="#C4A46D" opacity="0.55" />
+              <rect x="551" y="452" width="10" height="8" rx="2" fill="#C4A46D" opacity="0.55" />
+              <rect x="578" y="452" width="10" height="8" rx="2" fill="#C4A46D" opacity="0.55" />
             </g>
           )}
 
           <circle cx="806" cy="330" r="22" fill="transparent" />
-          <circle cx="806" cy="330" r="5" fill="#00f5ff" className="animate-pulse" />
+          <circle cx="806" cy="330" r="5" fill="#C4A46D" className="animate-pulse" />
           <text
             x="556"
             y={mode === 'budget_midi' ? 409 : 426}
@@ -704,9 +704,9 @@ export default function StudioMapBlueprint({
               strokeWidth={isHighlighted('pedal') ? '2' : '1.4'}
               filter={isHighlighted('pedal') ? 'url(#studioCyanGlow)' : undefined}
             />
-            <rect x="544" y="439" width="24" height="22" rx="3" fill="rgba(0,245,255,0.22)" stroke="#00f5ff" strokeWidth="1" />
+            <rect x="544" y="439" width="24" height="22" rx="3" fill="rgba(196,164,109,0.20)" stroke="#C4A46D" strokeWidth="1" />
             <circle cx="580" cy="440" r="18" fill="transparent" />
-            <circle cx="580" cy="440" r="4.5" fill="#00f5ff" className="animate-pulse" />
+            <circle cx="580" cy="440" r="4.5" fill="#C4A46D" className="animate-pulse" />
             <text x="556" y="486" textAnchor="middle" fill="#67e8f9" fontSize="12.5" fontWeight="600" fontFamily="Inter, sans-serif">
               {labels.pedal.title} ({labels.pedal.subtitle})
             </text>

@@ -157,8 +157,8 @@ const labels = {
     zoomOutTitle: 'Noten verkleinern',
     zoomInTitle: 'Noten vergrößern',
     zoomResetTitle: 'Zoom auf 100 % zurücksetzen',
-    loadingScore: 'Interaktive Partitur wird geladen...',
-    mxlUnavailable: 'Interaktive Partitur für dieses Stück nicht verfügbar.',
+    loadingScore: 'Interaktive Noten werden geladen...',
+    mxlUnavailable: 'Interaktive Noten sind für dieses Stück nicht verfügbar.',
     dragLoopHint: 'Takte ziehen = Loop',
     barSingle: 'Takt {a}',
     barRange: 'Takte {a}–{b}',
@@ -350,7 +350,12 @@ function isPureBlackPaint(val: string | null): boolean {
 function isActiveCyanPaint(val: string | null): boolean {
   if (!val) return false;
   const norm = val.trim().toLowerCase().replace(/\s+/g, '');
-  return norm === '#00f5ff' || norm === 'rgb(0,245,255)';
+  return (
+    norm === '#7ea6cc' ||
+    norm === 'rgb(126,166,204)' ||
+    norm === '#4e6e8e' ||
+    norm === 'rgb(78,110,142)'
+  );
 }
 
 function fixDarkModeSvgColors(mountEl: HTMLElement | null): void {
@@ -537,7 +542,10 @@ export default function InteractiveScorePane({
   const scoreZoomRef = useRef<number>(scoreZoom);
   scoreZoomRef.current = scoreZoom;
 
-  const pdfInlineUrl = `${apiBase}/api/order/stream?hash=${encodeURIComponent(activeHash)}&type=pdf`;
+  const pdfInlineUrl =
+    import.meta.env.DEV && activeHash.startsWith('demo-')
+      ? '/dev-demo/practice-demo.pdf'
+      : `${apiBase}/api/order/stream?hash=${encodeURIComponent(activeHash)}&type=pdf`;
 
   const clearActiveNoteColors = useCallback(() => {
     const defaultNoteColor = THEME_PALETTES[scoreThemeRef.current].note;
@@ -800,8 +808,11 @@ export default function InteractiveScorePane({
 
     const loadMxl = async () => {
       try {
+        const isDevDemo = import.meta.env.DEV && activeHash.startsWith('demo-');
         const mxlRes = await fetch(
-          `${apiBase}/api/order/stream?hash=${encodeURIComponent(activeHash)}&type=mxl`,
+          isDevDemo
+            ? '/dev-demo/practice-demo.mxl'
+            : `${apiBase}/api/order/stream?hash=${encodeURIComponent(activeHash)}&type=mxl`,
           { signal: abortCtrl.signal }
         );
         if (cancelled) return;
@@ -851,7 +862,7 @@ export default function InteractiveScorePane({
             cursorsOptions: [
               {
                 type: 1,
-                color: '#00f5ff',
+                color: '#7EA6CC',
                 alpha: 0,
                 follow: false,
               },
@@ -1136,7 +1147,7 @@ export default function InteractiveScorePane({
           try {
             const gNotes = stepNotesRef.current[lo] || [];
             for (const gn of gNotes) {
-              gn.setColor('#00f5ff', {
+              gn.setColor(scoreThemeRef.current === 'dark' ? '#7EA6CC' : '#4E6E8E', {
                 applyToNoteheads: true,
                 applyToStem: true,
                 applyToBeams: false,
@@ -1752,7 +1763,7 @@ export default function InteractiveScorePane({
     <div className="flex flex-col h-full min-h-0 bg-[#0b0b10]">
       {/* Sheet Header: Live Score + Dark/Light Theme Toggle + Subtle Open PDF link */}
       <div className="px-3.5 py-2 border-b border-white/10 bg-[#14141a]/90 flex items-center justify-between gap-2 shrink-0">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00f5ff] min-w-0">
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7EA6CC] min-w-0">
           <Music className="w-3.5 h-3.5 shrink-0" />
           <span>{t.liveScoreTab}</span>
           {mxlAvailable && onSetLoopRange && (
@@ -1771,7 +1782,7 @@ export default function InteractiveScorePane({
                 disabled={scoreZoom <= MIN_SCORE_ZOOM + 0.001}
                 title={t.zoomOutTitle}
                 aria-label={t.zoomOutTitle}
-                className="p-1 rounded text-gray-400 hover:text-[#00f5ff] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="p-1 rounded text-gray-400 hover:text-[#7EA6CC] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <Minus className="w-3 h-3" />
               </button>
@@ -1782,7 +1793,7 @@ export default function InteractiveScorePane({
                 aria-label={t.zoomResetTitle}
                 className={`px-1 py-0.5 rounded tabular-nums transition-colors cursor-pointer ${
                   Math.abs(scoreZoom - DEFAULT_SCORE_ZOOM) > 0.01
-                    ? 'text-[#00f5ff] hover:text-white'
+                    ? 'text-[#7EA6CC] hover:text-white'
                     : 'text-gray-300 hover:text-white'
                 }`}
               >
@@ -1794,7 +1805,7 @@ export default function InteractiveScorePane({
                 disabled={scoreZoom >= MAX_SCORE_ZOOM - 0.001}
                 title={t.zoomInTitle}
                 aria-label={t.zoomInTitle}
-                className="p-1 rounded text-gray-400 hover:text-[#00f5ff] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="p-1 rounded text-gray-400 hover:text-[#7EA6CC] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
               </button>
@@ -1806,31 +1817,33 @@ export default function InteractiveScorePane({
               type="button"
               onClick={handleToggleTheme}
               title={t.themeToggleTitle}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/10 bg-white/[0.04] hover:border-[#00f5ff]/50 text-[11px] font-medium text-gray-200 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/10 bg-white/[0.04] hover:border-[#7EA6CC]/50 text-[11px] font-medium text-gray-200 transition-colors cursor-pointer"
             >
               {scoreTheme === 'dark' ? (
                 <>
-                  <Sun className="w-3 h-3 text-amber-300" />
+                  <Sun className="w-3 h-3 text-[#C4A46D]" />
                   <span>{t.lightLabel}</span>
                 </>
               ) : (
                 <>
-                  <Moon className="w-3 h-3 text-sky-300" />
+                  <Moon className="w-3 h-3 text-[#92B0CE]" />
                   <span>{t.darkLabel}</span>
                 </>
               )}
             </button>
           )}
 
-          <a
-            href={pdfInlineUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/10 bg-white/[0.04] hover:border-[#00f5ff]/50 hover:text-[#00f5ff] text-[11px] font-medium text-gray-300 transition-colors"
-          >
-            <span>{t.openPdfBtn}</span>
-            <ExternalLink className="w-3 h-3 opacity-75" />
-          </a>
+          {mxlAvailable && (
+            <a
+              href={pdfInlineUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/10 bg-white/[0.04] hover:border-white/20 hover:text-ivory text-[11px] font-medium text-neutral-300 transition-colors"
+            >
+              <span>{t.openPdfBtn}</span>
+              <ExternalLink className="w-3 h-3 opacity-75" />
+            </a>
+          )}
         </div>
       </div>
 
@@ -1865,7 +1878,7 @@ export default function InteractiveScorePane({
               style={{ backgroundColor: palette.bg }}
               className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 opacity-95 transition-opacity duration-200"
             >
-              <Loader2 className="w-6 h-6 text-[#00f5ff] animate-spin" />
+              <Loader2 className="w-6 h-6 text-[#7EA6CC] animate-spin" />
               <span className="text-xs text-gray-400">{t.loadingScore}</span>
             </div>
           )}
@@ -1881,9 +1894,9 @@ export default function InteractiveScorePane({
               loopHighlightBoxes.map((box) => {
                 const topBottomBorder =
                   scoreTheme === 'dark'
-                    ? '1px solid rgba(34, 211, 238, 0.30)'
-                    : '1px solid rgba(8, 145, 178, 0.30)';
-                const endEdgeColor = scoreTheme === 'dark' ? '#00f5ff' : '#06b6d4';
+                    ? '1px solid rgba(126, 166, 204, 0.35)'
+                    : '1px solid rgba(78, 110, 142, 0.35)';
+                const endEdgeColor = scoreTheme === 'dark' ? '#7EA6CC' : '#4E6E8E';
                 return (
                   <div
                     key={`active-loop-${box.key}`}
@@ -1896,8 +1909,8 @@ export default function InteractiveScorePane({
                       height: `${box.height}px`,
                       backgroundColor:
                         scoreTheme === 'dark'
-                          ? 'rgba(34, 211, 238, 0.13)'
-                          : 'rgba(6, 182, 212, 0.14)',
+                          ? 'rgba(126, 166, 204, 0.18)'
+                          : 'rgba(78, 110, 142, 0.16)',
                       borderTop: topBottomBorder,
                       borderBottom: topBottomBorder,
                       borderLeft: box.isFirst ? `2.5px solid ${endEdgeColor}` : 'none',
@@ -1921,12 +1934,12 @@ export default function InteractiveScorePane({
                   top: `${box.top}px`,
                   width: `${box.width}px`,
                   height: `${box.height}px`,
-                  backgroundColor: 'rgba(0, 245, 255, 0.16)',
-                  border: '1.5px solid rgba(0, 245, 255, 0.65)',
+                  backgroundColor: 'rgba(78, 110, 142, 0.18)',
+                  border: '1.5px solid rgba(126, 166, 204, 0.70)',
                 }}
               >
                 {idx === 0 && dragSelectionLabel && (
-                  <span className="absolute -top-5 left-0 px-1.5 py-0.5 rounded bg-[#00f5ff] text-black text-[10px] font-bold whitespace-nowrap shadow">
+                  <span className="absolute -top-5 left-0 px-1.5 py-0.5 rounded bg-[#4E6E8E] text-black text-[10px] font-bold whitespace-nowrap shadow">
                     {dragSelectionLabel}
                   </span>
                 )}
@@ -1936,8 +1949,8 @@ export default function InteractiveScorePane({
             <div
               ref={playheadRef}
               id="interactive-score-playhead"
-              className="pointer-events-none absolute top-0 left-0 w-[2px] bg-[#00f5ff] rounded-full z-20 will-change-transform opacity-0"
-              style={{ boxShadow: '0 0 8px rgba(0, 245, 255, 0.7)' }}
+              className="pointer-events-none absolute top-0 left-0 w-[2px] bg-[#4E6E8E] rounded-full z-20 will-change-transform opacity-0"
+              style={{ boxShadow: '0 0 6px rgba(196, 164, 109, 0.45)' }}
             />
             <div
               ref={osmdMountRef}
@@ -1949,13 +1962,13 @@ export default function InteractiveScorePane({
         </div>
       ) : (
         <div className="flex-1 min-h-[260px] flex flex-col items-center justify-center gap-3 p-6 text-center bg-[#0b0b10]">
-          <AlertCircle className="w-6 h-6 text-amber-400" />
+          <AlertCircle className="w-6 h-6 text-[#C4A46D]" />
           <p className="text-xs text-gray-300 max-w-xs">{fallbackNotice || t.mxlUnavailable}</p>
           <a
             href={pdfInlineUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#00f5ff]/50 bg-[#00f5ff]/10 text-[#00f5ff] text-xs font-semibold hover:bg-[#00f5ff]/20 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/12 bg-white/[0.05] text-ivory text-xs font-medium hover:bg-white/[0.09] hover:border-white/22 transition-colors"
           >
             <span>{t.openPdfBtn}</span>
             <ExternalLink className="w-3.5 h-3.5" />

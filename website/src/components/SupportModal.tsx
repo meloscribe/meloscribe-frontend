@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, LifeBuoy, Bug, Send, CheckCircle2, AlertCircle, Mail } from 'lucide-react';
+import { X, LifeBuoy, Bug, CheckCircle2, AlertCircle, Mail, ArrowRight } from 'lucide-react';
 import type { SupportCategory } from '../lib/supportTrigger';
 
 export type SupportedLocale = 'en' | 'de' | 'fr' | 'es' | 'it';
@@ -85,7 +85,7 @@ const MODAL_TEXT: Record<
     title: 'Support & Feedback',
     subtitle: 'Frage zu einer Bestellung oder ein technischer Fehler? Schreib mir direkt.',
     tabSupport: 'Support & Bestellungen',
-    tabBug: 'Bug melden',
+    tabBug: 'Fehler melden',
     emailLabel: 'E-Mail (optional, für eine Antwort)',
     emailPlaceholder: 'du@beispiel.de',
     messageLabelSupport: 'Wie kann ich helfen?',
@@ -285,23 +285,23 @@ export const SupportModal: React.FC<SupportModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-lg rounded-2xl border border-white/10 bg-[#0d111a]/95 text-white shadow-2xl backdrop-blur-xl overflow-hidden">
+      <div className="relative w-full max-w-lg rounded-[6px] border border-white/[0.1] bg-[#181A1D] text-[#ECE7DD] shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-white/10">
+        <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-white/[0.08]">
           <div>
-            <h2 className="text-lg font-bold tracking-tight text-white">{t.title}</h2>
-            <p className="mt-1 text-xs text-gray-400 leading-relaxed">{t.subtitle}</p>
+            <h2 className="font-display text-2xl font-medium tracking-[-0.015em] text-[#ECE7DD]">{t.title}</h2>
+            <p className="mt-1 text-xs text-[#9A968F] leading-relaxed">{t.subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-[4px] text-[#7A7670] hover:text-[#ECE7DD] hover:bg-white/[0.06] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -309,14 +309,14 @@ export const SupportModal: React.FC<SupportModalProps> = ({
 
         {isSuccess ? (
           <div className="p-6 text-center space-y-4">
-            <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+            <div className="w-12 h-12 rounded-full bg-[#5E9476]/15 border border-[#5E9476]/30 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-6 h-6 text-[#8FBE9F]" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-white">{t.successTitle}</h3>
-              <p className="mt-1 text-sm text-gray-400">{t.successBody}</p>
+              <h3 className="font-display text-xl font-medium text-[#ECE7DD]">{t.successTitle}</h3>
+              <p className="mt-1 text-sm text-[#9A968F]">{t.successBody}</p>
               {submittedTicketId !== null && (
-                <p className="mt-2 text-xs text-neon-cyan font-mono">
+                <p className="mt-2 text-xs text-[#C4A46D] font-mono tabular-nums">
                   {t.ticketRef} #{submittedTicketId}
                 </p>
               )}
@@ -324,7 +324,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-sm font-semibold text-white transition-colors"
+              className="w-full py-2.5 rounded-[4px] bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-sm font-medium text-[#ECE7DD] transition-colors"
             >
               {t.closeBtn}
             </button>
@@ -332,29 +332,29 @@ export const SupportModal: React.FC<SupportModalProps> = ({
         ) : (
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             {/* Two-tab selector */}
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/40 border border-white/10">
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[4px] bg-[#0E0F11] border border-white/[0.08]">
               <button
                 type="button"
                 onClick={() => setCategory('support')}
-                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-[3px] text-xs font-medium transition-all ${
                   category === 'support'
-                    ? 'bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/40 shadow-sm'
-                    : 'text-gray-400 hover:text-white border border-transparent'
+                    ? 'bg-[#4E6E8E]/20 text-[#ECE7DD] border border-[#4E6E8E]/50'
+                    : 'text-[#9A968F] hover:text-[#ECE7DD] border border-transparent'
                 }`}
               >
-                <LifeBuoy className="w-3.5 h-3.5" />
+                <LifeBuoy className="w-3.5 h-3.5 text-[#7EA6CC]" />
                 {t.tabSupport}
               </button>
               <button
                 type="button"
                 onClick={() => setCategory('bug')}
-                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-[3px] text-xs font-medium transition-all ${
                   category === 'bug'
-                    ? 'bg-rose-500/15 text-rose-300 border border-rose-500/40 shadow-sm'
-                    : 'text-gray-400 hover:text-white border border-transparent'
+                    ? 'bg-[#9E4F49]/20 text-[#ECE7DD] border border-[#9E4F49]/50'
+                    : 'text-[#9A968F] hover:text-[#ECE7DD] border border-transparent'
                 }`}
               >
-                <Bug className="w-3.5 h-3.5" />
+                <Bug className="w-3.5 h-3.5 text-[#C4635B]" />
                 {t.tabBug}
               </button>
             </div>
@@ -378,7 +378,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({
 
             {/* Optional Email */}
             <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1.5">
+              <label className="block text-xs font-medium text-[#9A968F] mb-1.5">
                 {t.emailLabel}
               </label>
               <input
@@ -386,13 +386,13 @@ export const SupportModal: React.FC<SupportModalProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t.emailPlaceholder}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-neon-cyan/60 transition-colors"
+                className="studio-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
 
             {/* Message */}
             <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1.5">
+              <label className="block text-xs font-medium text-[#9A968F] mb-1.5">
                 {category === 'bug' ? t.messageLabelBug : t.messageLabelSupport}
               </label>
               <textarea
@@ -403,23 +403,23 @@ export const SupportModal: React.FC<SupportModalProps> = ({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder={category === 'bug' ? t.messagePlaceholderBug : t.messagePlaceholderSupport}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-neon-cyan/60 transition-colors resize-none"
+                className="studio-input w-full px-3.5 py-2.5 text-sm resize-none"
               />
             </div>
 
             {/* Automatic technical context badge for Bug Reports or prefilled context */}
             {(category === 'bug' || errorContext) && (
-              <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 space-y-1.5 text-[11px] text-gray-400">
-                <div className="font-medium text-gray-300">{t.autoContextLabel}</div>
+              <div className="rounded-[4px] bg-[#0E0F11] border border-white/[0.08] p-3 space-y-1.5 text-[11px] text-[#9A968F]">
+                <div className="font-medium text-[#ECE7DD]">{t.autoContextLabel}</div>
                 {pageUrl && (
                   <div className="truncate">
-                    <span className="text-gray-500">{t.pageLabel}: </span>
-                    <span className="font-mono text-gray-300">{pageUrl}</span>
+                    <span className="text-[#7A7670]">{t.pageLabel}: </span>
+                    <span className="font-mono text-[#9A968F]">{pageUrl}</span>
                   </div>
                 )}
                 {errorContext && (
-                  <div className="max-h-16 overflow-y-auto font-mono text-[10px] text-rose-300/90 break-words">
-                    <span className="text-gray-500">{t.errorContextLabel}: </span>
+                  <div className="max-h-16 overflow-y-auto font-mono text-[10px] text-[#C4635B] break-words">
+                    <span className="text-[#84807A]">{t.errorContextLabel}: </span>
                     {errorContext}
                   </div>
                 )}
@@ -427,8 +427,8 @@ export const SupportModal: React.FC<SupportModalProps> = ({
             )}
 
             {submitError && (
-              <div className="flex items-start gap-2 rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-xs text-red-300">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+              <div className="flex items-start gap-2 rounded-[4px] bg-[#9E4F49]/10 border border-[#9E4F49]/35 p-3 text-xs text-[#ECE7DD]">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#C4635B]" />
                 <span>{submitError}</span>
               </div>
             )}
@@ -436,18 +436,18 @@ export const SupportModal: React.FC<SupportModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-neon-cyan to-cyan-400 text-dark-900 font-bold text-sm hover:opacity-95 disabled:opacity-50 transition-all cursor-pointer"
+              className="studio-btn-cream w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium disabled:opacity-50 cursor-pointer"
             >
-              <Send className="w-4 h-4" />
-              {isSubmitting ? t.submitting : category === 'bug' ? t.submitBug : t.submitSupport}
+              <span>{isSubmitting ? t.submitting : category === 'bug' ? t.submitBug : t.submitSupport}</span>
+              {!isSubmitting && <ArrowRight className="w-4 h-4" />}
             </button>
 
-            <div className="pt-1 flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
+            <div className="pt-1 flex items-center justify-center gap-1.5 text-[11px] text-[#84807A]">
               <Mail className="w-3 h-3" />
               <span>{t.directEmailPrefix}</span>
               <a
                 href="mailto:info@meloscribe.dev"
-                className="text-gray-400 hover:text-neon-cyan underline transition-colors"
+                className="text-[#9A968F] hover:text-[#C4A46D] underline underline-offset-4 transition-colors"
               >
                 info@meloscribe.dev
               </a>

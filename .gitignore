@@ -64,3 +64,6 @@ Keysight export/
 
 # Whitelist public audio previews for website
 !website/public/audio-previews/*.mp3
+
+# Localhost-only Practice Studio demo assets
+website/public/dev-demo/

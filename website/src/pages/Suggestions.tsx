@@ -318,28 +318,28 @@ export default function Suggestions({ onBack, language, showToast, onSelectSong 
       noCompleted: 'No completed arrangements yet.',
     },
     de: {
-      title: 'Community Wunschliste',
-      subtitle: 'Stimme für deine Lieblingssongs ab oder schlage neue vor. Die am besten bewerteten Songs werden zuerst arrangiert.',
-      suggestHeading: 'Siehst du deinen Song nicht? Schlage ihn vor...',
+      title: 'Community-Wunschliste',
+      subtitle: 'Stimme für deine Lieblingssongs ab oder schlag neue vor. Die gefragtesten Wünsche nehme ich als Nächstes dran.',
+      suggestHeading: 'Dein Song ist noch nicht dabei? Schlag ihn vor',
       inputTitle: 'Songtitel *',
       inputArtist: 'Künstler / Interpret *',
       btnSubmit: 'Vorschlag senden',
       leaderboard: 'Rangliste',
-      noSuggestions: 'Noch keine Wünsche eingegangen. Sei der Erste!',
+      noSuggestions: 'Noch keine Wünsche da. Mach gern den Anfang!',
       backBtn: 'Zurück',
-      voteRemoved: 'Stimme für "{song}" entfernt.',
-      voteAdded: 'Stimme für "{song}" hinzugefügt!',
+      voteRemoved: 'Stimme für „{song}“ entfernt.',
+      voteAdded: 'Stimme für „{song}“ hinzugefügt!',
       fillFields: 'Bitte fülle alle Pflichtfelder aus!',
-      alreadyVoted: 'Gleicher Song gefunden! Du hast für "{title}" bereits abgestimmt.',
-      similarVoted: 'Ähnlicher Song gefunden! Stimme wurde hinzugefügt für: {title}.',
-      suggestSuccess: 'Erfolgreich vorgeschlagen: "{song}"',
+      alreadyVoted: 'Du hast für „{title}“ bereits abgestimmt.',
+      similarVoted: 'Gibt es schon als Wunsch: Deine Stimme wurde bei „{title}“ ergänzt.',
+      suggestSuccess: 'Vorgeschlagen: „{song}“',
       suggestError: 'Fehler beim Speichern deiner Anfrage.',
-      placeholderTitle: 'z.B. In The End',
-      placeholderArtist: 'z.B. Linkin Park',
+      placeholderTitle: 'z. B. In The End',
+      placeholderArtist: 'z. B. Linkin Park',
       requestsLabel: 'Anfragen',
       loading: 'Wünsche werden geladen...',
       alreadyPublished: 'Dieser Song ist bereits auf meloscribe verfügbar!',
-      alreadyPublishedMsg: 'Gute Nachricht! "{title}" ist bereits auf meloscribe verfügbar.',
+      alreadyPublishedMsg: 'Gute Nachricht: „{title}“ ist bereits auf meloscribe verfügbar.',
       viewSheetMusic: 'Noten ansehen',
       completedStripTitle: 'Von euch gewünscht, von mir arrangiert',
       requestsTab: 'Offene Wünsche',
@@ -389,11 +389,11 @@ export default function Suggestions({ onBack, language, showToast, onSelectSong 
       backBtn: 'Atrás',
       voteRemoved: 'Voto para "{song}" eliminado.',
       voteAdded: '¡Voto para "{song}" añadido!',
-      fillFields: '¡Por favor, complete todos los campos requeridos!',
+      fillFields: 'Por favor, completa todos los campos obligatorios.',
       alreadyVoted: '¡Petición encontrada! Ya has votado por "{title}".',
       similarVoted: '¡Petición similar encontrada! Tu voto ha sido añadido a la petición existente: {title}.',
       suggestSuccess: 'Sugerido con éxito: "{song}"',
-      suggestError: 'Error al guardar su solicitud.',
+      suggestError: 'Error al guardar tu petición.',
       placeholderTitle: 'p. ej. In The End',
       placeholderArtist: 'p. ej. Linkin Park',
       requestsLabel: 'peticiones',
@@ -401,7 +401,7 @@ export default function Suggestions({ onBack, language, showToast, onSelectSong 
       alreadyPublished: '¡Esta canción ya está disponible en meloscribe!',
       alreadyPublishedMsg: '¡Buenas noticias! "{title}" ya está disponible en meloscribe.',
       viewSheetMusic: 'Ver partitura',
-      completedStripTitle: 'Ustedes votaron, yo lo arreglé',
+      completedStripTitle: 'Lo elegisteis, yo lo arreglé',
       requestsTab: 'Peticiones',
       completedTab: 'Completadas',
       availableInCatalog: 'En el catálogo',
@@ -419,7 +419,7 @@ export default function Suggestions({ onBack, language, showToast, onSelectSong 
       backBtn: 'Indietro',
       voteRemoved: 'Voto per "{song}" rimosso.',
       voteAdded: 'Voto per "{song}" aggiunto!',
-      fillFields: 'Si prega di compilare tutti i campi obbligatori!',
+      fillFields: 'Compila tutti i campi obbligatori.',
       alreadyVoted: 'Richiesta duplicata rilevata! "{title}" è già nell\'elenco.',
       similarVoted: 'Esiste già una richiesta simile: Aggiunto il tuo voto alla richiesta esistente: {title}.',
       suggestSuccess: 'Suggerito con successo: "{song}"',
@@ -428,7 +428,7 @@ export default function Suggestions({ onBack, language, showToast, onSelectSong 
       placeholderArtist: 'es. Linkin Park',
       requestsLabel: 'richieste',
       loading: 'Caricamento dei suggerimenti...',
-      alreadyPublished: 'Questa canzone è già disponible su meloscribe!',
+      alreadyPublished: 'Questa canzone è già disponibile su meloscribe!',
       alreadyPublishedMsg: 'Ottima notizia! "{title}" è già disponibile su meloscribe.',
       viewSheetMusic: 'Vedi spartito',
       completedStripTitle: 'Avete votato, l\'ho arrangiato',
@@ -710,222 +710,232 @@ export default function Suggestions({ onBack, language, showToast, onSelectSong 
   };
 
   return (
-    <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh]">
-      <div className="max-w-4xl mx-auto">
-        {/* Back Button */}
-        <button 
-          onClick={onBack}
-          className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-neon-cyan mb-8 cursor-pointer transition-colors duration-300"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>{t.backBtn}</span>
-        </button>
+    <section className="mx-auto min-h-[80vh] max-w-3xl px-4 py-12 sm:px-8 sm:py-16">
+      <button
+        type="button"
+        onClick={onBack}
+        className="mb-8 inline-flex cursor-pointer items-center gap-2 text-[12.5px] text-muted transition-colors hover:text-ivory"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        <span>{t.backBtn}</span>
+      </button>
 
-        {/* Title & Description */}
-        <div className="text-center mb-12">
-          <h1 className="font-display text-4xl sm:text-5xl font-bold mb-4 animate-in fade-in slide-in-from-top-3 duration-300">
-            <span className="text-gradient neon-text-cyan">{t.title}</span>
-          </h1>
-          <p className="text-gray-500 dark:text-gray-400 text-base sm:text-lg max-w-xl mx-auto">
-            {t.subtitle}
-          </p>
+      <div className="mb-10 text-center">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted">
+          <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-gold align-middle" aria-hidden="true" />
+          {t.requestsTab}
+        </p>
+        <h1 className="font-display mt-3 text-[40px] font-medium leading-tight text-ivory sm:text-[48px]">
+          {t.title}
+        </h1>
+        <p className="mx-auto mt-3 max-w-xl text-[14px] leading-relaxed text-muted">
+          {t.subtitle}
+        </p>
+      </div>
+
+      {/* Suggestion Form Card */}
+      <div
+        className="mb-10 rounded-card border bg-surface p-6 sm:p-8"
+        style={{ borderColor: 'var(--ms-hairline)' }}
+      >
+        <div className="mb-5 flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-gold" strokeWidth={1.7} />
+          <h3 className="font-display text-[22px] font-medium text-ivory">{t.suggestHeading}</h3>
         </div>
 
-        {/* Suggestion Form Card */}
-        <div className="glass-card mb-10 p-6 sm:p-8 relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white/70 backdrop-blur-md dark:border-dark-500/50 dark:bg-dark-800/80 transition-all duration-500">
-          <div className="flex items-center gap-2 mb-6">
-            <Sparkles className="w-5 h-5 text-neon-cyan animate-pulse" />
-            <h3 className="text-lg font-display font-semibold text-gray-900 dark:text-white">{t.suggestHeading}</h3>
-          </div>
-
-          {/* Interactive Match Notification Banner */}
-          {matchedSongBanner && (
-            <div className="mb-6 p-4 rounded-xl border border-neon-cyan/40 bg-neon-cyan/10 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in duration-300">
-              <div className="flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-full bg-neon-cyan/20 flex items-center justify-center text-neon-cyan font-bold text-xs flex-shrink-0">
-                  ✓
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                    {t.alreadyPublishedMsg.replace('{title}', matchedSongBanner.title)}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {matchedSongBanner.artist}
-                  </p>
-                </div>
+        {matchedSongBanner && (
+          <div
+            className="mb-6 flex flex-col items-start justify-between gap-3 rounded-btn border bg-sunken p-4 sm:flex-row sm:items-center"
+            style={{ borderColor: 'rgba(72, 137, 109, 0.45)' }}
+          >
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage/20 text-sage-light">
+                <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
+              </span>
+              <div>
+                <p className="text-[13px] font-medium text-ivory">
+                  {t.alreadyPublishedMsg.replace('{title}', matchedSongBanner.title)}
+                </p>
+                <p className="text-[12px] text-muted">{matchedSongBanner.artist}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => onSelectSong?.(matchedSongBanner)}
-                className="btn-neon-solid text-xs px-4 py-1.5 flex items-center gap-1.5 flex-shrink-0 cursor-pointer w-full sm:w-auto justify-center"
-              >
-                <span>{t.viewSheetMusic}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
             </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 items-end">
-            <div className="w-full sm:flex-1 flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t.inputTitle}</label>
-              <input
-                type="text"
-                value={title}
-                onChange={e => setTitle(e.target.value)}
-                placeholder={t.placeholderTitle}
-                className="w-full px-4 py-2.5 rounded-lg bg-white/50 dark:bg-dark-900/60 border border-gray-300 dark:border-dark-500/50 text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:border-neon-cyan focus:shadow-neon-cyan-subtle transition-all duration-300"
-              />
-            </div>
-            
-            <div className="w-full sm:flex-1 flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t.inputArtist}</label>
-              <input
-                type="text"
-                value={artist}
-                onChange={e => setArtist(e.target.value)}
-                placeholder={t.placeholderArtist}
-                className="w-full px-4 py-2.5 rounded-lg bg-white/50 dark:bg-dark-900/60 border border-gray-300 dark:border-dark-500/50 text-gray-800 dark:text-white placeholder-gray-400 focus:outline-none focus:border-neon-cyan focus:shadow-neon-cyan-subtle transition-all duration-300"
-              />
-            </div>
-
             <button
-              type="submit"
-              disabled={submitting}
-              className="w-full sm:w-auto btn-neon-solid flex items-center justify-center gap-2 px-6 py-2.5 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+              type="button"
+              onClick={() => onSelectSong?.(matchedSongBanner)}
+              className="studio-btn-cream h-9 w-full shrink-0 cursor-pointer px-4 text-[12px] sm:w-auto"
             >
-              {submitting ? '...' : t.btnSubmit}
+              <span>{t.viewSheetMusic}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
-          </form>
-        </div>
-
-        {/* Horizontal Swipe-Strip for Completed/Arranged Community Songs */}
-        {completedList.length > 0 && (
-          <div className="mb-8 animate-in fade-in duration-300">
-            <div className="flex items-center justify-between gap-2 mb-2.5 px-1">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-neon-cyan" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  {t.completedStripTitle}
-                </span>
-              </div>
-              <div className="hidden sm:flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => scrollStrip('left')}
-                  disabled={!canScrollLeft}
-                  className="w-6 h-6 rounded-full flex items-center justify-center bg-white/80 dark:bg-dark-800/80 border border-gray-300 dark:border-dark-600 hover:border-neon-cyan text-gray-600 dark:text-gray-300 hover:text-neon-cyan transition-all cursor-pointer disabled:opacity-25 disabled:pointer-events-none shadow-sm"
-                  title="Scroll left"
-                  aria-label="Scroll left"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollStrip('right')}
-                  disabled={!canScrollRight}
-                  className="w-6 h-6 rounded-full flex items-center justify-center bg-white/80 dark:bg-dark-800/80 border border-gray-300 dark:border-dark-600 hover:border-neon-cyan text-gray-600 dark:text-gray-300 hover:text-neon-cyan transition-all cursor-pointer disabled:opacity-25 disabled:pointer-events-none shadow-sm"
-                  title="Scroll right"
-                  aria-label="Scroll right"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-            <div 
-              ref={stripRef}
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUpOrLeave}
-              onMouseLeave={handleMouseUpOrLeave}
-              className="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1 px-0.5 cursor-grab active:cursor-grabbing select-none"
-            >
-              {completedList.map(item => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    if (hasDraggedRef.current) return;
-                    if (item.song && onSelectSong) {
-                      onSelectSong(item.song);
-                    }
-                  }}
-                  className="inline-flex items-center gap-2 h-9 whitespace-nowrap px-4 rounded-full text-xs font-semibold bg-white/80 dark:bg-dark-800/80 hover:bg-white dark:hover:bg-dark-700 border border-neon-cyan/40 hover:border-neon-cyan text-gray-800 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white backdrop-blur-md transition-all duration-200 cursor-pointer shadow-sm hover:shadow-neon-cyan-subtle flex-shrink-0 group"
-                  title={`${item.title} - ${item.artist} (${t.viewSheetMusic})`}
-                >
-                  <span className="flex items-center justify-center w-4 h-4 rounded-full bg-neon-cyan/20 text-neon-cyan font-bold text-[10px]">
-                    ✓
-                  </span>
-                  <span className="tracking-tight group-hover:text-neon-cyan transition-colors">{item.title}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500 group-hover:text-neon-cyan transition-colors ml-0.5 flex-shrink-0" />
-                </button>
-              ))}
-            </div>
           </div>
         )}
 
-        {/* Leaderboard Table/List */}
-        <div className="glass-card p-6 sm:p-8 rounded-2xl border border-gray-200/80 bg-white/70 backdrop-blur-md dark:border-dark-500/50 dark:bg-dark-800/80">
-          <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200/50 dark:border-dark-600/50">
-            <h3 className="text-lg font-display font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <Music className="w-5 h-5 text-neon-pink" />
-              <span>{t.leaderboard}</span>
-            </h3>
-            <span className="text-xs text-gray-500 dark:text-gray-400">
-              {openSuggestions.length} {t.requestsLabel}
-            </span>
+        <form onSubmit={handleSubmit} className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-end">
+          <div className="flex flex-1 flex-col gap-1.5">
+            <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-meta">
+              {t.inputTitle}
+            </label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={t.placeholderTitle}
+              className="studio-input h-10 w-full px-3.5 text-[13.5px]"
+            />
           </div>
 
-          {loading ? (
-            <div className="text-center py-12 text-gray-500">{t.loading}</div>
-          ) : openSuggestions.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              {t.noSuggestions}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-4">
-              {openSuggestions.map((sug, idx) => {
-                const hasVoted = votedIds[sug.id];
-                return (
-                  <div
-                    key={sug.id}
-                    className="flex items-center justify-between p-4 rounded-xl bg-white/40 dark:bg-dark-900/40 border border-gray-200/40 dark:border-dark-700/30 hover:border-neon-cyan/30 transition-all duration-300"
-                  >
-                    <div className="flex items-center gap-4">
-                      {/* Rank Number */}
-                      <span className="font-display font-bold text-base text-gray-400 dark:text-gray-500 w-6">
-                        #{idx + 1}
-                      </span>
-                      
-                      {/* Song Details */}
-                      <div>
-                        <h4 className="font-semibold text-gray-800 dark:text-white text-base sm:text-lg leading-tight">
-                          {sug.title}
-                        </h4>
-                        <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                          {sug.artist}
-                        </p>
-                      </div>
-                    </div>
+          <div className="flex flex-1 flex-col gap-1.5">
+            <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-meta">
+              {t.inputArtist}
+            </label>
+            <input
+              type="text"
+              value={artist}
+              onChange={(e) => setArtist(e.target.value)}
+              placeholder={t.placeholderArtist}
+              className="studio-input h-10 w-full px-3.5 text-[13.5px]"
+            />
+          </div>
 
-                    {/* Action: Upvote Arrow Button */}
-                    <button
-                      onClick={() => handleUpvote(sug.id, sug.votes, sug.title)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-semibold text-xs sm:text-sm transition-all duration-300 cursor-pointer ${
-                        hasVoted 
-                          ? 'bg-neon-cyan/20 border-neon-cyan text-neon-cyan shadow-neon-cyan-subtle'
-                          : 'bg-transparent border-neon-cyan/40 text-neon-cyan hover:bg-neon-cyan/15 hover:border-neon-cyan hover:shadow-neon-cyan-subtle'
-                      }`}
-                      title={hasVoted ? 'Already voted' : 'Upvote song request'}
-                    >
-                      <ChevronUp className={`w-4 h-4 sm:w-5 h-5 ${!hasVoted ? 'animate-bounce' : ''}`} />
-                      <span>{sug.votes}</span>
-                    </button>
-                  </div>
-                );
-              })}
+          <button
+            type="submit"
+            disabled={submitting}
+            className="studio-btn-cream h-10 w-full shrink-0 cursor-pointer px-5 text-[13px] disabled:opacity-50 sm:w-auto"
+          >
+            {submitting ? '...' : t.btnSubmit}
+          </button>
+        </form>
+      </div>
+
+      {/* Completed Community Songs Strip */}
+      {completedList.length > 0 && (
+        <div className="mb-10">
+          <div className="mb-3 flex items-center justify-between gap-2 px-0.5">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
+              {t.completedStripTitle}
+            </span>
+            <div className="hidden items-center gap-1.5 sm:flex">
+              <button
+                type="button"
+                onClick={() => scrollStrip('left')}
+                disabled={!canScrollLeft}
+                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-btn border bg-surface text-muted transition-colors hover:border-hairline-hover hover:text-ivory disabled:pointer-events-none disabled:opacity-25"
+                style={{ borderColor: 'var(--ms-hairline)' }}
+                title="Scroll left"
+                aria-label="Scroll left"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollStrip('right')}
+                disabled={!canScrollRight}
+                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-btn border bg-surface text-muted transition-colors hover:border-hairline-hover hover:text-ivory disabled:pointer-events-none disabled:opacity-25"
+                style={{ borderColor: 'var(--ms-hairline)' }}
+                title="Scroll right"
+                aria-label="Scroll right"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
             </div>
-          )}
+          </div>
+          <div
+            ref={stripRef}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUpOrLeave}
+            onMouseLeave={handleMouseUpOrLeave}
+            className="no-scrollbar flex cursor-grab select-none items-center gap-2 overflow-x-auto py-1 active:cursor-grabbing"
+          >
+            {completedList.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (hasDraggedRef.current) return;
+                  if (item.song && onSelectSong) onSelectSong(item.song);
+                }}
+                className="group inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-btn border bg-surface px-3.5 text-[12px] font-medium text-ivory transition-colors hover:border-sage/55 hover:bg-surface-hover"
+                style={{ borderColor: 'rgba(72, 137, 109, 0.36)' }}
+                title={`${item.title} - ${item.artist} (${t.viewSheetMusic})`}
+              >
+                <Check className="h-3.5 w-3.5 text-sage-light" strokeWidth={2} />
+                <span>{item.title}</span>
+                <ArrowUpRight className="h-3 w-3 text-meta transition-colors group-hover:text-sage-light" />
+              </button>
+            ))}
+          </div>
         </div>
+      )}
+
+      {/* Editorial Leaderboard */}
+      <div>
+        <div
+          className="mb-2 flex items-center justify-between border-b pb-3"
+          style={{ borderColor: 'var(--ms-hairline)' }}
+        >
+          <h3 className="flex items-center gap-2 font-display text-[24px] font-medium text-ivory">
+            <Music className="h-4 w-4 text-gold" strokeWidth={1.6} />
+            <span>{t.leaderboard}</span>
+          </h3>
+          <span className="tnum text-[11.5px] uppercase tracking-[0.12em] text-[#ECE7DD]/75">
+            {openSuggestions.length} {t.requestsLabel}
+          </span>
+        </div>
+
+        {loading ? (
+          <div className="py-12 text-center text-[13px] text-muted">{t.loading}</div>
+        ) : openSuggestions.length === 0 ? (
+          <div className="py-12 text-center text-[13px] text-muted">{t.noSuggestions}</div>
+        ) : (
+          <ul>
+            {openSuggestions.map((sug, idx) => {
+              const hasVoted = votedIds[sug.id];
+              return (
+                <li
+                  key={sug.id}
+                  className="flex items-center justify-between gap-4 border-b px-1 py-4"
+                  style={{ borderColor: 'var(--ms-hairline)' }}
+                >
+                  <div className="flex min-w-0 items-center gap-4">
+                    <span className="tnum w-6 shrink-0 font-display text-[17px] text-meta">
+                      {idx + 1}.
+                    </span>
+                    <div className="min-w-0">
+                      <h4 className="truncate font-display text-[21px] font-medium leading-tight text-ivory">
+                        {sug.title}
+                      </h4>
+                      <p className="truncate text-[12px] text-muted">{sug.artist}</p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleUpvote(sug.id, sug.votes, sug.title)}
+                    className="tnum inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-btn border px-3 text-[12.5px] font-medium transition-colors duration-200"
+                    style={
+                      hasVoted
+                        ? {
+                            background: 'rgba(78, 110, 142, 0.22)',
+                            borderColor: '#4E6E8E',
+                            color: '#ECE7DD',
+                          }
+                        : {
+                            background: 'transparent',
+                            borderColor: 'var(--ms-hairline)',
+                            color: '#9A968F',
+                          }
+                    }
+                    title={hasVoted ? 'Remove vote' : 'Upvote song request'}
+                  >
+                    <ChevronUp className="h-3.5 w-3.5" strokeWidth={2} />
+                    <span>{sug.votes}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </section>
   );

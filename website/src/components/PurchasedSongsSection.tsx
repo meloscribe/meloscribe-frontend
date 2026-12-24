@@ -70,11 +70,11 @@ const translations = {
     pdfBtnText: 'Download Sheets',
     pdfBtnShort: 'Sheets',
     originalVideoLabel: 'Video (Original Speed)',
-    originalVideoTooltip: 'The 2K HD Keysight visualization video at full speed for offline reference.',
+    originalVideoTooltip: 'The 2K HD piano visualization video at full speed for offline reference.',
     originalVideoDesc: 'Video at full speed (2K HD MP4).',
     videoBtnText: 'Download Video',
     slowVideoLabel: 'Video (Slow Practice Speed)',
-    slowVideoTooltip: 'The Keysight visualization video at slow speed (with metronome) for easy offline practice.',
+    slowVideoTooltip: 'The piano visualization video at slow speed (with metronome) for easy offline practice.',
     slowVideoDesc: 'Video in slow tempo (2K HD MP4).',
     originalMidiLabel: 'MIDI (Original Speed)',
     originalMidiTooltip: 'The piano MIDI file at original speed. Load it into Synthesia, your DAW, or digital keyboard.',
@@ -111,22 +111,22 @@ const translations = {
     downloadsUsed: 'Downloads verbraucht',
     emailSubject: 'Freischaltung Download-Limit',
     limitWarningText: 'Limit erreicht? Kein Stress. Schreib mir kurz an info@meloscribe.dev und ich schalte dich wieder frei.',
-    emailBtnText: 'Support mailen',
+    emailBtnText: 'Support schreiben',
     reportIssue: 'Problem melden',
     pdfBtnText: 'Noten laden',
     pdfBtnShort: 'Noten',
-    originalVideoLabel: 'Video (Originalgeschwindigkeit)',
-    originalVideoTooltip: 'Das 2K HD Keysight Visualisierungsvideo in Originalgeschwindigkeit zum Mitspielen offline.',
+    originalVideoLabel: 'Video (Originaltempo)',
+    originalVideoTooltip: 'Das 2K-HD-Klaviervideo in Originalgeschwindigkeit zum Offline-Üben.',
     originalVideoDesc: 'Video in Originalgeschwindigkeit (2K HD MP4).',
     videoBtnText: 'Video laden',
-    slowVideoLabel: 'Video (Verlangsamt zum Üben)',
-    slowVideoTooltip: 'Das Keysight Visualisierungsvideo offline im langsamen Übungstempo (mit Metronom) zum einfachen Nachspielen.',
+    slowVideoLabel: 'Video (Langsam zum Üben)',
+    slowVideoTooltip: 'Das verlangsamte 2K-HD-Übungsvideo (mit Metronom) zum entspannten Nachspielen offline.',
     slowVideoDesc: 'Video im langsamen Tempo (2K HD MP4).',
-    originalMidiLabel: 'MIDI (Originalgeschwindigkeit)',
+    originalMidiLabel: 'MIDI (Originaltempo)',
     originalMidiTooltip: 'Die Klavier-MIDI-Datei im originalen Tempo. Lade sie in Synthesia, deine DAW oder dein Keyboard.',
     originalMidiDesc: 'Klavier-MIDI-Datei im Originaltempo.',
     midiBtnText: 'MIDI laden',
-    slowMidiLabel: 'MIDI (Verlangsamt zum Üben)',
+    slowMidiLabel: 'MIDI (Langsam zum Üben)',
     slowMidiTooltip: 'Die Klavier-MIDI-Datei um 30% verlangsamt zum einfacheren Lernen schwieriger Stellen.',
     slowMidiDesc: 'Klavier-MIDI-Datei im reduzierten Übungstempo.',
     errDownload: 'Fehler beim Herunterladen',
@@ -135,7 +135,7 @@ const translations = {
     tapHere: 'Oben rechts auf „...“ tippen',
     tiktokModalTitle: 'Zum Laden im Browser öffnen',
     tiktokStep1: 'Tippe ganz oben rechts bei TikTok auf das „...“-Menü.',
-    tiktokStep2: 'Wähle „In Browser öffnen“ (Safari oder Chrome).',
+    tiktokStep2: 'Wähle „Im Browser öffnen“ (Safari oder Chrome).',
     copyLinkBtn: 'Link kopieren',
     copiedLinkBtn: 'Link kopiert',
     closeBtn: 'Schließen',
@@ -162,11 +162,11 @@ const translations = {
     pdfBtnText: 'Télécharger les partitions',
     pdfBtnShort: 'Partitions',
     originalVideoLabel: 'Vidéo (Vitesse originale)',
-    originalVideoTooltip: 'La vidéo de visualisation Keysight en 2K HD à pleine vitesse pour référence hors ligne.',
+    originalVideoTooltip: 'La vidéo de visualisation piano en 2K HD à pleine vitesse pour référence hors ligne.',
     originalVideoDesc: 'Vidéo à pleine vitesse (2K HD MP4).',
     videoBtnText: 'Télécharger la vidéo',
     slowVideoLabel: 'Vidéo (Vitesse lente)',
-    slowVideoTooltip: 'La vidéo de visualisation Keysight hors ligne à vitesse lente (avec métronome) pour une pratique facile.',
+    slowVideoTooltip: 'La vidéo de visualisation piano hors ligne à vitesse lente (avec métronome) pour une pratique facile.',
     slowVideoDesc: 'Vidéo à vitesse lente (2K HD MP4).',
     originalMidiLabel: 'MIDI (Vitesse originale)',
     originalMidiTooltip: 'Le fichier MIDI pour piano à vitesse originale. Chargez-le dans Synthesia, votre DAW ou votre clavier.',
@@ -208,11 +208,11 @@ const translations = {
     pdfBtnText: 'Descargar partituras',
     pdfBtnShort: 'Partituras',
     originalVideoLabel: 'Video (Velocidad original)',
-    originalVideoTooltip: 'El video de visualización de Keysight 2K HD a velocidad completa para referencia sin conexión.',
+    originalVideoTooltip: 'El video de visualización de piano 2K HD a velocidad completa para referencia sin conexión.',
     originalVideoDesc: 'Video a velocidad completa (2K HD MP4).',
     videoBtnText: 'Descargar video',
     slowVideoLabel: 'Video (Velocidad lenta)',
-    slowVideoTooltip: 'El video de visualización de Keysight sin conexión a velocidad lenta (con metrónomo) para practicar fácilmente.',
+    slowVideoTooltip: 'El video de visualización de piano sin conexión a velocidad lenta (con metrónomo) para practicar fácilmente.',
     slowVideoDesc: 'Video en ritmo lento (2K HD MP4).',
     originalMidiLabel: 'MIDI (Velocidad original)',
     originalMidiTooltip: 'El archivo MIDI de piano a velocidad original. Cárgalo en Synthesia, tu DAW o teclado digital.',
@@ -254,11 +254,11 @@ const translations = {
     pdfBtnText: 'Scarica spartiti',
     pdfBtnShort: 'Spartiti',
     originalVideoLabel: 'Video (Velocità originale)',
-    originalVideoTooltip: 'Il video di visualizzazione Keysight 2K HD a piena velocità per riferimento offline.',
+    originalVideoTooltip: 'Il video di visualizzazione del pianoforte 2K HD a piena velocità per riferimento offline.',
     originalVideoDesc: 'Video a piena velocità (2K HD MP4).',
     videoBtnText: 'Scarica video',
     slowVideoLabel: 'Video (Velocità rallentata)',
-    slowVideoTooltip: 'Il video di visualizzazione Keysight offline a velocità rallentata (con metronomo) per un facile studio.',
+    slowVideoTooltip: 'Il video di visualizzazione del pianoforte offline a velocità rallentata (con metronomo) per un facile studio.',
     slowVideoDesc: 'Video a tempo rallentato (2K HD MP4).',
     originalMidiLabel: 'MIDI (Velocità originale)',
     originalMidiTooltip: 'Il file MIDI per pianoforte a velocità originale. Caricalo in Synthesia, nella tua DAW o tastiera.',
@@ -629,9 +629,9 @@ export default function PurchasedSongsSection({
             <div
               key={group.key}
               data-song-card={group.key}
-              className={`max-w-7xl mx-auto w-full rounded-2xl bg-[#0c1219]/90 border backdrop-blur-md overflow-hidden transition-all duration-200 ${
+              className={`max-w-7xl mx-auto w-full rounded-2xl bg-[#181A1D] border backdrop-blur-md overflow-hidden transition-all duration-200 ${
                 isStudioOpen
-                  ? 'border-cyan-400/45 shadow-[0_0_25px_rgba(34,211,238,0.08)]'
+                  ? 'border-[#4E6E8E]/45 shadow-[0_0_25px_rgba(78,110,142,0.16)]'
                   : 'border-white/10 hover:border-white/25'
               }`}
             >
@@ -642,7 +642,7 @@ export default function PurchasedSongsSection({
               >
                 <div className="flex items-center justify-between gap-2.5 min-w-0">
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-dark-900 flex-shrink-0 flex items-center justify-center border border-white/10 overflow-hidden relative">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#121315] flex-shrink-0 flex items-center justify-center border border-white/10 overflow-hidden relative">
                       {coverSrc && (
                         <img
                           src={coverSrc}
@@ -653,7 +653,7 @@ export default function PurchasedSongsSection({
                           }}
                         />
                       )}
-                      <Music className="w-4 h-4 text-neon-cyan absolute" />
+                      <Music className="w-4 h-4 text-[#7EA6CC] absolute" />
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
@@ -679,7 +679,7 @@ export default function PurchasedSongsSection({
                             }}
                             className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                               chosenVariant === 'original'
-                                ? 'bg-[#00f5ff]/20 text-[#00f5ff] border border-[#00f5ff]/40'
+                                ? 'bg-[#4E6E8E]/20 text-[#7EA6CC] border border-[#7EA6CC]/40'
                                 : 'text-gray-400 hover:text-white border border-transparent'
                             }`}
                           >
@@ -696,7 +696,7 @@ export default function PurchasedSongsSection({
                             }}
                             className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                               chosenVariant === 'easy'
-                                ? 'bg-[#00f5ff]/20 text-[#00f5ff] border border-[#00f5ff]/40'
+                                ? 'bg-[#4E6E8E]/20 text-[#7EA6CC] border border-[#7EA6CC]/40'
                                 : 'text-gray-400 hover:text-white border border-transparent'
                             }`}
                           >
@@ -705,7 +705,7 @@ export default function PurchasedSongsSection({
                         </div>
                       ) : (
                         isEasyArrangementName(activeItem.song_name) && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/30 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#4E6E8E]/15 text-[#7EA6CC] border border-[#4E6E8E]/30 shrink-0">
                             {t.variantEasy}
                           </span>
                         )
@@ -728,8 +728,8 @@ export default function PurchasedSongsSection({
                       disabled={submittingRatingHash === itemHash}
                       className={`p-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
                         itemRating === 'up'
-                          ? 'bg-neon-cyan/15 text-neon-cyan scale-105'
-                          : 'text-gray-400 hover:text-neon-cyan hover:bg-white/[0.04]'
+                          ? 'bg-[#4E6E8E]/15 text-[#7EA6CC] scale-105'
+                          : 'text-gray-400 hover:text-[#7EA6CC] hover:bg-white/[0.04]'
                       }`}
                       aria-label="Thumbs up"
                       aria-pressed={itemRating === 'up'}
@@ -745,8 +745,8 @@ export default function PurchasedSongsSection({
                       disabled={submittingRatingHash === itemHash}
                       className={`p-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
                         itemRating === 'down'
-                          ? 'bg-neon-pink/15 text-neon-pink scale-105'
-                          : 'text-gray-400 hover:text-neon-pink hover:bg-white/[0.04]'
+                          ? 'bg-[#C4A46D]/15 text-[#C4A46D] scale-105'
+                          : 'text-gray-400 hover:text-[#C4A46D] hover:bg-white/[0.04]'
                       }`}
                       aria-label="Thumbs down"
                       aria-pressed={itemRating === 'down'}
@@ -769,10 +769,10 @@ export default function PurchasedSongsSection({
                       handleToggleStudio(group.key, itemHash);
                     }}
                     aria-expanded={isStudioOpen}
-                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                       isStudioOpen
-                        ? 'border-cyan-400 bg-cyan-400/20 text-cyan-200 hover:bg-cyan-400/25 shadow-[0_0_12px_rgba(34,211,238,0.18)]'
-                        : 'border-cyan-400/45 bg-cyan-400/10 text-cyan-200 hover:bg-cyan-400/20 hover:border-cyan-400/70'
+                        ? 'border-white/20 bg-white/[0.09] text-ivory hover:bg-white/[0.12]'
+                        : 'border-white/10 bg-white/[0.04] text-neutral-200 hover:bg-white/[0.08] hover:border-white/20 hover:text-ivory'
                     }`}
                   >
                     {isStudioOpen ? (
@@ -796,12 +796,12 @@ export default function PurchasedSongsSection({
                       handleDownload(itemHash, activeItem.song_name, 'pdf');
                     }}
                     disabled={isLimitReached || downloadingKeys.has(`${itemHash}:pdf`)}
-                    className="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white border border-neon-cyan bg-gradient-to-r from-neon-cyan/20 to-neon-pink/20 hover:from-neon-cyan/30 hover:to-neon-pink/30 hover:shadow-neon-cyan-subtle disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                    className="studio-btn-cream px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {downloadingKeys.has(`${itemHash}:pdf`) ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#111215]" />
                     ) : (
-                      <Download className="w-3.5 h-3.5 text-neon-cyan" />
+                      <Download className="w-3.5 h-3.5 text-[#111215]" />
                     )}
                     <span className="sm:hidden">{t.pdfBtnShort}</span>
                     <span className="hidden sm:inline">{t.pdfBtnText}</span>
@@ -814,16 +814,16 @@ export default function PurchasedSongsSection({
                       toggleGroupDrawer(group.key);
                     }}
                     aria-expanded={isExpanded}
-                    className="ml-auto sm:ml-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer tabular-nums whitespace-nowrap shrink-0"
+                    className="ml-auto sm:ml-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.04] text-neutral-300 hover:border-white/20 hover:bg-white/[0.08] hover:text-ivory inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer tabular-nums whitespace-nowrap shrink-0 transition-colors"
                   >
                     <span className="sm:hidden">{t.offlineFilesShort}</span>
                     <span className="hidden sm:inline">{t.offlineFilesBtn}</span>
-                    <span className="font-mono text-[10px] text-gray-400">
+                    <span className="font-mono text-[10px] text-neutral-400">
                       {activeItem.download_count}/50
                     </span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
-                        isExpanded ? 'rotate-180 text-neon-cyan' : ''
+                      className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${
+                        isExpanded ? 'rotate-180 text-ivory' : ''
                       }`}
                     />
                   </button>
@@ -843,10 +843,10 @@ export default function PurchasedSongsSection({
                       disabled={submittingRatingHash === itemHash}
                       className={`p-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
                         itemRating === 'up'
-                          ? 'bg-neon-cyan/15 text-neon-cyan scale-105'
-                          : 'text-gray-400 hover:text-neon-cyan hover:bg-white/[0.04]'
+                          ? 'bg-[#4E6E8E]/15 text-[#7EA6CC] scale-105'
+                          : 'text-gray-400 hover:text-[#7EA6CC] hover:bg-white/[0.04]'
                       }`}
-                      title={`${t.rateTooltip} — ${t.ratingUp}`}
+                      title={`${t.rateTooltip}: ${t.ratingUp}`}
                       aria-label="Thumbs up"
                       aria-pressed={itemRating === 'up'}
                     >
@@ -861,10 +861,10 @@ export default function PurchasedSongsSection({
                       disabled={submittingRatingHash === itemHash}
                       className={`p-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
                         itemRating === 'down'
-                          ? 'bg-neon-pink/15 text-neon-pink scale-105'
-                          : 'text-gray-400 hover:text-neon-pink hover:bg-white/[0.04]'
+                          ? 'bg-[#C4A46D]/15 text-[#C4A46D] scale-105'
+                          : 'text-gray-400 hover:text-[#C4A46D] hover:bg-white/[0.04]'
                       }`}
-                      title={`${t.rateTooltip} — ${t.ratingDown}`}
+                      title={`${t.rateTooltip}: ${t.ratingDown}`}
                       aria-label="Thumbs down"
                       aria-pressed={itemRating === 'down'}
                     >
@@ -883,22 +883,22 @@ export default function PurchasedSongsSection({
                       {activeItem.download_count} / 50
                     </span>
                   </div>
-                  <div className="w-full h-1 bg-gray-200 dark:bg-dark-950 rounded-full overflow-hidden mb-3">
+                  <div className="w-full h-1 bg-gray-200 dark:bg-[#0E0F11] rounded-full overflow-hidden mb-3">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 bg-gradient-to-r ${
-                        isLimitReached ? 'from-neon-pink to-neon-pink' : 'from-neon-cyan to-neon-pink'
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        isLimitReached ? 'bg-[#C4A46D]' : 'bg-[#C4A46D]/80'
                       }`}
                       style={{ width: `${downloadPct}%` }}
                     />
                   </div>
 
                   {isLimitReached && (
-                    <div className="mb-3 p-3 rounded-xl border border-neon-pink/20 bg-neon-pink/5 text-xs text-neon-pink flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+                    <div className="mb-3 p-3 rounded-xl border border-[#C4A46D]/20 bg-[#C4A46D]/5 text-xs text-[#C4A46D] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
                       <span className="leading-relaxed">{t.limitWarningText}</span>
                       <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                         <a
                           href={`mailto:info@meloscribe.dev?subject=${encodeURIComponent(t.emailSubject)} - Order #${itemHash}`}
-                          className="px-3 py-1.5 bg-neon-pink hover:bg-neon-pink/90 text-white font-bold rounded-lg text-xs transition-all shrink-0 cursor-pointer text-center flex-1 sm:flex-none"
+                          className="studio-btn-cream px-3 py-1.5 rounded-lg text-xs shrink-0 cursor-pointer text-center flex-1 sm:flex-none"
                         >
                           {t.emailBtnText}
                         </a>
@@ -941,15 +941,15 @@ export default function PurchasedSongsSection({
                     {/* Video (Original) */}
                     <div className="p-3 rounded-xl border border-gray-200/80 bg-white/60 dark:border-white/10 dark:bg-[#14141a]/80 flex flex-col justify-between gap-2.5">
                       <div className="flex items-start gap-2.5">
-                        <div className="p-1.5 rounded-lg bg-neon-cyan/10 border border-neon-cyan/20 flex-shrink-0">
-                          <Tv className="w-4 h-4 text-neon-cyan" />
+                        <div className="p-1.5 rounded-lg bg-[#4E6E8E]/10 border border-[#4E6E8E]/20 flex-shrink-0">
+                          <Tv className="w-4 h-4 text-[#7EA6CC]" />
                         </div>
                         <div className="min-w-0">
                           <h4 className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5 leading-tight">
                             <span className="truncate">{t.originalVideoLabel}</span>
                             <span className="group relative inline-block cursor-help shrink-0">
-                              <Info className="w-3 h-3 text-gray-400 hover:text-neon-cyan transition-colors" />
-                              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-dark-900/95 border border-dark-600 text-gray-300 text-[11px] rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 shadow-2xl z-50 text-center font-normal backdrop-blur-md">
+                              <Info className="w-3 h-3 text-gray-400 hover:text-[#7EA6CC] transition-colors" />
+                              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-[#121315]/95 border border-white/[0.08] text-gray-300 text-[11px] rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 shadow-2xl z-50 text-center font-normal backdrop-blur-md">
                                 {t.originalVideoTooltip}
                               </span>
                             </span>
@@ -961,12 +961,12 @@ export default function PurchasedSongsSection({
                         type="button"
                         onClick={() => handleDownload(itemHash, activeItem.song_name, 'video')}
                         disabled={isLimitReached || downloadingKeys.has(`${itemHash}:video`)}
-                        className="w-full py-2 px-3 rounded-lg font-semibold text-xs text-white transition-all border border-neon-cyan bg-gradient-to-r from-neon-cyan/20 to-neon-pink/20 hover:from-neon-cyan/30 hover:to-neon-pink/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full py-2 px-3 rounded-lg font-medium text-xs text-ivory transition-colors border border-white/12 bg-white/[0.05] hover:bg-white/[0.09] hover:border-white/22 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         {downloadingKeys.has(`${itemHash}:video`) ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-ivory" />
                         ) : (
-                          <Download className="w-3.5 h-3.5 text-neon-cyan" />
+                          <Download className="w-3.5 h-3.5 text-neutral-300" />
                         )}
                         <span>{t.videoBtnText}</span>
                       </button>
@@ -975,15 +975,15 @@ export default function PurchasedSongsSection({
                     {/* Video (Slow) */}
                     <div className="p-3 rounded-xl border border-gray-200/80 bg-white/60 dark:border-white/10 dark:bg-[#14141a]/80 flex flex-col justify-between gap-2.5">
                       <div className="flex items-start gap-2.5">
-                        <div className="p-1.5 rounded-lg bg-neon-cyan/10 border border-neon-cyan/20 flex-shrink-0">
-                          <Tv className="w-4 h-4 text-neon-cyan opacity-80" />
+                        <div className="p-1.5 rounded-lg bg-[#4E6E8E]/10 border border-[#4E6E8E]/20 flex-shrink-0">
+                          <Tv className="w-4 h-4 text-[#7EA6CC] opacity-80" />
                         </div>
                         <div className="min-w-0">
                           <h4 className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5 leading-tight">
                             <span className="truncate">{t.slowVideoLabel}</span>
                             <span className="group relative inline-block cursor-help shrink-0">
-                              <Info className="w-3 h-3 text-gray-400 hover:text-neon-cyan transition-colors" />
-                              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-dark-900/95 border border-dark-600 text-gray-300 text-[11px] rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 shadow-2xl z-50 text-center font-normal backdrop-blur-md">
+                              <Info className="w-3 h-3 text-gray-400 hover:text-[#7EA6CC] transition-colors" />
+                              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-[#121315]/95 border border-white/[0.08] text-gray-300 text-[11px] rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 shadow-2xl z-50 text-center font-normal backdrop-blur-md">
                                 {t.slowVideoTooltip}
                               </span>
                             </span>
@@ -995,12 +995,12 @@ export default function PurchasedSongsSection({
                         type="button"
                         onClick={() => handleDownload(itemHash, activeItem.song_name, 'video_slow')}
                         disabled={isLimitReached || downloadingKeys.has(`${itemHash}:video_slow`)}
-                        className="w-full py-2 px-3 rounded-lg font-semibold text-xs text-white transition-all border border-neon-cyan/60 bg-gradient-to-r from-neon-cyan/10 to-neon-pink/10 hover:from-neon-cyan/20 hover:to-neon-pink/20 hover:border-neon-cyan disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full py-2 px-3 rounded-lg font-medium text-xs text-ivory transition-colors border border-white/12 bg-white/[0.05] hover:bg-white/[0.09] hover:border-white/22 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         {downloadingKeys.has(`${itemHash}:video_slow`) ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-ivory" />
                         ) : (
-                          <Download className="w-3.5 h-3.5 text-neon-cyan" />
+                          <Download className="w-3.5 h-3.5 text-neutral-300" />
                         )}
                         <span>{t.videoBtnText}</span>
                       </button>
@@ -1009,15 +1009,15 @@ export default function PurchasedSongsSection({
                     {/* MIDI (Original) */}
                     <div className="p-3 rounded-xl border border-gray-200/80 bg-white/60 dark:border-white/10 dark:bg-[#14141a]/80 flex flex-col justify-between gap-2.5">
                       <div className="flex items-start gap-2.5">
-                        <div className="p-1.5 rounded-lg bg-neon-pink/10 border border-neon-pink/20 flex-shrink-0">
-                          <Music className="w-4 h-4 text-neon-pink" />
+                        <div className="p-1.5 rounded-lg bg-[#C4A46D]/10 border border-[#C4A46D]/20 flex-shrink-0">
+                          <Music className="w-4 h-4 text-[#C4A46D]" />
                         </div>
                         <div className="min-w-0">
                           <h4 className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5 leading-tight">
                             <span className="truncate">{t.originalMidiLabel}</span>
                             <span className="group relative inline-block cursor-help shrink-0">
-                              <Info className="w-3 h-3 text-gray-400 hover:text-neon-pink transition-colors" />
-                              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-dark-900/95 border border-dark-600 text-gray-300 text-[11px] rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 shadow-2xl z-50 text-center font-normal backdrop-blur-md">
+                              <Info className="w-3 h-3 text-gray-400 hover:text-[#C4A46D] transition-colors" />
+                              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-[#121315]/95 border border-white/[0.08] text-gray-300 text-[11px] rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 shadow-2xl z-50 text-center font-normal backdrop-blur-md">
                                 {t.originalMidiTooltip}
                               </span>
                             </span>
@@ -1029,12 +1029,12 @@ export default function PurchasedSongsSection({
                         type="button"
                         onClick={() => handleDownload(itemHash, activeItem.song_name, 'midi')}
                         disabled={isLimitReached || downloadingKeys.has(`${itemHash}:midi`)}
-                        className="w-full py-2 px-3 rounded-lg font-semibold text-xs text-white transition-all border border-neon-pink bg-gradient-to-r from-neon-cyan/15 to-neon-pink/15 hover:from-neon-cyan/25 hover:to-neon-pink/25 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full py-2 px-3 rounded-lg font-medium text-xs text-ivory transition-colors border border-white/12 bg-white/[0.05] hover:bg-white/[0.09] hover:border-white/22 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         {downloadingKeys.has(`${itemHash}:midi`) ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-ivory" />
                         ) : (
-                          <Download className="w-3.5 h-3.5 text-neon-pink" />
+                          <Download className="w-3.5 h-3.5 text-neutral-300" />
                         )}
                         <span>{t.midiBtnText}</span>
                       </button>
@@ -1043,15 +1043,15 @@ export default function PurchasedSongsSection({
                     {/* MIDI (Slow) */}
                     <div className="p-3 rounded-xl border border-gray-200/80 bg-white/60 dark:border-white/10 dark:bg-[#14141a]/80 flex flex-col justify-between gap-2.5">
                       <div className="flex items-start gap-2.5">
-                        <div className="p-1.5 rounded-lg bg-neon-pink/10 border border-neon-pink/20 flex-shrink-0">
-                          <Music className="w-4 h-4 text-neon-pink opacity-80" />
+                        <div className="p-1.5 rounded-lg bg-[#C4A46D]/10 border border-[#C4A46D]/20 flex-shrink-0">
+                          <Music className="w-4 h-4 text-[#C4A46D] opacity-80" />
                         </div>
                         <div className="min-w-0">
                           <h4 className="font-semibold text-gray-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5 leading-tight">
                             <span className="truncate">{t.slowMidiLabel}</span>
                             <span className="group relative inline-block cursor-help shrink-0">
-                              <Info className="w-3 h-3 text-gray-400 hover:text-neon-pink transition-colors" />
-                              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-dark-900/95 border border-dark-600 text-gray-300 text-[11px] rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 shadow-2xl z-50 text-center font-normal backdrop-blur-md">
+                              <Info className="w-3 h-3 text-gray-400 hover:text-[#C4A46D] transition-colors" />
+                              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-2.5 bg-[#121315]/95 border border-white/[0.08] text-gray-300 text-[11px] rounded-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 shadow-2xl z-50 text-center font-normal backdrop-blur-md">
                                 {t.slowMidiTooltip}
                               </span>
                             </span>
@@ -1063,12 +1063,12 @@ export default function PurchasedSongsSection({
                         type="button"
                         onClick={() => handleDownload(itemHash, activeItem.song_name, 'midi_slow')}
                         disabled={isLimitReached || downloadingKeys.has(`${itemHash}:midi_slow`)}
-                        className="w-full py-2 px-3 rounded-lg font-semibold text-xs text-white transition-all border border-neon-pink/60 bg-gradient-to-r from-neon-cyan/10 to-neon-pink/10 hover:from-neon-cyan/20 hover:to-neon-pink/20 hover:border-neon-pink disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full py-2 px-3 rounded-lg font-medium text-xs text-ivory transition-colors border border-white/12 bg-white/[0.05] hover:bg-white/[0.09] hover:border-white/22 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         {downloadingKeys.has(`${itemHash}:midi_slow`) ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-ivory" />
                         ) : (
-                          <Download className="w-3.5 h-3.5 text-neon-pink" />
+                          <Download className="w-3.5 h-3.5 text-neutral-300" />
                         )}
                         <span>{t.midiBtnText}</span>
                       </button>
@@ -1104,7 +1104,7 @@ export default function PurchasedSongsSection({
             className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex flex-col justify-between p-4 sm:p-6"
           >
             <div className="flex justify-end pt-1 pr-1 pointer-events-none">
-              <div className="inline-flex items-center gap-2 rounded-full bg-dark-900/95 border border-neon-cyan/50 px-3.5 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.65)] text-xs font-semibold text-neon-cyan">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#121315]/95 border border-[#4E6E8E]/50 px-3.5 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.65)] text-xs font-semibold text-[#7EA6CC]">
                 <span>{t.tapHere}</span>
                 <ArrowUpRight className="w-4 h-4 flex-shrink-0" />
               </div>
@@ -1113,7 +1113,7 @@ export default function PurchasedSongsSection({
             <div className="flex-1 flex items-center justify-center">
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-sm rounded-2xl bg-white dark:bg-dark-800 border border-gray-200 dark:border-dark-500/80 p-5 shadow-2xl text-left"
+                className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#181A1D] border border-gray-200 dark:border-white/[0.10] p-5 shadow-2xl text-left"
               >
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <h3 className="font-display font-bold text-base text-gray-900 dark:text-white">
@@ -1131,13 +1131,13 @@ export default function PurchasedSongsSection({
 
                 <ol className="space-y-2.5 text-sm text-gray-600 dark:text-gray-300 mb-5">
                   <li className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-neon-cyan/15 text-neon-cyan font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="w-5 h-5 rounded-full bg-[#4E6E8E]/15 text-[#7EA6CC] font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
                       1
                     </span>
                     <span>{t.tiktokStep1}</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-neon-pink/15 text-neon-pink font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="w-5 h-5 rounded-full bg-[#C4A46D]/15 text-[#C4A46D] font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
                       2
                     </span>
                     <span>{t.tiktokStep2}</span>
@@ -1152,7 +1152,7 @@ export default function PurchasedSongsSection({
                       setCopiedLink(true);
                       setTimeout(() => setCopiedLink(false), 2500);
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-neon-cyan/50 bg-neon-cyan/10 text-neon-cyan text-xs font-semibold hover:bg-neon-cyan/20 transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#4E6E8E]/50 bg-[#4E6E8E]/10 text-[#7EA6CC] text-xs font-semibold hover:bg-[#4E6E8E]/20 transition-colors"
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedLink ? t.copiedLinkBtn : t.copyLinkBtn}</span>
@@ -1160,7 +1160,7 @@ export default function PurchasedSongsSection({
                   <button
                     type="button"
                     onClick={() => setShowTiktokModal(false)}
-                    className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-dark-600 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-dark-700 transition-colors"
+                    className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/[0.08] text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#1E2125] transition-colors"
                   >
                     {t.closeBtn}
                   </button>
