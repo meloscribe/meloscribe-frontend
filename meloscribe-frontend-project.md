@@ -1,6 +1,6 @@
 # meloscribe-frontend — Project Status & Roadmap
 
-Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). Last updated: 2026-12-23.
+Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). Last updated: 2026-12-24.
 
 **GitHub repo:** https://github.com/meloscribe/meloscribe-frontend (public)
 **Hosted on:** Vercel (auto-deploy on push to `main`)
@@ -8,12 +8,12 @@ Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). 
 
 ---
 
-## Latest Status (2026-12-23 — Branch `rework/dark-concert-studio`)
+## Latest Status (2026-12-24 — Dark Concert Studio LIVE on `main` `83d4b47`)
 > **Design System Migration:** The legacy neon cyan-magenta / glassmorphism look documented in older milestones below has been **completely superseded** by the **Dark Concert Studio** flat matte editorial system (`#121315`, `#181A1D`, `#ECE7DC` Cream-Ivory monogram & primary buttons, muted steel-blue/champagne-gold/sage-mint/crimson accents, `Cormorant Garamond` + `Inter`).
-- [x] **Full Dark Concert Studio Rework (`rework/dark-concert-studio`, staged for go-live after R2 asset upload):** Rebuilt landing page, catalog (`/sheets`), interactive playable Salamander/Noct-Salamander mini piano hero with Easter egg, clean sheet-music card covers, Minor/Major rewrite card accents, Cream-Ivory `#ECE7DC` logo & `?v=11` transparent favicons, flat matte cream-white button system (`#ECE7DC`/`#111215`), and redesigned Checkout/Library/Bundle/24h Upsell/Email templates.
-- [x] **5-Locale Natural Copy & Hero Facts Polish:** Refined EN/DE/FR/ES/IT translations for natural human tone; updated hero facts strip so it no longer promises Offline Video & MIDI on ArrangeMe/SMD songs (`Arranged by ear · Printable PDF Sheets · Original & Easy Versions`); replaced `keysight` with `meloscribe-visualizer` in `src/data/studioGear.json`.
-- [x] **Mobile Conversion QA (`390×844`):** Verified `overflow=0px`, `brokenImgs=0` across `/`, `/sheets`, `/suggestions`, `/library?demo=1`, `/order/demo-goodbye#upsell-section`, `/setup`, and Free modal; fixed hero facts strip bullet wrap (`HeroShowcase.tsx`) and non-breaking Euro space (`PostPurchaseUpsell.tsx`). Clean `npx tsc --noEmit && npm run build` (21 prerendered URLs).
-- [ ] **Pending Go-Live:** Waiting for `meloscribe-app` Phase 2 batch re-render of all 20 website song assets -> frame-tear audit -> Cloudflare R2 upload -> merge `rework/dark-concert-studio` into `main` -> Vercel auto-deploy -> live QA.
+- [x] **Full Dark Concert Studio Rework LIVE (`6425249` + `83d4b47`):** Merged `rework/dark-concert-studio` into `main` and deployed to `https://meloscribesheets.com/` (`17` prerendered song pages, `21` URLs). Includes Salamander/Noct-Salamander interactive mini piano hero with Easter egg, engraved sheet-music card covers, Minor/Major rewrite accents, Cream-Ivory `#ECE7DC` logo & `?v=11` transparent favicons, flat matte button system, `Escape`-key modal close, and refreshed Dark Concert Studio `_clean.jpg` fallback covers (`18` visible songs).
+- [x] **R2 Assets & Production Safeguards Live:** All `100/100` verified Dark Concert Studio MP4s (`4.90 GB`: normal/slow masters, 1080p practice, `_preview.mp4`) uploaded to Cloudflare R2 `meloscribe-assets` preserving exact casing (`mismatches=0`). Fixed `filteredSongs` in `App.tsx` so `demo-*` rewrite cards never leak to live `/sheets` (`demo_links=0`), and added API-merge preservation + Oracle VM Master `songs.json` sync so `17/17` visible songs serve `sheetPreviewImage`.
+- [x] **Live Production Playwright QA (`15/15 PASS`):** Verified `https://meloscribesheets.com/` (`1440×900`, `390×844`, `360×800`: `/`, `/sheets`, `/suggestions`, `/library`, `/setup`, checkout modal + `Escape`) and `https://pulse.meloscribesheets.com/` (`1440×900`, `390×844`): all HTTP `200`, `0px` horizontal overflow, `0` broken images, `0` page errors, `LIVE_API_SONGS: total=17, has_sheetPreviewImage=17`, engraved sheet-music previews verified visually on desktop and mobile.
+- [x] **5-Locale Natural Copy & Hero Facts Polish:** Refined EN/DE/FR/ES/IT translations for natural human tone; updated hero facts strip (`Arranged by ear · Printable PDF Sheets · Original & Easy Versions`); replaced `keysight` with `meloscribe-visualizer` in `src/data/studioGear.json`. Gitignored `website/public/dev-demo/`.
 
 ---
 
