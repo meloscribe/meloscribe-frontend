@@ -609,10 +609,21 @@ function App() {
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
-            setAllSongs(data);
+            const localById = new Map(songs.map((s) => [String(s.id), s]));
+            const merged = data.map((s: Song) => {
+              const local = localById.get(String(s.id));
+              if (!local) return s;
+              return {
+                ...s,
+                sheetPreviewImage: s.sheetPreviewImage || local.sheetPreviewImage,
+                pdfPages: s.pdfPages ?? local.pdfPages,
+                easyPdfPages: s.easyPdfPages ?? local.easyPdfPages,
+              };
+            });
+            setAllSongs(merged);
             setSelectedSong((prev) => {
               if (!prev) return prev;
-              return data.find((s: Song) => s.id === prev.id) || prev;
+              return merged.find((s: Song) => s.id === prev.id) || prev;
             });
           }
         }
