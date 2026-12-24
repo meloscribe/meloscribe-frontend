@@ -1,10 +1,19 @@
 # meloscribe-frontend — Project Status & Roadmap
 
-Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). Last updated: 2026-12-17.
+Living documentation for the meloscribe website (`C:\Dev\meloscribe-frontend`). Last updated: 2026-12-23.
 
 **GitHub repo:** https://github.com/meloscribe/meloscribe-frontend (public)
 **Hosted on:** Vercel (auto-deploy on push to `main`)
 **Live URL:** https://meloscribesheets.com (Redirect von www und meloscribe.dev)
+
+---
+
+## Latest Status (2026-12-23 — Branch `rework/dark-concert-studio`)
+> **Design System Migration:** The legacy neon cyan-magenta / glassmorphism look documented in older milestones below has been **completely superseded** by the **Dark Concert Studio** flat matte editorial system (`#121315`, `#181A1D`, `#ECE7DC` Cream-Ivory monogram & primary buttons, muted steel-blue/champagne-gold/sage-mint/crimson accents, `Cormorant Garamond` + `Inter`).
+- [x] **Full Dark Concert Studio Rework (`rework/dark-concert-studio`, staged for go-live after R2 asset upload):** Rebuilt landing page, catalog (`/sheets`), interactive playable Salamander/Noct-Salamander mini piano hero with Easter egg, clean sheet-music card covers, Minor/Major rewrite card accents, Cream-Ivory `#ECE7DC` logo & `?v=11` transparent favicons, flat matte cream-white button system (`#ECE7DC`/`#111215`), and redesigned Checkout/Library/Bundle/24h Upsell/Email templates.
+- [x] **5-Locale Natural Copy & Hero Facts Polish:** Refined EN/DE/FR/ES/IT translations for natural human tone; updated hero facts strip so it no longer promises Offline Video & MIDI on ArrangeMe/SMD songs (`Arranged by ear · Printable PDF Sheets · Original & Easy Versions`); replaced `keysight` with `meloscribe-visualizer` in `src/data/studioGear.json`.
+- [x] **Mobile Conversion QA (`390×844`):** Verified `overflow=0px`, `brokenImgs=0` across `/`, `/sheets`, `/suggestions`, `/library?demo=1`, `/order/demo-goodbye#upsell-section`, `/setup`, and Free modal; fixed hero facts strip bullet wrap (`HeroShowcase.tsx`) and non-breaking Euro space (`PostPurchaseUpsell.tsx`). Clean `npx tsc --noEmit && npm run build` (21 prerendered URLs).
+- [ ] **Pending Go-Live:** Waiting for `meloscribe-app` Phase 2 batch re-render of all 20 website song assets -> frame-tear audit -> Cloudflare R2 upload -> merge `rework/dark-concert-studio` into `main` -> Vercel auto-deploy -> live QA.
 
 ---
 
@@ -24,7 +33,7 @@ npm run dev
 ## Architecture Notes
 
 - **Framework:** React SPA built with Vite + TypeScript
-- **Styling:** Tailwind CSS + custom neon/glassmorphism aesthetics
+- **Styling:** Tailwind CSS + flat matte **Dark Concert Studio** editorial system (`#121315` / `#181A1D` / `#ECE7DC`, `Cormorant Garamond` + `Inter`; legacy neon/glassmorphism superseded on `rework/dark-concert-studio`)
 - **Routing:** Lightweight client-side routing via `window.location.pathname` state
 - **Song catalog:** `website/src/data/songs.json` — filtered public export generated automatically from private Master `songs.json` (`meloscribe-app` / `meloscribe-backend` + Oracle VM). Hidden entries (`hidden: true`) and their public audio previews/covers are stripped before pushing to GitHub/Vercel so zero bytes exist in the public repo or JS bundle.
 - **Payment:** Stripe Checkout redirect & embedded flow (FastAPI session creation)

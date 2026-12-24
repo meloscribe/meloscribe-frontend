@@ -169,8 +169,8 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
       subtitle: 'Genau das Digitalpiano-, Audio- und Software-Setup, mit dem ich zu Hause nach Gehör spiele, übe und aufnehme, plus eine einfache PC- und MIDI-Alternative für kleineres Budget.',
       disclosure:
         'Werbung / Transparenz: Einige Links auf dieser Seite sind Affiliate-Links. Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Für dich entstehen keine Mehrkosten; eingestellte Geräte verlinken auf den aktuellen Nachfolger.',
-      modeFull: 'Mein Full Setup (Digitalpiano)',
-      modeBudget: 'Budget PC / MIDI Setup',
+      modeFull: 'Mein Setup (Digitalpiano)',
+      modeBudget: 'Günstiges PC-/MIDI-Setup',
       bestForPc: 'Ideal am PC',
       connectedToLabel: 'Verbunden mit:',
       checkAmazonCta: 'Aktuellen Preis auf Amazon prüfen',
@@ -394,7 +394,7 @@ function getCopy(lang: LangKey, currency: CurrencyCode) {
 }
 
 function renderIcon(iconKey: string) {
-  const cls = 'w-4 h-4 text-neon-cyan';
+  const cls = 'w-4 h-4 text-[#7EA6CC]';
   switch (iconKey) {
     case 'piano':
       return <Piano className={cls} />;
@@ -587,10 +587,10 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
                 source_page: sourcePageRef.current,
               });
             }}
-            className="flex-1 justify-center px-4 py-2 rounded-lg text-xs font-semibold text-white border border-neon-cyan/55 bg-gradient-to-r from-neon-cyan/15 to-neon-pink/15 hover:from-neon-cyan/25 hover:to-neon-pink/25 hover:border-neon-cyan hover:shadow-neon-cyan-subtle inline-flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
+            className="studio-btn-cream flex-1 px-4 py-2 rounded-lg text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
             <span>{t.checkAmazonCta}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-neon-cyan shrink-0" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#111215] shrink-0" />
           </a>
         )}
 
@@ -602,10 +602,10 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
             data-gear-slug={item.thomann.slug}
             data-gear-vendor="thomann"
             data-click-surface={surface}
-            className="px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-200 border border-white/15 bg-white/[0.04] hover:border-neon-cyan/55 hover:text-white inline-flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
+            className="px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-200 border border-white/15 bg-white/[0.04] hover:border-[#4E6E8E]/55 hover:text-white inline-flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
           >
             <span>{t.thomannCta}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-neon-cyan shrink-0" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#7EA6CC] shrink-0" />
           </a>
         )}
 
@@ -617,10 +617,10 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
             data-gear-slug={item.goSlug}
             data-gear-vendor={item.partner || 'earmaster'}
             data-click-surface={surface}
-            className="flex-1 justify-center px-4 py-2 rounded-lg text-xs font-semibold text-white border border-neon-cyan/55 bg-gradient-to-r from-neon-cyan/15 to-neon-pink/15 hover:from-neon-cyan/25 hover:to-neon-pink/25 hover:border-neon-cyan hover:shadow-neon-cyan-subtle inline-flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer"
+            className="studio-btn-cream flex-1 px-4 py-2 rounded-lg text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
             <span>{item.ctaLabel ? item.ctaLabel[lang] : 'Try'}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-neon-cyan shrink-0" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#111215] shrink-0" />
           </a>
         )}
       </div>
@@ -633,23 +633,23 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
       : ['acoustic', 'piano', 'interface', 'monitors', 'cables', 'earmaster', 'software'];
 
   return (
-    <section className="relative pt-28 pb-12 px-4 sm:px-6 lg:px-8 min-h-[85vh] overflow-hidden bg-[#0a0d12]">
+    <section className="relative pt-28 pb-12 px-4 sm:px-6 lg:px-8 min-h-[85vh] overflow-hidden bg-[#121315]">
       {/* Radial Ambient Dark-Glass Glows matching My Library */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
         style={{
           background:
-            'radial-gradient(circle at 12% 14%, rgba(0, 245, 255, 0.08) 0%, transparent 42%), radial-gradient(circle at 86% 24%, rgba(255, 45, 146, 0.05) 0%, transparent 40%), radial-gradient(circle at 50% 92%, rgba(20, 184, 166, 0.07) 0%, transparent 45%)',
+            'radial-gradient(circle at 15% 10%, rgba(78, 110, 142, 0.07) 0%, transparent 45%), radial-gradient(circle at 85% 22%, rgba(196, 164, 109, 0.04) 0%, transparent 42%)',
         }}
       />
 
       <div className="relative z-10 max-w-7xl w-full mx-auto space-y-5">
         {/* 1. Calm Compact Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex p-2.5 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 relative">
-            <div className="absolute inset-0 bg-neon-cyan/10 rounded-full blur-xl animate-pulse" />
-            <Music2 className="w-6 h-6 text-neon-cyan relative z-10" />
+          <div className="inline-flex p-2.5 rounded-full bg-[#4E6E8E]/10 border border-[#4E6E8E]/20 relative">
+            <div className="absolute inset-0 bg-[#4E6E8E]/10 rounded-full blur-xl animate-pulse" />
+            <Music2 className="w-6 h-6 text-[#7EA6CC] relative z-10" />
           </div>
 
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
@@ -663,11 +663,11 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
           <div
             role="tablist"
             aria-label="Setup Mode"
-            className="relative inline-grid grid-cols-2 p-1 rounded-2xl border border-white/[0.08] bg-[#0c1219]/90 backdrop-blur-xl max-w-xl w-full sm:w-auto"
+            className="relative inline-grid grid-cols-2 p-1 rounded-2xl border border-white/[0.08] bg-[#181A1D] backdrop-blur-xl max-w-xl w-full sm:w-auto"
           >
             <div
               aria-hidden="true"
-              className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-xl border border-neon-cyan/45 bg-neon-cyan/12 shadow-[0_0_18px_rgba(0,245,255,0.14)] transition-transform duration-300 ease-out ${
+              className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-xl border border-[#4E6E8E]/45 bg-[#4E6E8E]/12  transition-transform duration-300 ease-out ${
                 activeMode === 'budget_midi' ? 'translate-x-[calc(100%+4px)]' : 'translate-x-0'
               }`}
             />
@@ -696,7 +696,7 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
               }`}
             >
               <span>{t.modeBudget}</span>
-              <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-neon-cyan/15 border border-neon-cyan/35 text-neon-cyan">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-[#4E6E8E]/15 border border-[#4E6E8E]/35 text-[#7EA6CC]">
                 {t.bestForPc}
               </span>
             </button>
@@ -726,10 +726,10 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
             {selectedNode === 'acoustic' && (
               <div className="space-y-3.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-neon-cyan/10 border border-neon-cyan/25 flex items-center justify-center shrink-0">
-                    <Piano className="w-4 h-4 text-neon-cyan" />
+                  <div className="w-9 h-9 rounded-xl bg-[#4E6E8E]/10 border border-[#4E6E8E]/25 flex items-center justify-center shrink-0">
+                    <Piano className="w-4 h-4 text-[#7EA6CC]" />
                   </div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-neon-cyan">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7EA6CC]">
                     {t.acousticCategory}
                   </div>
                 </div>
@@ -757,10 +757,10 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
             {selectedNode === 'earmaster' && earMasterItem && (
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-neon-cyan/10 border border-neon-cyan/25 flex items-center justify-center shrink-0">
-                    <Music2 className="w-4 h-4 text-neon-cyan" />
+                  <div className="w-9 h-9 rounded-xl bg-[#4E6E8E]/10 border border-[#4E6E8E]/25 flex items-center justify-center shrink-0">
+                    <Music2 className="w-4 h-4 text-[#7EA6CC]" />
                   </div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-neon-cyan">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7EA6CC]">
                     {earMasterItem.categoryLabel[lang]}
                   </div>
                 </div>
@@ -769,7 +769,7 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
                   href={buildGoUrl(earMasterItem.goSlug || 'earmaster', 'map_inspector')}
                   target="_blank"
                   rel="noopener noreferrer sponsored"
-                  className="block font-display text-lg font-bold text-white hover:text-neon-cyan transition-colors leading-snug"
+                  className="block font-display text-lg font-bold text-white hover:text-[#7EA6CC] transition-colors leading-snug"
                 >
                   {earMasterItem.anchorTitle || earMasterItem.title}
                 </a>
@@ -788,10 +788,10 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
             {selectedNode === 'software' && (
               <div className="space-y-3.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-neon-cyan/10 border border-neon-cyan/25 flex items-center justify-center shrink-0">
-                    <Sliders className="w-4 h-4 text-neon-cyan" />
+                  <div className="w-9 h-9 rounded-xl bg-[#4E6E8E]/10 border border-[#4E6E8E]/25 flex items-center justify-center shrink-0">
+                    <Sliders className="w-4 h-4 text-[#7EA6CC]" />
                   </div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-neon-cyan">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7EA6CC]">
                     {t.softwareCategory}
                   </div>
                 </div>
@@ -831,10 +831,10 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
             {inspectedHardwareItem && (
               <div className="space-y-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-neon-cyan/10 border border-neon-cyan/25 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#4E6E8E]/10 border border-[#4E6E8E]/25 flex items-center justify-center shrink-0">
                     {renderIcon(inspectedHardwareItem.icon)}
                   </div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-neon-cyan truncate">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7EA6CC] truncate">
                     {inspectedHardwareItem.categoryLabel[lang]}
                   </div>
                 </div>
@@ -860,9 +860,9 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
                           key={targetNode}
                           type="button"
                           onClick={() => handleSelectNode(targetNode)}
-                          className="px-2 py-1 rounded-lg text-[11px] font-medium border border-white/10 bg-white/[0.03] text-gray-300 hover:border-neon-cyan/50 hover:text-neon-cyan transition-colors cursor-pointer inline-flex items-center gap-1"
+                          className="px-2 py-1 rounded-lg text-[11px] font-medium border border-white/10 bg-white/[0.03] text-gray-300 hover:border-[#4E6E8E]/50 hover:text-[#7EA6CC] transition-colors cursor-pointer inline-flex items-center gap-1"
                         >
-                          <ArrowRight className="w-3 h-3 text-neon-cyan" />
+                          <ArrowRight className="w-3 h-3 text-[#7EA6CC]" />
                           <span>{t.quickPills[targetNode]}</span>
                         </button>
                       ))}
@@ -894,7 +894,7 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
                 onClick={() => handleSelectNode(nodeId)}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'border-neon-cyan/60 bg-neon-cyan/15 text-neon-cyan shadow-[0_0_16px_rgba(0,245,255,0.14)]'
+                    ? 'border-[#4E6E8E]/60 bg-[#4E6E8E]/15 text-[#7EA6CC] '
                     : 'border-white/[0.08] bg-[#0c1219]/85 text-gray-300 hover:border-white/25 hover:text-white'
                 }`}
               >
@@ -909,7 +909,7 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
           <button
             type="button"
             onClick={onBack}
-            className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-neon-cyan cursor-pointer transition-colors"
+            className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-[#7EA6CC] cursor-pointer transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{t.backHome}</span>
@@ -919,7 +919,7 @@ export default function Studio({ onBack, language = 'en' }: StudioProps) {
         {/* Transparency / Advertising Note at the very bottom */}
         <div id="studio-transparency-note" className="flex justify-center pt-1">
           <div className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-white/[0.07] bg-[#0c1219]/70 text-[11px] text-gray-500 max-w-4xl text-center">
-            <Info className="w-3.5 h-3.5 text-neon-cyan/75 shrink-0" />
+            <Info className="w-3.5 h-3.5 text-[#7EA6CC]/75 shrink-0" />
             <span>{t.disclosure}</span>
           </div>
         </div>

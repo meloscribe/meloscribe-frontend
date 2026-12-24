@@ -18,7 +18,8 @@
     "pdfPages": 4,
     "arrangemeUrl": "https://www.sheetmusicdirect.com/se/ID_No/2349289/Product.aspx?affiliate=67785",
     "arrangemeEasyUrl": "",
-    "hasOriginal": true
+    "hasOriginal": true,
+    "sheetPreviewImage": "/sheet-previews/hallelujah.png"
   },
   {
     "id": "19",
@@ -45,7 +46,8 @@
     "easyKofiId": "price_1Ucuo6Q4cuBqoYoXWt8Z0zrG",
     "easyId": "62",
     "arrangemeUrl": "",
-    "arrangemeEasyUrl": ""
+    "arrangemeEasyUrl": "",
+    "sheetPreviewImage": "/sheet-previews/carol-of-the-bells.png"
   },
   {
     "id": "61",
@@ -65,7 +67,8 @@
     "hasOriginal": true,
     "hasEasy": false,
     "trending": false,
-    "isTrending": false
+    "isTrending": false,
+    "sheetPreviewImage": "/sheet-previews/goodbye-to-a-lover-again.png"
   },
   {
     "id": "60",
@@ -85,7 +88,8 @@
     "hasOriginal": true,
     "hasEasy": false,
     "trending": false,
-    "isTrending": false
+    "isTrending": false,
+    "sheetPreviewImage": "/sheet-previews/floating-in-reverie.png"
   },
   {
     "id": "9",
@@ -103,7 +107,8 @@
     "hasOriginal": true,
     "trending": false,
     "isTrending": false,
-    "pdfPages": 4
+    "pdfPages": 4,
+    "sheetPreviewImage": "/sheet-previews/in-this-shirt.png"
   },
   {
     "id": "56",
@@ -130,7 +135,8 @@
     "paymentsDisabled": false,
     "isTrending": false,
     "pdfPages": 5,
-    "easyPdfPages": 5
+    "easyPdfPages": 5,
+    "sheetPreviewImage": "/sheet-previews/golden-brown.png"
   },
   {
     "id": "5",
@@ -146,7 +152,8 @@
     "theme": "warm",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 3
+    "pdfPages": 3,
+    "sheetPreviewImage": "/sheet-previews/sweetest-rain.png"
   },
   {
     "id": "54",
@@ -172,7 +179,8 @@
     "trending": false,
     "isTrending": false,
     "pdfPages": 2,
-    "easyPdfPages": 2
+    "easyPdfPages": 2,
+    "sheetPreviewImage": "/sheet-previews/i-dont-know.png"
   },
   {
     "id": "global_settings",
@@ -205,7 +213,8 @@
     "arrangemeUrl": "https://www.sheetmusicdirect.com/se/ID_No/2172480/Product.aspx?affiliate=67785",
     "arrangemeEasyUrl": "",
     "isTrending": false,
-    "pdfPages": 2
+    "pdfPages": 2,
+    "sheetPreviewImage": "/sheet-previews/sonne.png"
   },
   {
     "id": "3",
@@ -226,7 +235,8 @@
     "isArrangeMe": true,
     "paymentsDisabled": false,
     "isTrending": false,
-    "pdfPages": 3
+    "pdfPages": 3,
+    "sheetPreviewImage": "/sheet-previews/je-te-laisserai-des-mots.png"
   },
   {
     "id": "4",
@@ -242,7 +252,8 @@
     "theme": "warm",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 2
+    "pdfPages": 2,
+    "sheetPreviewImage": "/sheet-previews/closed-doors.png"
   },
   {
     "id": "6",
@@ -258,7 +269,8 @@
     "audioPreviewUrl": "/audio-previews/We Wish You a Merry Xmas.mp3",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 1
+    "pdfPages": 1,
+    "sheetPreviewImage": "/sheet-previews/we-wish-you-a-merry-xmas.png"
   },
   {
     "id": "10",
@@ -274,7 +286,8 @@
     "theme": "warm",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 2
+    "pdfPages": 2,
+    "sheetPreviewImage": "/sheet-previews/wet-hands.png"
   },
   {
     "id": "17",
@@ -295,7 +308,8 @@
     "easyStripePriceId": "",
     "arrangemeUrl": "",
     "arrangemeEasyUrl": "",
-    "isArrangeMe": false
+    "isArrangeMe": false,
+    "sheetPreviewImage": "/sheet-previews/greensleeves.png"
   },
   {
     "id": "18",
@@ -311,7 +325,8 @@
     "theme": "cold",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 1
+    "pdfPages": 1,
+    "sheetPreviewImage": "/sheet-previews/god-rest-ye-merry.png"
   },
   {
     "id": "21",
@@ -328,7 +343,8 @@
     "format": "full_arrangement",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 1
+    "pdfPages": 1,
+    "sheetPreviewImage": "/sheet-previews/silent-night.png"
   },
   {
     "id": "41",
@@ -344,6 +360,35 @@
     "theme": "green",
     "trending": false,
     "isTrending": false,
-    "pdfPages": 2
+    "pdfPages": 2,
+    "sheetPreviewImage": "/sheet-previews/my-singing-monsters.png"
+  },
+  {
+    "id": "demo-minor-rewrite",
+    "title": "Hallelujah",
+    "artist": "Leonard Cohen",
+    "difficulty": "Original",
+    "price": "6 €",
+    "stripePriceId": "",
+    "theme": "major_to_minor",
+    "coverImage": "/covers/Hallelujah_clean.jpg",
+    "sheetPreviewImage": "/sheet-previews/hallelujah.png",
+    "pdfPages": 4,
+    "paymentsDisabled": false,
+    "format": "full_arrangement"
+  },
+  {
+    "id": "demo-major-rewrite",
+    "title": "Carol of the Bells",
+    "artist": "Traditional",
+    "difficulty": "Original",
+    "price": "6 €",
+    "stripePriceId": "",
+    "theme": "minor_to_major",
+    "coverImage": "/covers/Carol of the Bells_clean.jpg",
+    "sheetPreviewImage": "/sheet-previews/carol-of-the-bells.png",
+    "pdfPages": 5,
+    "paymentsDisabled": false,
+    "format": "full_arrangement"
   }
 ]

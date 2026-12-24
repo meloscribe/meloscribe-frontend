@@ -122,7 +122,7 @@ const translations = {
     listenAudioTitle: 'Listen to audio preview',
   },
   de: {
-    badge: '24h Bestell-Bundle',
+    badge: '24h-Angebot',
     title: 'Weitere Songs ergänzen',
     subtitle: 'Wähle bis zu 3 weitere Songs: 3 zum Preis von 2 ({p12} statt {p18}).',
     countdown: 'noch {h}h {m}m',
@@ -143,8 +143,8 @@ const translations = {
     ctaEmpty: 'Wähle oben bis zu 3 Songs aus',
     ctaLabel: '{count} {unit} hinzufügen · {total}',
     ctaLabel3Free: '3 Songs hinzufügen · {total} (1 Gratis)',
-    nudge2To3: 'Tipp: Nimm noch 1 Song für nur +{diff} dazu und sichere dir den 3-für-2-Deal!',
-    unlocked3: '3-für-2-Deal aktiviert: 1 Song GRATIS!',
+    nudge2To3: 'Tipp: Für nur +{diff} bekommst du noch einen 3. Song dazu (3 zum Preis von 2).',
+    unlocked3: '3-für-2 aktiv: 1 Song ist gratis dabei.',
     sheetSingular: 'Song',
     sheetPlural: 'Songs',
     loadingCheckout: 'Sicherer Checkout wird geladen...',
@@ -154,7 +154,7 @@ const translations = {
     checkoutError: 'Checkout konnte nicht geladen werden.',
     upsellSuccess: 'Neue Arrangements freigeschaltet und oben hinzugefügt!',
     upsellProcessing: 'Zahlung wird verarbeitet. Deine neuen Noten werden gleich freigeschaltet.',
-    subtitleLimited: 'Wähle bis zu {max} weitere Songs zum Bundle-Vorteilspreis.',
+    subtitleLimited: 'Wähle bis zu {max} weitere Songs zum Paket-Vorteilspreis.',
     securedByStripe: 'Sichere Zahlung über Stripe',
     backToSelection: 'Auswahl ändern',
     videoPreviewTitle: 'Video-Vorschau',
@@ -363,7 +363,7 @@ export default function PostPurchaseUpsell({
 
   const formatMoney = (amount: number): string => {
     if (sym === '$' || sym === '£') return `${sym}${amount}`;
-    return `${amount} ${sym}`;
+    return `${amount}\u00A0${sym}`;
   };
 
   const formatCompactMoney = (amount: number): string => {
@@ -671,41 +671,41 @@ export default function PostPurchaseUpsell({
         appearance: {
           theme: 'night',
           variables: {
-            colorPrimary: '#00F5FF',
-            colorBackground: '#111111',
-            colorText: '#FFFFFF',
-            colorDanger: '#FF4D4D',
+            colorPrimary: '#4E6E8E',
+            colorBackground: '#0E0F11',
+            colorText: '#ECE7DD',
+            colorDanger: '#C4635B',
             fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-            borderRadius: '10px',
-            colorTextSecondary: '#94A3B8',
-            colorIcon: '#94A3B8',
+            borderRadius: '4px',
+            colorTextSecondary: '#9A968F',
+            colorIcon: '#9A968F',
             spacingUnit: '4px',
             gridRowSpacing: '12px',
             gridColumnSpacing: '12px',
           },
           rules: {
             '.Tab, .AccordionItem': {
-              backgroundColor: '#161616',
-              border: '1px solid #262626',
-              borderRadius: '10px',
-              color: '#94A3B8',
+              backgroundColor: '#181A1D',
+              border: '1px solid rgba(255,255,255,0.10)',
+              borderRadius: '4px',
+              color: '#9A968F',
             },
             '.Tab--selected, .AccordionItem--selected': {
-              backgroundColor: '#161616',
-              borderColor: '#00F5FF',
-              boxShadow: '0 0 12px rgba(0, 245, 255, 0.2)',
-              color: '#00F5FF',
+              backgroundColor: '#181A1D',
+              borderColor: '#4E6E8E',
+              boxShadow: '0 0 0 1px rgba(78, 110, 142, 0.35)',
+              color: '#7EA6CC',
             },
             '.Input': {
-              backgroundColor: '#161616',
-              border: '1px solid #262626',
-              borderRadius: '10px',
-              color: '#FFFFFF',
+              backgroundColor: '#181A1D',
+              border: '1px solid rgba(255,255,255,0.10)',
+              borderRadius: '4px',
+              color: '#ECE7DD',
               fontSize: '14px',
             },
             '.Input:focus': {
-              borderColor: '#00F5FF',
-              boxShadow: '0 0 10px rgba(0, 245, 255, 0.25)',
+              borderColor: '#4E6E8E',
+              boxShadow: '0 0 0 1px rgba(78, 110, 142, 0.40)',
             },
           },
         },
@@ -905,18 +905,18 @@ export default function PostPurchaseUpsell({
       id="upsell-section"
       className="rounded-2xl border border-white/10 bg-[#111111]/95 backdrop-blur-xl p-3.5 sm:p-6 text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] relative overflow-hidden"
     >
-      <div className="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-[#00f5ff]/10 blur-3xl pointer-events-none" />
+      <div className="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-[#4E6E8E]/10 blur-3xl pointer-events-none" />
 
       {/* Header */}
       <div className="mb-3.5 sm:mb-5 relative z-10">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00f5ff]/10 border border-[#00f5ff]/30 text-[#00f5ff] text-[11px] font-semibold">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#4E6E8E]/10 border border-[#7EA6CC]/30 text-[#7EA6CC] text-[11px] font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{t.badge}</span>
           </div>
 
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#161616] border border-white/10 text-[11px] sm:text-xs font-medium text-gray-300 tabular-nums shrink-0">
-            <Clock className="w-3.5 h-3.5 text-[#00f5ff]" />
+            <Clock className="w-3.5 h-3.5 text-[#7EA6CC]" />
             <span>{formatCountdown()}</span>
           </div>
         </div>
@@ -948,11 +948,11 @@ export default function PostPurchaseUpsell({
               key={slotIdx}
               className={`min-w-0 min-h-[54px] sm:min-h-[52px] px-2 py-1.5 sm:px-3.5 sm:py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-center sm:justify-between gap-1 sm:gap-2 transition-all duration-300 ${
                 item
-                  ? 'bg-[#00f5ff]/12 border-[#00f5ff]/60 text-white justify-between'
+                  ? 'bg-[#4E6E8E]/12 border-[#7EA6CC]/60 text-white justify-between'
                   : isSlot3Lit
-                  ? 'border-neon-pink/70 bg-gradient-to-b sm:bg-gradient-to-r from-neon-pink/15 via-[#161616] to-neon-cyan/15 text-white shadow-[0_0_20px_rgba(255,45,146,0.22)]'
+                  ? 'border-[#C4A46D]/30 bg-[#181A1D] text-ivory'
                   : slotIdx === 2
-                  ? 'border-neon-pink/50 bg-gradient-to-b sm:bg-gradient-to-r from-neon-pink/10 via-[#161616] to-neon-cyan/10 text-gray-200 shadow-[0_0_16px_rgba(255,45,146,0.14)]'
+                  ? 'border-[#C4A46D]/22 bg-[#181A1D] text-neutral-200'
                   : 'bg-[#161616] border-white/10 text-gray-400'
               }`}
             >
@@ -999,7 +999,7 @@ export default function PostPurchaseUpsell({
                 </div>
               ) : isSlot3Lit ? (
                 <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 whitespace-nowrap tabular-nums text-center">
-                  <span className="font-semibold text-neon-cyan text-[11px] sm:text-sm leading-tight truncate max-w-full">
+                  <span className="font-semibold text-[#7EA6CC] text-[11px] sm:text-sm leading-tight truncate max-w-full">
                     {t.slot3UnlockedLabel}
                     <span className="hidden sm:inline"> •</span>
                   </span>
@@ -1008,7 +1008,7 @@ export default function PostPurchaseUpsell({
                       {formatCompactMoney(regular1Price)}
                     </span>
                     <span className="font-extrabold text-white text-xs sm:text-base">+{formatMoney(diff2To3)}</span>
-                    <span className="px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-full bg-neon-pink/20 text-neon-pink border border-neon-pink/45 text-[9px] sm:text-[11px] font-bold tracking-wide">
+                    <span className="px-1.5 sm:px-2 py-[1px] sm:py-0.5 rounded-full bg-[#C4A46D]/20 text-[#C4A46D] border border-[#C4A46D]/45 text-[9px] sm:text-[11px] font-bold tracking-wide">
                       {t.free1Badge}
                     </span>
                   </div>
@@ -1020,7 +1020,7 @@ export default function PostPurchaseUpsell({
                       {t.slot3Label}
                       <span className="hidden sm:inline"> •</span>
                     </span>
-                    <span className="sm:hidden px-1.5 py-[1px] rounded-full bg-neon-pink/20 text-neon-pink border border-neon-pink/45 text-[9px] font-bold tracking-wide">
+                    <span className="sm:hidden px-1.5 py-[1px] rounded-full bg-[#C4A46D]/20 text-[#C4A46D] border border-[#C4A46D]/45 text-[9px] font-bold tracking-wide">
                       {t.free1Badge}
                     </span>
                   </div>
@@ -1029,7 +1029,7 @@ export default function PostPurchaseUpsell({
                       {formatCompactMoney(regular3Price)}
                     </span>
                     <span className="font-extrabold text-white text-xs sm:text-base">{formatMoney(tier3Price)}</span>
-                    <span className="hidden sm:inline-block ml-0.5 px-2 py-0.5 rounded-full bg-neon-pink/20 text-neon-pink border border-neon-pink/45 text-[11px] font-bold tracking-wide">
+                    <span className="hidden sm:inline-block ml-0.5 px-2 py-0.5 rounded-full bg-[#C4A46D]/20 text-[#C4A46D] border border-[#C4A46D]/45 text-[11px] font-bold tracking-wide">
                       {t.free1Badge}
                     </span>
                   </div>
@@ -1048,7 +1048,7 @@ export default function PostPurchaseUpsell({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t.searchPlaceholder}
-          className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#161616] border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#00f5ff] transition-colors"
+          className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#161616] border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#7EA6CC] transition-colors"
         />
         {searchQuery && (
           <button
@@ -1098,10 +1098,10 @@ export default function PostPurchaseUpsell({
                 }}
                 className={`flex flex-col rounded-xl bg-[#161616] border overflow-hidden transition-all select-none ${
                   isSelected
-                    ? 'border-[#00f5ff] ring-1 ring-[#00f5ff]/50 shadow-[0_0_20px_rgba(0,245,255,0.16)] cursor-pointer'
+                    ? 'border-[#7EA6CC] ring-1 ring-[#7EA6CC]/60  cursor-pointer'
                     : isDisabled
                     ? 'border-white/5 opacity-45 cursor-not-allowed'
-                    : 'border-white/10 hover:border-[#00f5ff]/60 cursor-pointer'
+                    : 'border-white/10 hover:border-[#7EA6CC]/60 cursor-pointer'
                 }`}
               >
                 {/* Cover + Dual Media Preview Buttons */}
@@ -1117,15 +1117,15 @@ export default function PostPurchaseUpsell({
                       }}
                     />
                   ) : (
-                    <Music className="w-6 h-6 sm:w-7 sm:h-7 text-[#00f5ff]/50" />
+                    <Music className="w-6 h-6 sm:w-7 sm:h-7 text-[#7EA6CC]/50" />
                   )}
 
                   {song.isSiblingVersion ? (
-                    <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-black/75 border border-[#00f5ff]/50 text-[9px] sm:text-[10px] font-semibold text-[#00f5ff] backdrop-blur-sm">
+                    <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-black/75 border border-[#7EA6CC]/50 text-[9px] sm:text-[10px] font-semibold text-[#7EA6CC] backdrop-blur-sm">
                       {t.siblingTag}
                     </span>
                   ) : isJumpPrice ? (
-                    <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#00f5ff]/15 border border-[#00f5ff]/60 text-[9px] sm:text-[10px] font-semibold text-[#00f5ff] backdrop-blur-sm">
+                    <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#4E6E8E]/15 border border-[#7EA6CC]/60 text-[9px] sm:text-[10px] font-semibold text-[#7EA6CC] backdrop-blur-sm">
                       {t.thirdSlotDeal}
                     </span>
                   ) : null}
@@ -1139,8 +1139,8 @@ export default function PostPurchaseUpsell({
                       aria-label={t.listenAudioTitle}
                       className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center backdrop-blur-md border transition-all cursor-pointer ${
                         isAudioPlaying
-                          ? 'bg-[#00f5ff] text-black border-[#00f5ff] shadow-[0_0_10px_rgba(0,245,255,0.6)]'
-                          : 'bg-black/75 text-white border-white/25 hover:border-[#00f5ff] hover:text-[#00f5ff]'
+                          ? 'bg-[#4E6E8E] text-black border-[#7EA6CC] '
+                          : 'bg-black/75 text-white border-white/25 hover:border-[#7EA6CC] hover:text-[#7EA6CC]'
                       }`}
                     >
                       {isAudioPlaying ? (
@@ -1155,7 +1155,7 @@ export default function PostPurchaseUpsell({
                       onClick={(e) => handleOpenVideoPreview(e, song, activeDiff)}
                       title={t.playVideoTitle}
                       aria-label={t.playVideoTitle}
-                      className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center backdrop-blur-md border bg-black/75 text-white border-white/25 hover:border-[#00f5ff] hover:text-[#00f5ff] transition-all cursor-pointer"
+                      className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center backdrop-blur-md border bg-black/75 text-white border-white/25 hover:border-[#7EA6CC] hover:text-[#7EA6CC] transition-all cursor-pointer"
                     >
                       <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 ml-0.5" />
                     </button>
@@ -1192,9 +1192,9 @@ export default function PostPurchaseUpsell({
                               onClick={(e) => handleSwitchDifficulty(e, song, diff)}
                               className={`px-2 py-0.5 rounded text-[10px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer ${
                                 active
-                                  ? 'bg-[#00f5ff]/20 text-[#00f5ff]'
+                                  ? 'bg-[#4E6E8E]/20 text-[#7EA6CC]'
                                   : diffSelected
-                                  ? 'text-[#00f5ff]/80 hover:text-[#00f5ff]'
+                                  ? 'text-[#7EA6CC]/80 hover:text-[#7EA6CC]'
                                   : 'text-gray-400 hover:text-white'
                               }`}
                             >
@@ -1215,13 +1215,13 @@ export default function PostPurchaseUpsell({
                   <div className="mt-auto pt-1.5 sm:pt-2 border-t border-white/10 flex items-center justify-between gap-1">
                     <span
                       className={`inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold truncate ${
-                        isSelected ? 'text-[#00f5ff]' : 'text-gray-200'
+                        isSelected ? 'text-[#7EA6CC]' : 'text-gray-200'
                       }`}
                     >
                       {isSelected ? (
                         <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                       ) : (
-                        <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[#00f5ff]" />
+                        <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[#7EA6CC]" />
                       )}
                       <span className="truncate">{isSelected ? t.addedBtn : t.addBtn}</span>
                     </span>
@@ -1232,7 +1232,7 @@ export default function PostPurchaseUpsell({
                       </span>
                       <span
                         className={`font-bold text-xs sm:text-sm ${
-                          isJumpPrice || isSelected ? 'text-[#00f5ff]' : 'text-white'
+                          isJumpPrice || isSelected ? 'text-[#7EA6CC]' : 'text-white'
                         }`}
                       >
                         {formatMoney(displayedDeal)}
@@ -1251,8 +1251,8 @@ export default function PostPurchaseUpsell({
         {!checkoutOpen ? (
           <>
             {maxSelectable === 3 && selected.length === 2 && (
-              <div className="flex items-center justify-center gap-2 text-xs text-neon-cyan font-medium py-1 px-3 rounded-lg bg-neon-cyan/5 border border-neon-cyan/25">
-                <Sparkles className="w-3.5 h-3.5 text-neon-pink shrink-0" />
+              <div className="flex items-center justify-center gap-2 text-xs text-[#7EA6CC] font-medium py-1 px-3 rounded-lg bg-[#4E6E8E]/5 border border-[#4E6E8E]/25">
+                <Sparkles className="w-3.5 h-3.5 text-[#C4A46D] shrink-0" />
                 <span>{t.nudge2To3.replace('{diff}', formatMoney(diff2To3))}</span>
               </div>
             )}
@@ -1261,10 +1261,10 @@ export default function PostPurchaseUpsell({
               type="button"
               disabled={selected.length === 0 || isLoadingCheckout}
               onClick={handleOpenCheckout}
-              className={`w-full px-3 sm:px-5 py-3 rounded-xl font-bold text-[12.5px] sm:text-sm transition-all tabular-nums ${
+              className={`w-full px-3 sm:px-5 py-3 rounded-xl text-[12.5px] sm:text-sm transition-all tabular-nums ${
                 selected.length === 0 || isLoadingCheckout
-                  ? 'bg-white/[0.04] text-gray-500 border border-white/10 opacity-60 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-neon-cyan to-neon-pink text-white shadow-[0_0_24px_rgba(0,245,255,0.28)] hover:brightness-110 cursor-pointer'
+                  ? 'bg-white/[0.04] text-gray-500 border border-white/10 opacity-60 font-medium cursor-not-allowed'
+                  : 'studio-btn-cream cursor-pointer'
               }`}
             >
               {ctaText}
@@ -1280,14 +1280,14 @@ export default function PostPurchaseUpsell({
               >
                 {t.backToSelection}
               </button>
-              <span className="text-sm font-bold text-[#00f5ff] tabular-nums">
+              <span className="text-sm font-bold text-[#7EA6CC] tabular-nums">
                 {formatMoney(totalAmount)}
               </span>
             </div>
 
             {isLoadingCheckout && (
               <div className="py-6 flex flex-col items-center justify-center gap-2 text-xs text-gray-400">
-                <Loader2 className="w-5 h-5 text-[#00f5ff] animate-spin" />
+                <Loader2 className="w-5 h-5 text-[#7EA6CC] animate-spin" />
                 <span>{t.loadingCheckout}</span>
               </div>
             )}
@@ -1314,7 +1314,7 @@ export default function PostPurchaseUpsell({
                 type="button"
                 disabled={isSubmitting || !isCheckoutReady}
                 onClick={handleConfirmInlinePayment}
-                className="w-full py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-[#00f5ff] to-[#38bdf8] text-black hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all cursor-pointer tabular-nums"
+                className="studio-btn-cream w-full py-3 rounded-xl text-sm cursor-pointer tabular-nums"
               >
                 {isSubmitting ? (
                   <>
@@ -1327,7 +1327,7 @@ export default function PostPurchaseUpsell({
               </button>
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#00f5ff]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#7EA6CC]" />
                 <span>{t.securedByStripe}</span>
               </div>
             </div>
@@ -1349,7 +1349,7 @@ export default function PostPurchaseUpsell({
             >
               <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#00f5ff]/15 text-[#00f5ff] shrink-0">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#4E6E8E]/15 text-[#7EA6CC] shrink-0">
                     {t.videoPreviewTitle}
                   </span>
                   <span className="text-sm font-semibold text-white truncate">

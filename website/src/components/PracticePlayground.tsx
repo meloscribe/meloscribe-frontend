@@ -196,9 +196,9 @@ const translations = {
     retry: 'Erneut laden',
     reportIssue: 'Problem melden',
     metronomeBadge: 'Metronom',
-    metronomeTitle: 'Warmes Akustik-Metronom während des Spielens an/aus',
+    metronomeTitle: 'Akustisches Metronom beim Abspielen an/aus',
     countInBadge: 'Vorzähler',
-    countInTitle: '1-Takt-Einzähler im Song-Tempo vor Start',
+    countInTitle: '1 Takt Vorzähler vor dem Start',
     countInSoundTitle: 'Klick-Ton an/aus',
     loopSection: 'Loop setzen',
     loopSectionShort: 'Loop',
@@ -225,7 +225,7 @@ const translations = {
     rampEvery1: '1 Loop',
     rampEvery2: '2 Loops',
     rampGoalReached: 'Ziel erreicht',
-    rampLowerHint: 'Tempo unter Zielwert setzen, um automatisch zu steigern.',
+    rampLowerHint: 'Stell das Tempo unter dein Ziel, damit es pro Loop automatisch steigt.',
   },
   fr: {
     studioTitle: 'Practice Studio',
@@ -980,9 +980,13 @@ export default function PracticePlayground({
 
   // Fetch /api/order/score-sync whenever song changes
   useEffect(() => {
-    const abortCtrl = new AbortController();
     setSyncData(null);
-    fetch(`${apiBase}/api/order/score-sync?hash=${encodeURIComponent(activeSongHash)}`, {
+    const abortCtrl = new AbortController();
+    const syncUrl =
+      import.meta.env.DEV && activeSongHash.startsWith('demo-')
+        ? '/dev-demo/practice-demo-sync.json'
+        : `${apiBase}/api/order/score-sync?hash=${encodeURIComponent(activeSongHash)}`;
+    fetch(syncUrl, {
       signal: abortCtrl.signal,
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -1109,6 +1113,26 @@ export default function PracticePlayground({
       options?: { forceRefresh?: boolean; silent?: boolean }
     ): Promise<{ url: string; cors: boolean } | null> => {
       if (!hashToLoad) return null;
+      if (import.meta.env.DEV && hashToLoad.startsWith('demo-')) {
+        const demoUrl = '/dev-demo/practice-demo.mp4';
+        if (modeToLoad === 'video_slow') {
+          setSlowAvailableByHash((prev) => ({ ...prev, [hashToLoad]: false }));
+          if (loadedHashRef.current === hashToLoad) {
+            setDeckStates((prev) => ({
+              ...prev,
+              video_slow: { url: null, cors: false, loading: false, error: null },
+            }));
+          }
+          return null;
+        }
+        if (loadedHashRef.current === hashToLoad) {
+          setDeckStates((prev) => ({
+            ...prev,
+            [modeToLoad]: { url: demoUrl, cors: true, loading: false, error: null },
+          }));
+        }
+        return { url: demoUrl, cors: true };
+      }
       const cacheKey = `${hashToLoad}:${modeToLoad}`;
       const cached = streamCacheRef.current[cacheKey];
       if (!options?.forceRefresh && cached && Date.now() - cached.fetchedAt < STREAM_CACHE_TTL_MS) {
@@ -2250,7 +2274,10 @@ export default function PracticePlayground({
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
   const loopAPct = duration > 0 && loopA !== null ? Math.min(100, (loopA / duration) * 100) : null;
   const loopBPct = duration > 0 && loopB !== null ? Math.min(100, (loopB / duration) * 100) : null;
-  const pdfInlineUrl = `${apiBase}/api/order/stream?hash=${encodeURIComponent(activeSongHash)}&type=pdf`;
+  const pdfInlineUrl =
+    import.meta.env.DEV && activeSongHash.startsWith('demo-')
+      ? '/dev-demo/practice-demo.pdf'
+      : `${apiBase}/api/order/stream?hash=${encodeURIComponent(activeSongHash)}&type=pdf`;
   const liveMeter = syncData ? getMeterAtVideoTime(currentTime) : null;
   const liveBpm = syncData ? Math.max(1, Math.round(getDisplayBpmAtVideoTime(currentTime) * targetRate)) : null;
 
@@ -2300,7 +2327,7 @@ export default function PracticePlayground({
           }`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-2 h-2 rounded-full bg-[#00f5ff] shadow-[0_0_8px_#00f5ff] shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[#4E6E8E]  shrink-0" />
           <h2 className="font-display font-bold text-xs sm:text-base text-white tracking-tight whitespace-nowrap truncate">
             {t.studioTitle}
           </h2>
@@ -2311,8 +2338,8 @@ export default function PracticePlayground({
             type="button"
             onClick={() => setShowSheet((s) => !s)}
             className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg border text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${showSheet
-              ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
-              : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 hover:text-white'
+              ? 'border-white/18 bg-white/[0.08] text-ivory hover:bg-white/[0.11]'
+              : 'border-white/10 bg-white/[0.04] text-neutral-300 hover:border-white/20 hover:text-ivory'
               }`}
           >
             {showSheet ? (
@@ -2331,9 +2358,9 @@ export default function PracticePlayground({
               rel="noopener noreferrer"
               title={t.openSheet}
               aria-label={t.openSheet}
-              className="lg:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-gray-200 hover:border-[#00f5ff]/50 hover:text-[#00f5ff] text-[11px] font-medium transition-colors whitespace-nowrap"
+              className="lg:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] text-gray-200 hover:border-[#7EA6CC]/50 hover:text-[#7EA6CC] text-[11px] font-medium transition-colors whitespace-nowrap"
             >
-              <FileText className="w-3.5 h-3.5 text-[#00f5ff] shrink-0" />
+              <FileText className="w-3.5 h-3.5 text-[#7EA6CC] shrink-0" />
               <span>PDF</span>
               <ExternalLink className="w-2.5 h-2.5 opacity-70 shrink-0" />
             </a>
@@ -2346,8 +2373,8 @@ export default function PracticePlayground({
             title={isFullscreen ? t.fullscreenExit : t.fullscreenEnter}
             aria-label={isFullscreen ? t.fullscreenExit : t.fullscreenEnter}
             className={`inline-flex items-center gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${isFullscreen
-              ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
-              : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 hover:text-white'
+              ? 'border-white/18 bg-white/[0.08] text-ivory hover:bg-white/[0.11]'
+              : 'border-white/10 bg-white/[0.04] text-neutral-300 hover:border-white/20 hover:text-ivory'
               }`}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -2362,8 +2389,8 @@ export default function PracticePlayground({
               aria-expanded={showSettingsPopover}
               title={t.settingsTitle}
               className={`p-1.5 rounded-lg border transition-colors cursor-pointer inline-flex items-center justify-center ${showSettingsPopover
-                ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
-                : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25 hover:text-white'
+                ? 'border-white/18 bg-white/[0.08] text-ivory hover:bg-white/[0.11]'
+                : 'border-white/10 bg-white/[0.04] text-neutral-300 hover:border-white/20 hover:text-ivory'
                 }`}
             >
               <Settings className="w-3.5 h-3.5" />
@@ -2374,7 +2401,7 @@ export default function PracticePlayground({
                 <div>
                   <div className="flex items-center justify-between text-gray-200 font-medium mb-1.5">
                     <span>{t.metronomeVolumeLabel}</span>
-                    <span className="tabular-nums text-[#00f5ff] font-semibold">
+                    <span className="tabular-nums text-[#7EA6CC] font-semibold">
                       {Math.round(metronomeVolume * 100)}%
                     </span>
                   </div>
@@ -2390,7 +2417,7 @@ export default function PracticePlayground({
                       playWoodblockClick(true);
                     }}
                     aria-label={t.metronomeVolumeLabel}
-                    className="w-full h-1.5 accent-[#00f5ff] bg-white/10 rounded-lg cursor-pointer"
+                    className="w-full h-1.5 accent-[#C4A46D] bg-white/10 rounded-lg cursor-pointer"
                   />
                 </div>
 
@@ -2400,7 +2427,7 @@ export default function PracticePlayground({
                     <button
                       type="button"
                       onClick={() => setMetronomeSyncMs(0)}
-                      className="tabular-nums text-[#00f5ff] font-semibold hover:underline cursor-pointer"
+                      className="tabular-nums text-[#7EA6CC] font-semibold hover:underline cursor-pointer"
                       title={t.resetSyncTitle}
                     >
                       {metronomeSyncMs > 0 ? `+${metronomeSyncMs}` : metronomeSyncMs} ms
@@ -2414,7 +2441,7 @@ export default function PracticePlayground({
                     value={metronomeSyncMs}
                     onChange={(e) => setMetronomeSyncMs(parseInt(e.target.value, 10) || 0)}
                     aria-label={t.metronomeSyncLabel}
-                    className="w-full h-1.5 accent-[#00f5ff] bg-white/10 rounded-lg cursor-pointer"
+                    className="w-full h-1.5 accent-[#C4A46D] bg-white/10 rounded-lg cursor-pointer"
                   />
                 </div>
 
@@ -2425,7 +2452,7 @@ export default function PracticePlayground({
                     onClick={() => setCountInSoundEnabled((v) => !v)}
                     aria-pressed={countInSoundEnabled}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${countInSoundEnabled
-                      ? 'border-[#00f5ff]/60 bg-[#00f5ff]/15 text-[#00f5ff]'
+                      ? 'border-[#7EA6CC]/60 bg-[#4E6E8E]/15 text-[#7EA6CC]'
                       : 'border-white/15 bg-white/[0.04] text-gray-400 hover:text-white'
                       }`}
                   >
@@ -2479,12 +2506,12 @@ export default function PracticePlayground({
           >
             {loadingStream ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#09090d]">
-                <Loader2 className="w-7 h-7 text-[#00f5ff] animate-spin" />
+                <Loader2 className="w-7 h-7 text-[#7EA6CC] animate-spin" />
                 <span className="text-xs text-gray-400">{t.loadingStream}</span>
               </div>
             ) : streamError || !streamUrl ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#09090d] px-4 text-center">
-                <AlertCircle className="w-7 h-7 text-neon-pink" />
+                <AlertCircle className="w-7 h-7 text-[#C4A46D]" />
                 <p className="text-xs sm:text-sm text-gray-300 max-w-sm">
                   {streamError || t.streamError}
                 </p>
@@ -2492,7 +2519,7 @@ export default function PracticePlayground({
                   <button
                     type="button"
                     onClick={() => void resolveStreamAsset(activeSongHash, streamSourceLoaded, { forceRefresh: true })}
-                    className="px-3.5 py-1.5 rounded-lg border border-[#00f5ff]/60 bg-[#00f5ff]/10 text-[#00f5ff] text-xs font-semibold hover:bg-[#00f5ff]/20 transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg border border-[#7EA6CC]/60 bg-[#4E6E8E]/10 text-[#7EA6CC] text-xs font-semibold hover:bg-[#4E6E8E]/20 transition-colors cursor-pointer"
                   >
                     {t.retry}
                   </button>
@@ -2665,7 +2692,7 @@ export default function PracticePlayground({
                 className={`pointer-events-none absolute top-0 bottom-0 z-15 flex items-center justify-center w-[34%] bg-white/[0.08] backdrop-blur-[1px] transition-opacity duration-150 ${seekFeedback.dir === 'left' ? 'left-0 rounded-r-full' : 'right-0 rounded-l-full'
                   }`}
               >
-                <span className="px-3 py-1.5 rounded-full bg-black/75 border border-[#00f5ff]/60 text-xs sm:text-sm font-bold text-[#00f5ff] tabular-nums shadow-[0_0_16px_rgba(0,245,255,0.3)]">
+                <span className="px-3 py-1.5 rounded-full bg-black/75 border border-[#7EA6CC]/60 text-xs sm:text-sm font-bold text-[#7EA6CC] tabular-nums ">
                   {seekFeedback.dir === 'left' ? `-${seekFeedback.totalSec}s` : `+${seekFeedback.totalSec}s`}
                 </span>
               </div>
@@ -2695,7 +2722,7 @@ export default function PracticePlayground({
                   }}
                   title={isPlaying ? 'Pause' : t.playVideo}
                   aria-label={isPlaying ? 'Pause' : 'Play'}
-                  className="pointer-events-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#090d14]/80 backdrop-blur-md border border-[#00f5ff]/70 text-[#00f5ff] shadow-[0_0_28px_rgba(0,245,255,0.35)] hover:bg-[#00f5ff] hover:text-black hover:scale-105 hover:shadow-[0_0_36px_rgba(0,245,255,0.6)] active:scale-95 transition-all duration-150 flex items-center justify-center cursor-pointer"
+                  className="pointer-events-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#090d14]/80 backdrop-blur-md border border-[#7EA6CC]/70 text-[#7EA6CC]  hover:bg-[#4E6E8E] hover:text-black hover:scale-105 hover: active:scale-95 transition-all duration-150 flex items-center justify-center cursor-pointer"
                 >
                   {isPlaying ? (
                     <Pause className="w-6 h-6 sm:w-7 sm:h-7 fill-current" />
@@ -2714,7 +2741,7 @@ export default function PracticePlayground({
               >
                 <span
                   className={`font-display text-6xl sm:text-7xl font-bold tabular-nums animate-pulse ${countInDisplay.isDownbeat
-                    ? 'text-[#00f5ff] drop-shadow-[0_0_24px_rgba(0,245,255,0.65)]'
+                    ? 'text-[#7EA6CC] '
                     : 'text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.35)]'
                     }`}
                 >
@@ -2761,14 +2788,14 @@ export default function PracticePlayground({
                 <div className="w-full h-1.5 rounded-full bg-white/10 relative overflow-visible">
                   {loopAPct !== null && loopBPct !== null && loopBPct > loopAPct && (
                     <div
-                      className="absolute top-0 bottom-0 bg-[#00f5ff]/35 border-x border-[#00f5ff] rounded-sm pointer-events-none"
+                      className="absolute top-0 bottom-0 bg-[#4E6E8E]/35 border-x border-[#7EA6CC] rounded-sm pointer-events-none"
                       style={{ left: `${loopAPct}%`, width: `${loopBPct - loopAPct}%` }}
                     />
                   )}
 
                   <div
                     ref={scrubberFillRef}
-                    className="h-full rounded-full bg-gradient-to-r from-[#00f5ff] to-[#38bdf8] pointer-events-none"
+                    className="h-full rounded-full bg-[#C4A46D]/85 pointer-events-none"
                     style={{ width: `${progressPct}%` }}
                   />
 
@@ -2787,7 +2814,7 @@ export default function PracticePlayground({
                       className="absolute -top-2 -translate-x-1/2 w-3.5 h-5 flex items-center justify-center cursor-ew-resize z-10"
                       style={{ left: `${loopAPct}%` }}
                     >
-                      <span className="w-1.5 h-4 rounded-full bg-[#00f5ff] shadow-[0_0_6px_rgba(0,245,255,0.8)]" />
+                      <span className="w-1.5 h-4 rounded-full bg-[#4E6E8E] " />
                     </div>
                   )}
 
@@ -2806,7 +2833,7 @@ export default function PracticePlayground({
                       className="absolute -top-2 -translate-x-1/2 w-3.5 h-5 flex items-center justify-center cursor-ew-resize z-10"
                       style={{ left: `${loopBPct}%` }}
                     >
-                      <span className="w-1.5 h-4 rounded-full bg-[#00f5ff] shadow-[0_0_6px_rgba(0,245,255,0.8)]" />
+                      <span className="w-1.5 h-4 rounded-full bg-[#4E6E8E] " />
                     </div>
                   )}
 
@@ -2822,7 +2849,7 @@ export default function PracticePlayground({
                             seekTo(pin);
                           }}
                           title={formatSec(pin)}
-                          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-amber-400 border border-black shadow cursor-pointer hover:scale-125 transition-transform"
+                          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#C4A46D] border border-black shadow cursor-pointer hover:scale-125 transition-transform"
                           style={{ left: `${pinPct}%` }}
                         />
                       );
@@ -2830,7 +2857,7 @@ export default function PracticePlayground({
 
                   <div
                     ref={scrubberThumbRef}
-                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_8px_rgba(0,245,255,0.8)] pointer-events-none transition-transform group-hover:scale-110"
+                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white  pointer-events-none transition-transform group-hover:scale-110"
                     style={{ left: `${progressPct}%` }}
                   />
                 </div>
@@ -2844,7 +2871,7 @@ export default function PracticePlayground({
                     disabled={!streamUrl}
                     onClick={togglePlayPause}
                     aria-label={isPlaying ? 'Pause' : 'Play'}
-                    className="p-1 rounded-md text-[#00f5ff] hover:bg-[#00f5ff]/15 disabled:opacity-40 transition-colors cursor-pointer"
+                    className="p-1 rounded-md text-[#7EA6CC] hover:bg-[#4E6E8E]/15 disabled:opacity-40 transition-colors cursor-pointer"
                   >
                     {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
                   </button>
@@ -2892,7 +2919,7 @@ export default function PracticePlayground({
                         else if (val <= 0) setIsVideoMuted(true);
                       }}
                       aria-label={t.videoVolumeTitle}
-                      className="w-14 sm:w-16 h-1 accent-white group-hover/vol:accent-[#00f5ff] bg-white/15 rounded-lg cursor-pointer"
+                      className="w-14 sm:w-16 h-1 accent-white group-hover/vol:accent-[#C4A46D] bg-white/15 rounded-lg cursor-pointer"
                     />
                   </div>
 
@@ -2900,7 +2927,7 @@ export default function PracticePlayground({
                     <span
                       data-testid="live-meter-tempo"
                       className={`hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.04] border text-[10px] font-mono tabular-nums transition-colors ${metronomeEnabled
-                        ? 'border-[#00f5ff]/40 text-[#00f5ff]'
+                        ? 'border-[#7EA6CC]/40 text-[#7EA6CC]'
                         : 'border-white/10 text-gray-400'
                         }`}
                     >
@@ -2914,12 +2941,12 @@ export default function PracticePlayground({
                     {bookmarks.map((pin) => (
                       <span
                         key={pin}
-                        className="inline-flex items-center gap-1 text-[10px] text-amber-300/90"
+                        className="inline-flex items-center gap-1 text-[10px] text-[#D4BA8A]/90"
                       >
                         <button
                           type="button"
                           onClick={() => seekTo(pin)}
-                          className="hover:text-amber-200 cursor-pointer"
+                          className="hover:text-[#ECE7DD] cursor-pointer"
                         >
                           {formatSec(pin)}
                         </button>
@@ -2939,7 +2966,7 @@ export default function PracticePlayground({
                       onClick={handleAddBookmark}
                       title={t.pinTitle}
                       aria-label="Pin"
-                      className="inline-flex items-center gap-1 text-gray-400 hover:text-amber-300 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer p-0.5"
+                      className="inline-flex items-center gap-1 text-gray-400 hover:text-[#C4A46D] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer p-0.5"
                     >
                       <Bookmark className="w-3.5 h-3.5" />
                     </button>
@@ -2962,7 +2989,7 @@ export default function PracticePlayground({
                       <span className="hidden sm:inline">{t.loopSection}</span>
                     </button>
                   ) : !hasActiveLoop ? (
-                    <div className="inline-flex items-center rounded-lg border border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff] overflow-hidden">
+                    <div className="inline-flex items-center rounded-lg border border-[#7EA6CC] bg-[#4E6E8E]/15 text-[#7EA6CC] overflow-hidden">
                       <button
                         type="button"
                         onClick={handleGuidedLoopAction}
@@ -2975,14 +3002,14 @@ export default function PracticePlayground({
                         type="button"
                         onClick={handleResetLoop}
                         aria-label="Cancel loop"
-                        className="min-h-[30px] px-1 border-l border-[#00f5ff]/30 hover:bg-[#00f5ff]/20 text-[#00f5ff] cursor-pointer"
+                        className="min-h-[30px] px-1 border-l border-[#7EA6CC]/30 hover:bg-[#4E6E8E]/20 text-[#7EA6CC] cursor-pointer"
                       >
                         <X className="w-3 h-3" />
                       </button>
                     </div>
                   ) : (
                     <>
-                      <div className="inline-flex items-center rounded-lg border border-[#00f5ff]/60 bg-[#00f5ff]/12 text-[#00f5ff] overflow-hidden tabular-nums">
+                      <div className="inline-flex items-center rounded-lg border border-[#7EA6CC]/60 bg-[#4E6E8E]/12 text-[#7EA6CC] overflow-hidden tabular-nums">
                         <button
                           type="button"
                           onClick={handleResetLoop}
@@ -3006,7 +3033,7 @@ export default function PracticePlayground({
                             autoRampEnabled
                               ? rampReachedTarget
                                 ? 'border-emerald-400/70 bg-emerald-400/15 text-emerald-300'
-                                : 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                                : 'border-[#7EA6CC] bg-[#4E6E8E]/15 text-[#7EA6CC]'
                               : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
                           }`}
                         >
@@ -3035,7 +3062,7 @@ export default function PracticePlayground({
                                 aria-pressed={autoRampEnabled}
                                 className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${
                                   autoRampEnabled
-                                    ? 'border-[#00f5ff]/60 bg-[#00f5ff]/15 text-[#00f5ff]'
+                                    ? 'border-[#7EA6CC]/60 bg-[#4E6E8E]/15 text-[#7EA6CC]'
                                     : 'border-white/15 bg-white/[0.04] text-gray-400 hover:text-white'
                                 }`}
                               >
@@ -3059,7 +3086,7 @@ export default function PracticePlayground({
                                       }}
                                       className={`py-1 rounded text-[10px] font-semibold tabular-nums border transition-colors cursor-pointer ${
                                         active
-                                          ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                                          ? 'border-[#7EA6CC] bg-[#4E6E8E]/15 text-[#7EA6CC]'
                                           : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
                                       }`}
                                     >
@@ -3083,7 +3110,7 @@ export default function PracticePlayground({
                                         onClick={() => setRampStep(stepOpt)}
                                         className={`py-1 rounded text-[10px] font-semibold tabular-nums border transition-colors cursor-pointer ${
                                           active
-                                            ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                                            ? 'border-[#7EA6CC] bg-[#4E6E8E]/15 text-[#7EA6CC]'
                                             : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
                                         }`}
                                       >
@@ -3109,7 +3136,7 @@ export default function PracticePlayground({
                                         }}
                                         className={`py-1 rounded text-[10px] font-semibold border transition-colors cursor-pointer ${
                                           active
-                                            ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                                            ? 'border-[#7EA6CC] bg-[#4E6E8E]/15 text-[#7EA6CC]'
                                             : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
                                         }`}
                                       >
@@ -3151,7 +3178,7 @@ export default function PracticePlayground({
                     title={t.metronomeTitle}
                     aria-pressed={metronomeEnabled}
                     className={`min-h-[30px] px-1.5 lg:px-1 xl:px-2 rounded-lg border text-[10px] xl:text-[11px] font-semibold inline-flex items-center gap-0.5 xl:gap-1 transition-colors cursor-pointer whitespace-nowrap ${metronomeEnabled
-                      ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                      ? 'border-[#7EA6CC] bg-[#4E6E8E]/15 text-[#7EA6CC]'
                       : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
                       }`}
                   >
@@ -3164,7 +3191,7 @@ export default function PracticePlayground({
                     onClick={() => setCountInEnabled((v) => !v)}
                     title={t.countInTitle}
                     className={`min-h-[30px] px-1.5 lg:px-1 xl:px-2 rounded-lg border text-[10px] xl:text-[11px] font-semibold inline-flex items-center gap-0.5 xl:gap-1 transition-colors cursor-pointer whitespace-nowrap ${countInEnabled
-                      ? 'border-[#00f5ff] bg-[#00f5ff]/15 text-[#00f5ff]'
+                      ? 'border-[#7EA6CC] bg-[#4E6E8E]/15 text-[#7EA6CC]'
                       : 'border-white/10 bg-white/[0.03] text-gray-300 hover:border-white/25'
                       }`}
                   >
@@ -3191,14 +3218,14 @@ export default function PracticePlayground({
                     }}
                     onChange={(e) => handleSelectTargetRate(parseFloat(e.target.value))}
                     aria-label="Playback speed"
-                    className="w-16 sm:w-20 lg:w-10 xl:w-[76px] h-1.5 accent-[#00f5ff] bg-white/10 rounded-lg cursor-pointer"
+                    className="w-16 sm:w-20 lg:w-10 xl:w-[76px] h-1.5 accent-[#C4A46D] bg-white/10 rounded-lg cursor-pointer"
                   />
                   <button
                     type="button"
                     onClick={() => handleSelectTargetRate(1.0)}
                     title={t.speedResetTitle}
                     className={`min-w-[26px] xl:min-w-[30px] text-right text-[10px] xl:text-[11px] font-semibold tabular-nums transition-colors cursor-pointer ${Math.abs(targetRate - 1.0) > 0.01
-                      ? 'text-[#00f5ff] hover:text-white'
+                      ? 'text-[#7EA6CC] hover:text-white'
                       : 'text-gray-300 hover:text-white'
                       }`}
                   >

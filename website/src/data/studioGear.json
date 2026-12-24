@@ -280,7 +280,7 @@
       "connectedTo": ["piano", "interface"]
     },
     {
-      "slug": "keysight",
+      "slug": "meloscribe-visualizer",
       "mapNode": "pc_software",
       "modes": ["full_setup", "budget_midi"],
       "isAffiliate": false,
@@ -293,14 +293,14 @@
         "es": "Software de trabajo",
         "it": "Software di lavoro"
       },
-      "priceType": "paid_keysight",
-      "title": "Keysight",
+      "priceType": "free",
+      "title": "meloscribe Visualizer",
       "note": {
-        "en": "One-time Steam purchase used to render the 4K visual piano-roll overlays in my Practice Studio videos and social previews.",
-        "de": "Einmalkauf auf Steam, mit dem ich die 4K-Piano-Roll-Visualisierungen für meine Practice-Studio-Videos und Song-Vorschauen rendere.",
-        "fr": "Achat unique sur Steam utilisé pour générer les rendus piano-roll 4K des vidéos Practice Studio.",
-        "es": "Compra única en Steam con la que renderizo las animaciones piano-roll en 4K para los vídeos del Practice Studio.",
-        "it": "Acquisto singolo su Steam con cui renderizzo le animazioni piano-roll in 4K per i video del Practice Studio."
+        "en": "My own custom Dark Concert Studio WebGL piano visualizer, built to render clean 2K60 falling-note tutorials and synced Practice Studio videos without neon clutter.",
+        "de": "Mein eigener Dark-Concert-Studio-WebGL-Visualizer für klare 2K60-Tutorials und synchronisierte Practice-Studio-Videos ohne Neon-Kitsch.",
+        "fr": "Mon propre visualiseur WebGL Dark Concert Studio pour des tutoriels 2K60 épurés et des vidéos Practice Studio parfaitement synchronisées.",
+        "es": "Mi propio visualizador WebGL Dark Concert Studio para tutoriales 2K60 limpios y vídeos del Practice Studio perfectamente sincronizados.",
+        "it": "Il mio visualizzatore WebGL Dark Concert Studio per tutorial 2K60 puliti e video del Practice Studio perfettamente sincronizzati."
       },
       "connectedTo": ["piano"]
     },

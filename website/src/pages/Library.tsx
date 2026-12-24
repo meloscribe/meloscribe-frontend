@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Library as LibraryIcon, Loader2, LogOut, Mail, Music, Send, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Library as LibraryIcon, Loader2, LogOut, Mail, Music, X } from 'lucide-react';
 import PurchasedSongsSection, { PurchasedSongItem } from '../components/PurchasedSongsSection';
 import { trackStudioEvent } from '../lib/outboundTracker';
 
@@ -26,12 +26,12 @@ const translations = {
     pageTitle: 'My Library',
     loginTitle: 'Your Sheet Music Library',
     loginSubtitle:
-      'Enter the email you used at checkout to access all your sheets and the Practice Studio, no password needed.',
+      'Enter the email from your purchase or free download to access all your sheets and the Practice Studio, no password needed.',
     emailPlaceholder: 'you@example.com',
-    sendMagicLink: 'Send Magic Link',
+    sendMagicLink: 'Send Access Link',
     sending: 'Sending...',
     sentMessage:
-      'Check your inbox. If you have purchased sheets with this email, your 1-click access link is on the way. It stays valid for 2 hours, and once opened your browser stays signed in for 60 days.',
+      'Check your inbox. If sheets were purchased or unlocked for free with this email, your 1-click access link is on the way. It stays valid for 2 hours, and once opened your browser stays signed in for 60 days.',
     sendAnother: 'Use a different email',
     loadingLibrary: 'Loading your sheet music library...',
     songCountOne: '1 arrangement',
@@ -59,12 +59,12 @@ const translations = {
     pageTitle: 'Meine Bibliothek',
     loginTitle: 'Deine Noten-Bibliothek',
     loginSubtitle:
-      'Gib die E-Mail-Adresse von deinem Kauf ein, um alle deine Noten und das Practice Studio ganz ohne Passwort zu öffnen.',
+      'Gib die E-Mail-Adresse von deinem Kauf oder kostenlosen Download ein, um alle deine Noten und das Practice Studio ganz ohne Passwort zu öffnen.',
     emailPlaceholder: 'deine@email.de',
-    sendMagicLink: 'Magic Link senden',
+    sendMagicLink: 'Zugangslink senden',
     sending: 'Sende...',
     sentMessage:
-      'Prüfe dein Postfach. Falls zu dieser E-Mail-Adresse Noten gekauft wurden, ist dein 1-Klick-Zugangslink unterwegs. Der Link ist 2 Stunden gültig; danach bleibst du auf diesem Gerät 60 Tage angemeldet.',
+      'Schau in dein Postfach. Falls mit dieser Adresse Noten gekauft oder kostenlos freigeschaltet wurden, ist dein Zugangslink unterwegs. Er gilt 2 Stunden, danach bleibst du auf diesem Gerät 60 Tage angemeldet.',
     sendAnother: 'Andere E-Mail-Adresse eingeben',
     loadingLibrary: 'Lade deine Noten-Bibliothek...',
     songCountOne: '1 Arrangement',
@@ -79,25 +79,25 @@ const translations = {
     requestErr: 'Link konnte gerade nicht gesendet werden. Bitte versuche es erneut.',
     linkExpiredErr: 'Dieser Anmelde-Link ist abgelaufen oder ungültig. Fordere unten einfach einen neuen an.',
     linkAlreadyUsedErr: 'Dieser Anmelde-Link wurde bereits verwendet. Fordere unten einen frischen Link an.',
-    studioHintText: 'Neugierig, welches Piano, Audio-Setup oder Gehörbildungs-Tool ich nutze?',
+    studioHintText: 'Neugierig, welches Klavier, Audio-Setup oder Gehörbildungs-Tool ich nutze?',
     studioHintCta: 'Mein Equipment ansehen',
-    upsellReminder3For2: '24h-Bestell-Bundle aktiv: 3 weitere Songs zum Preis von 2',
-    upsellReminderLimited: '24h-Bestell-Bundle aktiv: bis zu {max} weitere Songs reduziert',
+    upsellReminder3For2: '24h-Angebot aktiv: 3 weitere Songs zum Preis von 2',
+    upsellReminderLimited: '24h-Angebot aktiv: bis zu {max} weitere Songs zum Vorteilspreis',
     upsellCountdownHours: 'noch {h}h {m}m',
     upsellCountdownMinutes: 'noch {m}m',
     upsellReminderCta: 'Angebot ansehen',
-    upsellReminderDismiss: 'Bundle-Hinweis ausblenden',
+    upsellReminderDismiss: 'Hinweis ausblenden',
   },
   fr: {
     pageTitle: 'Ma Bibliothèque',
     loginTitle: 'Votre Bibliothèque Musicale',
     loginSubtitle:
-      'Entrez l’e-mail utilisé lors de votre achat pour accéder à toutes vos partitions et au Practice Studio, sans mot de passe.',
+      'Entrez l’e-mail utilisé lors de votre achat ou téléchargement gratuit pour accéder à toutes vos partitions et au Practice Studio, sans mot de passe.',
     emailPlaceholder: 'vous@exemple.com',
-    sendMagicLink: 'Envoyer le lien magique',
+    sendMagicLink: 'Envoyer le lien d’accès',
     sending: 'Envoi...',
     sentMessage:
-      'Vérifiez votre boîte de réception. Si vous avez acheté des partitions avec cet e-mail, votre lien d’accès en 1 clic est en route. Ce lien est valable 2 heures, puis votre navigateur reste connecté 60 jours.',
+      'Vérifiez votre boîte de réception. Si des partitions ont été achetées ou débloquées gratuitement avec cet e-mail, votre lien d’accès en 1 clic est en route. Ce lien est valable 2 heures, puis votre navigateur reste connecté 60 jours.',
     sendAnother: 'Utiliser un autre e-mail',
     loadingLibrary: 'Chargement de votre bibliothèque...',
     songCountOne: '1 arrangement',
@@ -125,12 +125,12 @@ const translations = {
     pageTitle: 'Mi Biblioteca',
     loginTitle: 'Tu Biblioteca de Partituras',
     loginSubtitle:
-      'Introduce el correo usado en tu compra para acceder a todas tus partituras y al Practice Studio, sin contraseña.',
+      'Introduce el correo usado en tu compra o descarga gratuita para acceder a todas tus partituras y al Practice Studio, sin contraseña.',
     emailPlaceholder: 'tu@ejemplo.com',
-    sendMagicLink: 'Enviar Magic Link',
+    sendMagicLink: 'Enviar enlace de acceso',
     sending: 'Enviando...',
     sentMessage:
-      'Revisa tu correo. Si compraste partituras con esta dirección, tu enlace de acceso en 1 clic ya está en camino. Es válido durante 2 horas y luego permanecerás conectado 60 días en este dispositivo.',
+      'Revisa tu correo. Si se compraron o desbloquearon partituras gratis con esta dirección, tu enlace de acceso en 1 clic ya está en camino. Es válido durante 2 horas y luego permanecerás conectado 60 días en este dispositivo.',
     sendAnother: 'Usar otro correo',
     loadingLibrary: 'Cargando tu biblioteca de partituras...',
     songCountOne: '1 arreglo',
@@ -158,12 +158,12 @@ const translations = {
     pageTitle: 'La mia libreria',
     loginTitle: 'La tua Libreria di Spartiti',
     loginSubtitle:
-      'Inserisci l’email usata al momento dell’acquisto per accedere a tutti i tuoi spartiti e al Practice Studio, senza password.',
+      'Inserisci l’email usata per il tuo acquisto o download gratuito per accedere a tutti i tuoi spartiti e al Practice Studio, senza password.',
     emailPlaceholder: 'tu@esempio.com',
-    sendMagicLink: 'Invia Magic Link',
+    sendMagicLink: 'Invia link di accesso',
     sending: 'Invio...',
     sentMessage:
-      'Controlla la tua casella di posta. Se hai acquistato spartiti con questa email, il tuo link di accesso con 1 clic è in arrivo. Resta valido per 2 ore e poi il tuo browser rimarrà connesso per 60 giorni.',
+      'Controlla la tua casella di posta. Se sono stati acquistati o sbloccati spartiti gratuitamente con questa email, il tuo link di accesso con 1 clic è in arrivo. Resta valido per 2 ore e poi il tuo browser rimarrà connesso per 60 giorni.',
     sendAnother: 'Usa un’altra email',
     loadingLibrary: 'Caricamento della tua libreria...',
     songCountOne: '1 arrangiamento',
@@ -302,6 +302,51 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
     }
 
     const params = new URLSearchParams(window.location.search);
+
+    if (import.meta.env.DEV && params.get('demo') === '1') {
+      const demoExpires = new Date(Date.now() + 23 * 3600 * 1000).toISOString();
+      setLibraryEmail('demo@meloscribe.local');
+      setItems([
+        {
+          song_name: 'Carol of the Bells',
+          download_hash: 'demo-carol',
+          download_count: 1,
+          created_at: new Date().toISOString(),
+          rating: null,
+          is_upsell: false,
+        },
+        {
+          song_name: 'Goodbye To A Lover Again',
+          download_hash: 'demo-goodbye',
+          download_count: 0,
+          created_at: new Date().toISOString(),
+          rating: null,
+          is_upsell: false,
+        },
+        {
+          song_name: 'Floating in Reverie',
+          download_hash: 'demo-floating',
+          download_count: 0,
+          created_at: new Date().toISOString(),
+          rating: null,
+          is_upsell: false,
+        },
+      ]);
+      setActivePracticeHash('demo-carol');
+      setActiveUpsell({
+        parent_hash: 'demo-goodbye',
+        expires_at: demoExpires,
+        remaining_seconds: 23 * 3600,
+        max_selectable: 3,
+        currency_symbol: '€',
+        tier_totals: { '1': 4, '2': 7, '3': 8 },
+      });
+      setUpsellRemainingSec(23 * 3600);
+      setUpsellDismissed(false);
+      setLoading(false);
+      return;
+    }
+
     const urlToken = (params.get('token') || '').trim();
 
     if (urlToken) {
@@ -443,95 +488,95 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
 
   if (loading) {
     return (
-      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <Loader2 className="w-8 h-8 text-neon-cyan animate-spin" />
-          <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-            {t.loadingLibrary}
-          </span>
+      <section className="mx-auto flex min-h-[75vh] max-w-md items-center justify-center px-5 py-20">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Loader2 className="h-6 w-6 animate-spin text-steel" />
+          <span className="text-[13px] text-muted">{t.loadingLibrary}</span>
         </div>
       </section>
     );
   }
 
-  // Unauthenticated view: clean Magic-Link access card
+  // Unauthenticated view: calm editorial magic-link card
   if (!libraryEmail) {
     return (
-      <section className="relative pt-28 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh] flex items-center justify-center">
-        <div className="max-w-md w-full mx-auto">
-          <div className="rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/80 dark:bg-[#111117]/90 backdrop-blur-xl p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.45)] text-center">
-            <div className="inline-flex p-3.5 rounded-full bg-neon-cyan/10 border border-neon-cyan/25 mb-5 relative">
-              <div className="absolute inset-0 bg-neon-cyan/10 rounded-full blur-xl animate-pulse" />
-              <LibraryIcon className="w-7 h-7 text-neon-cyan relative z-10" />
-            </div>
-
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-2.5">
-              {t.loginTitle}
-            </h1>
-            <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm leading-relaxed mb-6">
-              {t.loginSubtitle}
-            </p>
-
-            {linkSent ? (
-              <div className="space-y-4">
-                <div className="p-4 rounded-xl border border-[#00f5ff]/30 bg-[#00f5ff]/10 text-left flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-[#00f5ff] shrink-0 mt-0.5" />
-                  <p className="text-xs sm:text-sm text-gray-800 dark:text-gray-100 leading-relaxed">
-                    {t.sentMessage}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLinkSent(false);
-                    setEmailInput('');
-                  }}
-                  className="text-xs text-gray-400 hover:text-[#00f5ff] transition-colors cursor-pointer"
-                >
-                  {t.sendAnother}
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleRequestMagicLink} className="space-y-3 text-left">
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="email"
-                    required
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder={t.emailPlaceholder}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 dark:border-white/15 bg-white/90 dark:bg-[#09090d]/90 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:border-[#00f5ff] transition-colors"
-                  />
-                </div>
-
-                {formError && <p className="text-xs text-neon-pink px-1">{formError}</p>}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#00f5ff] to-[#38bdf8] text-black font-bold text-sm inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-50 transition-opacity cursor-pointer shadow-[0_0_20px_rgba(0,245,255,0.28)]"
-                >
-                  {submitting ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Send className="w-4 h-4" />
-                  )}
-                  <span>{submitting ? t.sending : t.sendMagicLink}</span>
-                </button>
-              </form>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-neon-cyan mx-auto mt-8 cursor-pointer transition-colors"
+      <section className="mx-auto flex min-h-[75vh] max-w-xl flex-col items-center justify-center px-5 py-16 sm:py-24">
+        <div className="w-full text-center">
+          <div
+            className="mx-auto mb-6 inline-flex h-12 w-12 items-center justify-center rounded-btn border bg-surface"
+            style={{ borderColor: 'rgba(126, 166, 204, 0.32)' }}
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>{t.backHome}</span>
-          </button>
+            <LibraryIcon className="h-5 w-5 text-[#92B0CE]" strokeWidth={1.7} />
+          </div>
+          <h1 className="font-display text-[36px] font-medium leading-tight text-ivory sm:text-[42px]">
+            {t.loginTitle}
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-[13.5px] leading-relaxed text-muted">{t.loginSubtitle}</p>
         </div>
+
+        <div
+          className="mx-auto mt-8 w-full max-w-md rounded-card border border-white/[0.06] bg-white/[0.02] p-5 sm:p-6"
+        >
+          {linkSent ? (
+            <div className="space-y-4 text-center">
+              <div
+                className="flex items-start gap-3 rounded-btn border bg-sunken p-4 text-left"
+                style={{ borderColor: 'rgba(72, 137, 109, 0.45)' }}
+              >
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sage-light" />
+                <p className="text-[13px] leading-relaxed text-ivory">{t.sentMessage}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setLinkSent(false);
+                  setEmailInput('');
+                }}
+                className="studio-link cursor-pointer text-[12px] text-muted hover:text-ivory"
+              >
+                {t.sendAnother}
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleRequestMagicLink} className="space-y-3">
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-meta" />
+                <input
+                  type="email"
+                  required
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder={t.emailPlaceholder}
+                  className="studio-input h-11 w-full pl-10 pr-4 text-[13.5px]"
+                />
+              </div>
+
+              {formError && <p className="px-0.5 text-[12px] text-crimson-light">{formError}</p>}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="group inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-[#EDE8DD] px-4 text-[13.5px] font-medium text-[#111215] transition-colors duration-200 hover:bg-[#F5F1E8] focus:outline-none focus-visible:ring-1 focus-visible:ring-gold disabled:opacity-50"
+              >
+                <span>{submitting ? t.sending : t.sendMagicLink}</span>
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                )}
+              </button>
+            </form>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={onBack}
+          className="mt-8 inline-flex cursor-pointer items-center gap-2 text-[12.5px] text-muted transition-colors hover:text-ivory"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>{t.backHome}</span>
+        </button>
       </section>
     );
   }
@@ -559,59 +604,61 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
 
   // Authenticated view: shared PurchasedSongsSection + PracticePlayground inside uniform max-w-7xl layout
   return (
-    <section className="relative pt-20 sm:pt-28 pb-16 sm:pb-20 px-3 sm:px-6 lg:px-8 min-h-[85vh]">
-      <div className="max-w-7xl w-full mx-auto space-y-5 md:space-y-8">
-        {/* Compact Library Header */}
-        <div className="text-center">
-          <div className="inline-flex p-2.5 sm:p-3 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 mb-2.5 sm:mb-3.5 relative">
-            <div className="absolute inset-0 bg-neon-cyan/10 rounded-full blur-xl animate-pulse" />
-            <Music className="w-6 h-6 sm:w-7 sm:h-7 text-neon-cyan relative z-10" />
+    <section className="mx-auto min-h-[80vh] max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
+      <div className="space-y-6 md:space-y-8">
+        <div
+          className="flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-end"
+          style={{ borderColor: 'var(--ms-hairline)' }}
+        >
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
+              meloscribe
+            </p>
+            <h1 className="font-display mt-2 text-[36px] font-medium leading-tight text-ivory sm:text-[42px]">
+              {t.pageTitle}
+            </h1>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-2.5">
-            {t.pageTitle}
-          </h1>
 
-          <div className="inline-flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 px-4 py-2 rounded-xl border border-gray-200/70 dark:border-white/10 bg-white/60 dark:bg-[#14141a]/80 backdrop-blur-md text-xs text-gray-600 dark:text-gray-300 max-w-full">
-            <span className="inline-flex items-center gap-1.5 font-medium max-w-full min-w-0">
-              <Mail className="w-3.5 h-3.5 text-neon-pink shrink-0" />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-muted">
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <Mail className="h-3.5 w-3.5 shrink-0 text-meta" />
               <span className="truncate">{libraryEmail}</span>
             </span>
-            <span className="hidden sm:inline text-gray-500">·</span>
-            <div className="inline-flex items-center gap-2.5 shrink-0">
-              <span className="text-[#00f5ff] font-semibold tabular-nums">{songCountLabel}</span>
-              <span className="text-gray-500">·</span>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="inline-flex items-center gap-1 text-gray-400 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <LogOut className="w-3 h-3" />
-                <span>{t.signOut}</span>
-              </button>
-            </div>
+            <span className="text-meta">·</span>
+            <span className="tnum font-medium text-gold">{songCountLabel}</span>
+            <span className="text-meta">·</span>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap text-muted transition-colors hover:text-ivory"
+            >
+              <LogOut className="h-3 w-3" />
+              <span>{t.signOut}</span>
+            </button>
           </div>
         </div>
 
-        {/* Subtle Non-Intrusive 24h Order Bundle Reminder */}
+        {/* Subtle 24h Order Bundle Reminder */}
         {showSubtleUpsell && activeUpsell && (
           <div
             id="library-upsell-reminder"
-            className="rounded-xl border border-gray-200/75 dark:border-white/10 bg-white/75 dark:bg-[#0d121a]/80 backdrop-blur-md px-3.5 py-2 flex items-center justify-between gap-2.5 text-xs text-gray-700 dark:text-gray-300 hover:border-[#00f5ff]/35 transition-colors"
+            className="flex items-center justify-between gap-3 rounded-card border bg-surface px-4 py-2.5 text-[12.5px] text-muted"
+            style={{ borderColor: 'rgba(196, 164, 109, 0.22)' }}
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <Clock className="w-3.5 h-3.5 text-[#00f5ff] shrink-0" />
-              <span className="truncate">
+            <div className="flex min-w-0 items-center gap-2">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-gold" />
+              <span className="truncate text-ivory">
                 {activeUpsell.max_selectable >= 3
                   ? t.upsellReminder3For2
                   : t.upsellReminderLimited.replace('{max}', String(activeUpsell.max_selectable))}
               </span>
-              <span className="hidden sm:inline text-gray-500 shrink-0">·</span>
-              <span className="hidden sm:inline text-[11px] text-gray-400 tabular-nums whitespace-nowrap shrink-0">
+              <span className="hidden shrink-0 text-meta sm:inline">·</span>
+              <span className="tnum hidden shrink-0 whitespace-nowrap text-[11.5px] text-muted sm:inline">
                 {formatSubtleCountdown()}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex shrink-0 items-center gap-2.5">
               <a
                 href={`/order/${encodeURIComponent(activeUpsell.parent_hash)}#upsell-section`}
                 onClick={(e) => {
@@ -620,10 +667,10 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
                   window.history.pushState(null, '', targetUrl);
                   window.dispatchEvent(new PopStateEvent('popstate'));
                 }}
-                className="inline-flex items-center gap-1 font-semibold text-[#00f5ff] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap font-medium text-gold transition-colors hover:text-gold-hover"
               >
                 <span>{t.upsellReminderCta}</span>
-                <ArrowRight className="w-3 h-3" />
+                <ArrowRight className="h-3 w-3" />
               </a>
               <button
                 type="button"
@@ -638,20 +685,22 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
                     );
                   } catch {}
                 }}
-                className="p-0.5 rounded text-gray-400 hover:text-white transition-colors cursor-pointer"
+                className="cursor-pointer rounded p-0.5 text-meta transition-colors hover:text-ivory"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
         )}
 
         {items.length === 0 ? (
-          <div className="rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-[#111117]/85 p-8 text-center">
-            <h2 className="font-display text-lg font-bold text-gray-900 dark:text-white mb-2">
-              {t.emptyTitle}
-            </h2>
-            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-5">{t.emptyDesc}</p>
+          <div
+            className="rounded-card border bg-surface px-6 py-12 text-center"
+            style={{ borderColor: 'var(--ms-hairline)' }}
+          >
+            <Music className="mx-auto mb-3 h-6 w-6 text-meta" strokeWidth={1.5} />
+            <h2 className="font-display text-[26px] font-medium text-ivory">{t.emptyTitle}</h2>
+            <p className="mt-1.5 text-[13.5px] text-muted">{t.emptyDesc}</p>
             <a
               href="/sheets"
               onClick={(e) => {
@@ -659,7 +708,7 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
                 window.history.pushState(null, '', '/sheets');
                 window.dispatchEvent(new PopStateEvent('popstate'));
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00f5ff] to-[#38bdf8] text-black font-bold text-xs"
+              className="studio-btn-cream mt-5 h-10 px-5 text-[13px]"
             >
               {t.browseCatalog}
             </a>
@@ -676,17 +725,18 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
           />
         )}
 
-        {/* Subtle Single-Row Studio Context Bar */}
+        {/* Quiet Studio Setup Link */}
         <div
           id="library-studio-hint"
-          className="rounded-2xl border border-white/[0.08] bg-[#0c1219]/85 backdrop-blur-xl px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:border-neon-cyan/35 transition-colors"
+          className="flex flex-col justify-between gap-2.5 rounded-card border bg-surface px-5 py-3.5 sm:flex-row sm:items-center"
+          style={{ borderColor: 'var(--ms-hairline)' }}
         >
-          <div className="flex items-center gap-2.5 text-xs sm:text-sm text-gray-300">
-            <span className="w-2 h-2 rounded-full bg-neon-cyan shadow-[0_0_8px_#00f5ff] shrink-0" />
+          <div className="flex items-center gap-2.5 text-[13px] text-muted">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-steel" aria-hidden="true" />
             <span>{t.studioHintText}</span>
           </div>
           <a
-            href="/studio?src=library"
+            href="/setup?src=library"
             onClick={(e) => {
               e.preventDefault();
               trackStudioEvent({
@@ -695,23 +745,23 @@ export default function Library({ onBack, language, showToast }: LibraryProps) {
                 active_mode: 'full_setup',
                 source_page: '/library',
               });
-              window.history.pushState(null, '', '/studio?src=library');
+              window.history.pushState(null, '', '/setup?src=library');
               window.dispatchEvent(new PopStateEvent('popstate'));
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-neon-cyan hover:text-white transition-colors whitespace-nowrap shrink-0 self-end sm:self-auto cursor-pointer"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-end whitespace-nowrap text-[12.5px] font-medium text-ivory transition-colors hover:text-gold sm:self-auto"
           >
             <span>{t.studioHintCta}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" />
           </a>
         </div>
 
-        <div className="flex items-center justify-center">
+        <div className="flex items-center justify-center pt-2">
           <button
             type="button"
             onClick={onBack}
-            className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-neon-cyan cursor-pointer transition-colors"
+            className="inline-flex cursor-pointer items-center gap-2 text-[12.5px] text-muted transition-colors hover:text-ivory"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             <span>{t.backHome}</span>
           </button>
         </div>

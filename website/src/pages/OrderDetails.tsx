@@ -56,7 +56,7 @@ const translations = {
   },
   de: {
     title: 'Dein Lernpaket',
-    subtitle: 'Greife auf deine Klaviernoten und Übungsdateien zu. Speichere diesen Link, um später wiederzukommen.',
+    subtitle: 'Hier findest du deine Klaviernoten und Übungsdateien. Speichere dir den Link, damit du jederzeit zurückkommst.',
     orderNotFound: 'Bestelldetails wurden nicht gefunden. Bitte kontaktiere den Support.',
     loadingInfo: 'Lade Bestelldetails...',
     purchasedOn: 'Gekauft am',
@@ -68,22 +68,22 @@ const translations = {
     supportLinkText: 'Support anschreiben',
     accessDenied: 'Fehler',
     tiktokNoticeTitle: 'Hinweis für TikTok-Browser',
-    tiktokNoticeDesc: 'Downloads sind im TikTok-Browser blockiert: Tippe ganz oben rechts auf „...“ und wähle „In Browser öffnen“ (Safari / Chrome).',
+    tiktokNoticeDesc: 'Downloads sind im TikTok-Browser blockiert: Tippe ganz oben rechts auf „...“ und wähle „Im Browser öffnen“ (Safari / Chrome).',
     inAppNoticeTitle: 'Hinweis für In-App-Browser',
-    inAppNoticeDesc: 'Falls Downloads nicht starten oder geblockt werden: Tippe oben rechts auf „...“ und wähle „In Browser öffnen“ (Safari / Chrome).',
+    inAppNoticeDesc: 'Falls Downloads nicht starten oder geblockt werden: Tippe oben rechts auf „...“ und wähle „Im Browser öffnen“ (Safari / Chrome).',
     downloadSuccess: 'Download erfolgreich gestartet!',
     upsellUnlocked: 'Neue Arrangements freigeschaltet!',
     upsellProcessing: 'Zahlung wird verarbeitet. Deine neuen Noten werden gleich freigeschaltet.',
-    upsellPaymentFailed: 'Bundle-Zahlung konnte nicht abgeschlossen werden.',
-    upsellBadge: '24H EXKLUSIV-DEAL',
+    upsellPaymentFailed: 'Zahlung konnte nicht abgeschlossen werden.',
+    upsellBadge: '24H-ANGEBOT',
     upsellIntro: '1–3 weitere Songs:',
     upsellIntroLimited: 'Bis zu {max} weitere Songs:',
     upsellStrong: '3 zum Preis von 2',
-    upsellStrongLimited: 'Bundle-Rabatt aktiv',
+    upsellStrongLimited: 'Paket-Rabatt aktiv',
     upsellFreeBadge: '1 SONG GRATIS',
     upsellCountdown: 'noch {h}h {m}m',
     upsellCountdownShort: 'noch {m}m {s}s',
-    upsellCta: 'Angebot sichern',
+    upsellCta: 'Angebot ansehen',
   },
   fr: {
     title: 'Votre Pack Musical',
@@ -279,6 +279,103 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
 
   const fetchOrderDetails = useCallback(
     async (preferUpsell = false) => {
+      if (import.meta.env.DEV && hash.startsWith('demo-')) {
+        const demoExpires = new Date(Date.now() + 23 * 3600 * 1000).toISOString();
+        const primaryName = hash === 'demo-carol' ? 'Carol of the Bells' : 'Goodbye To A Lover Again';
+        setOrderInfo({
+          song_name: primaryName,
+          email: 'demo@meloscribe.local',
+          download_count: 1,
+          created_at: new Date().toISOString(),
+          rating: null,
+          items: [
+            {
+              song_name: primaryName,
+              download_hash: hash,
+              download_count: 1,
+              created_at: new Date().toISOString(),
+              rating: null,
+              is_upsell: false,
+            },
+            {
+              song_name: 'Carol of the Bells',
+              download_hash: 'demo-carol',
+              download_count: 0,
+              created_at: new Date().toISOString(),
+              rating: null,
+              is_upsell: true,
+            },
+          ],
+          upsell: {
+            eligible: true,
+            expires_at: demoExpires,
+            remaining_seconds: 23 * 3600,
+            currency: 'eur',
+            currency_symbol: '€',
+            prefill_email: 'demo@meloscribe.local',
+            tier_totals: { '1': 5, '2': 10, '3': 12 },
+            regular_unit_price: 6,
+            max_savings: 6,
+            eligible_songs: [
+              {
+                id: 'demo-gb',
+                title: 'Golden Brown',
+                artist: 'The Stranglers',
+                cover: '/sheet-previews/golden-brown.png',
+                audioPreview: '/audio-previews/Golden Brown.mp3',
+                hasEasy: true,
+                availableDifficulties: ['Original', 'Easy'],
+                pricing: {
+                  Original: { regular: 6, upsell: 5 },
+                  Easy: { regular: 6, upsell: 5 },
+                },
+              },
+              {
+                id: 'demo-idk',
+                title: "I don't know",
+                artist: 'Erika',
+                cover: '/sheet-previews/i-dont-know.png',
+                audioPreview: "/audio-previews/I don't know.mp3",
+                hasEasy: true,
+                availableDifficulties: ['Original', 'Easy'],
+                pricing: {
+                  Original: { regular: 6, upsell: 5 },
+                  Easy: { regular: 6, upsell: 5 },
+                },
+              },
+              {
+                id: 'demo-its',
+                title: 'In This Shirt',
+                artist: 'The Irrepressibles',
+                cover: '/sheet-previews/in-this-shirt.png',
+                audioPreview: '/audio-previews/In This Shirt.mp3',
+                hasEasy: false,
+                availableDifficulties: ['Original'],
+                pricing: {
+                  Original: { regular: 6, upsell: 5 },
+                },
+              },
+              {
+                id: 'demo-wh',
+                title: 'Wet Hands',
+                artist: 'C418',
+                cover: '/sheet-previews/wet-hands.png',
+                audioPreview: '/audio-previews/Wet Hands.mp3',
+                hasEasy: false,
+                availableDifficulties: ['Original'],
+                pricing: {
+                  Original: { regular: 6, upsell: 5 },
+                },
+              },
+            ],
+          } as UpsellContextData,
+        });
+        setActivePracticeHash(preferUpsell ? 'demo-carol' : hash);
+        setError(null);
+        setLoading(false);
+        return;
+      }
+
       setError(null);
       try {
         const res = await fetch(`${API_BASE}/api/order/details?hash=${encodeURIComponent(hash)}`);
@@ -407,12 +504,10 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
 
   if (loading) {
     return (
-      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <Loader2 className="w-8 h-8 text-neon-cyan animate-spin" />
-          <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-            {t.loadingInfo}
-          </span>
+      <section className="mx-auto flex min-h-[75vh] max-w-md items-center justify-center px-5 py-20">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Loader2 className="h-6 w-6 animate-spin text-steel" />
+          <span className="text-[13px] text-muted">{t.loadingInfo}</span>
         </div>
       </section>
     );
@@ -420,19 +515,23 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
 
   if (error) {
     return (
-      <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh] flex items-center justify-center">
-        <div className="max-w-md w-full mx-auto text-center glass-card p-8 rounded-2xl border border-neon-pink/20 dark:border-neon-pink/30 bg-white/70 dark:bg-dark-800/80 backdrop-blur-md">
-          <div className="inline-flex p-3 rounded-full bg-neon-pink/10 border border-neon-pink/20 mb-4">
-            <AlertCircle className="w-8 h-8 text-neon-pink" />
+      <section className="mx-auto flex min-h-[75vh] max-w-md items-center justify-center px-5 py-20">
+        <div
+          className="w-full rounded-card border bg-surface p-8 text-center"
+          style={{ borderColor: 'rgba(158, 79, 73, 0.42)' }}
+        >
+          <div className="mx-auto mb-4 inline-flex h-10 w-10 items-center justify-center rounded-btn bg-crimson/15">
+            <AlertCircle className="h-5 w-5 text-crimson-light" />
           </div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t.accessDenied}</h2>
-          <p className="text-gray-550 dark:text-gray-400 text-sm mb-6">{error}</p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <h2 className="font-display text-[28px] font-medium text-ivory">{t.accessDenied}</h2>
+          <p className="mt-2 text-[13px] text-muted">{error}</p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
             <button
+              type="button"
               onClick={onBack}
-              className="flex items-center gap-2 text-sm text-neon-cyan hover:text-neon-cyan/80 cursor-pointer transition-colors duration-300"
+              className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] text-ivory transition-colors hover:text-gold"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               <span>{t.backHome}</span>
             </button>
             <button
@@ -443,7 +542,7 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
                   errorContext: `OrderDetails error (${hash}): ${error}`,
                 })
               }
-              className="text-sm text-gray-300 hover:text-white underline underline-offset-4 cursor-pointer transition-colors"
+              className="cursor-pointer text-[12.5px] text-muted underline underline-offset-4 transition-colors hover:text-ivory"
             >
               {t.reportIssue}
             </button>
@@ -496,43 +595,46 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
   };
 
   return (
-    <section className="relative pt-28 sm:pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh]">
-      <div className="max-w-7xl w-full mx-auto space-y-8 md:space-y-10">
-        {/* 1. Header Block + Single Deduplicated Order Meta Strip */}
-        <div className="text-center">
-          <div className="inline-flex p-3 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 mb-4 relative">
-            <div className="absolute inset-0 bg-neon-cyan/10 rounded-full blur-xl animate-pulse" />
-            <Music className="w-7 h-7 text-neon-cyan relative z-10" />
+    <section className="mx-auto min-h-[80vh] max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
+      <div className="space-y-8 md:space-y-10">
+        {/* Header Block */}
+        <div
+          className="flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-end"
+          style={{ borderColor: 'var(--ms-hairline)' }}
+        >
+          <div>
+            <p className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
+              <Music className="h-3.5 w-3.5 text-steel" />
+              meloscribe
+            </p>
+            <h1 className="font-display mt-2 text-[36px] font-medium leading-tight text-ivory sm:text-[44px]">
+              {t.title}
+            </h1>
+            <p className="mt-1.5 max-w-xl text-[13.5px] text-muted">{t.subtitle}</p>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">
-            {t.title}
-          </h1>
-          <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm max-w-md mx-auto">
-            {t.subtitle}
-          </p>
 
-          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-4 py-2 rounded-xl border border-gray-200/70 dark:border-white/10 bg-white/60 dark:bg-[#14141a]/80 backdrop-blur-md text-xs text-gray-600 dark:text-gray-300">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-muted">
             {orderInfo?.email && (
               <span className="inline-flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-neon-pink" />
+                <Mail className="h-3.5 w-3.5 text-meta" />
                 <span>{orderInfo.email}</span>
               </span>
             )}
             {orderInfo?.created_at && (
-              <span className="text-gray-500 dark:text-gray-400">
+              <span className="tnum text-meta">
                 {t.purchasedOn} {formatOrderDate(orderInfo.created_at)}
               </span>
             )}
             <a
               href={`mailto:info@meloscribe.dev?subject=${encodeURIComponent(t.emailSubject)} - Order #${hash}`}
-              className="text-neon-cyan hover:underline font-medium cursor-pointer"
+              className="studio-link text-ivory hover:text-gold"
             >
               {t.supportLinkText}
             </a>
           </div>
         </div>
 
-        {/* Clickable Limited-Time 24h Deal Banner (3-for-2 Dual-Tone Conversion Banner) */}
+        {/* Limited-Time 24h Deal Banner */}
         {showTopUpsellBanner && (
           <button
             id="upsell-top-banner"
@@ -540,53 +642,57 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
             onClick={() => {
               document.getElementById('upsell-section')?.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="w-full px-4 py-3 rounded-xl border border-pink-500/35 bg-gradient-to-r from-pink-500/15 via-[#0d1520] to-cyan-500/15 hover:border-cyan-400/70 shadow-[0_0_24px_rgba(236,72,153,0.12)] hover:shadow-[0_0_28px_rgba(34,211,238,0.2)] transition-all cursor-pointer text-left flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2"
+            className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-card border bg-surface px-4 py-3 text-left transition-colors hover:border-gold/40 sm:flex-nowrap"
+            style={{ borderColor: 'rgba(196, 164, 109, 0.22)' }}
           >
-            <span className="order-1 shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-400/50 text-[10px] sm:text-[11px] font-bold tracking-wide uppercase whitespace-nowrap">
-              <Zap className="w-3 h-3 fill-current shrink-0" />
+            <span className="order-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-badge bg-gold/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-gold">
+              <Zap className="h-3 w-3 shrink-0" />
               <span>{t.upsellBadge}</span>
             </span>
 
-            <span className="order-2 sm:order-3 ml-auto sm:ml-0 shrink-0 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-neon-cyan tabular-nums whitespace-nowrap">
-              <Clock className="w-3.5 h-3.5 shrink-0" />
+            <span className="tnum order-2 ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[11.5px] font-medium text-gold sm:order-3 sm:ml-0">
+              <Clock className="h-3.5 w-3.5 shrink-0" />
               <span>{formatBannerCountdown()}</span>
             </span>
 
-            <span className="order-3 sm:order-2 basis-full sm:basis-auto sm:flex-1 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 min-w-0">
-              <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-                <span className="text-xs sm:text-sm text-gray-200 leading-snug">
+            <span className="order-3 flex min-w-0 basis-full flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 sm:order-2 sm:flex-1 sm:basis-auto">
+              <span className="inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+                <span>
                   {maxBannerSelectable < 3
                     ? t.upsellIntroLimited.replace('{max}', String(maxBannerSelectable))
                     : t.upsellIntro}{' '}
-                  <strong className="font-bold text-white">
+                  <strong className="font-semibold text-ivory">
                     {maxBannerSelectable < 3 ? t.upsellStrongLimited : t.upsellStrong}
                   </strong>
                 </span>
                 {maxBannerSelectable === 3 && (
-                  <span className="px-2 py-0.5 rounded-full bg-cyan-400/15 text-cyan-200 border border-cyan-400/45 text-[10px] sm:text-[11px] font-bold tracking-wide whitespace-nowrap">
+                  <span className="whitespace-nowrap rounded-badge border border-gold/40 bg-sunken px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.1em] text-gold">
                     {t.upsellFreeBadge}
                   </span>
                 )}
               </span>
-              <span className="sm:hidden inline-flex items-center gap-1 text-xs font-bold text-neon-cyan shrink-0 ml-auto whitespace-nowrap">
+              <span className="ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[12px] font-medium text-ivory sm:hidden">
                 <span>{t.upsellCta}</span>
-                <ArrowDown className="w-3.5 h-3.5" />
+                <ArrowDown className="h-3.5 w-3.5" />
               </span>
             </span>
 
-            <span className="hidden sm:inline-flex order-4 items-center gap-1 text-xs sm:text-sm font-bold text-neon-cyan shrink-0 whitespace-nowrap">
+            <span className="order-4 hidden shrink-0 items-center gap-1 whitespace-nowrap text-[12.5px] font-medium text-ivory sm:inline-flex">
               <span>{t.upsellCta}</span>
-              <ArrowDown className="w-3.5 h-3.5" />
+              <ArrowDown className="h-3.5 w-3.5" />
             </span>
           </button>
         )}
 
-        {/* Social In-App Browser Warning Banner */}
+        {/* Social In-App Browser Notice */}
         {/TikTok|ByteLocale|ByteFullApp|Instagram|FBAN|FBAV/i.test(navigator.userAgent) && (
-          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs sm:text-sm flex items-start gap-3">
-            <Info className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-500" />
+          <div
+            className="flex items-start gap-3 rounded-card border bg-surface p-4 text-[13px] text-muted"
+            style={{ borderColor: 'rgba(196, 164, 109, 0.36)' }}
+          >
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
             <div>
-              <span className="font-bold block mb-1">
+              <span className="mb-0.5 block font-medium text-ivory">
                 {/TikTok|ByteLocale|ByteFullApp/i.test(navigator.userAgent)
                   ? t.tiktokNoticeTitle
                   : t.inAppNoticeTitle}
@@ -600,7 +706,6 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
           </div>
         )}
 
-        {/* Section 1: Song Cards with Inline Practice Studio Accordion */}
         <PurchasedSongsSection
           items={orderItems}
           activePracticeHash={activePracticeHash}
@@ -611,7 +716,6 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
           showToast={showToast}
         />
 
-        {/* Section 2: 24h Post-Purchase Upsell */}
         <PostPurchaseUpsell
           upsell={orderInfo?.upsell}
           parentHash={hash}
@@ -621,20 +725,20 @@ export default function OrderDetails({ onBack, language, showToast, hash }: Orde
           onSuccess={() => fetchOrderDetails(true)}
         />
 
-        {/* Footer Support Info & Back Button */}
         <div className="pt-2">
-          <div className="flex items-center justify-between px-4 text-[11px] text-gray-500 dark:text-gray-500">
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-neon-cyan" /> {t.secureSsl}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11.5px] text-meta">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-steel" /> {t.secureSsl}
             </span>
             <span>{t.merchantOfRecord}</span>
           </div>
 
           <button
+            type="button"
             onClick={onBack}
-            className="flex items-center gap-2 text-sm text-gray-550 dark:text-gray-400 hover:text-neon-cyan mx-auto mt-8 cursor-pointer transition-colors duration-300"
+            className="mx-auto mt-8 flex cursor-pointer items-center gap-2 text-[12.5px] text-muted transition-colors hover:text-ivory"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             <span>{t.backHome}</span>
           </button>
         </div>

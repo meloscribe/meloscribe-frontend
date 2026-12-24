@@ -32,16 +32,16 @@ const translations = {
     downloadZip: 'Download Sheet Package (.zip)',
     emailSent: 'We also sent a backup copy of the link to your inbox.',
     backHome: 'Back to Home',
-    secureDownload: 'Secure Cloudflare R2 Download',
+    secureDownload: 'Secure Direct Download',
   },
   de: {
     verifyingTitle: 'Zahlung wird geprüft...',
     verifyingSubtitle:
-      'Einen kleinen Moment bitte. Wir bestätigen deine Zahlung und bereiten deine Noten & das Practice Studio vor.',
+      'Einen kurzen Moment bitte. Deine Zahlung wird bestätigt und deine Noten sowie das Practice Studio werden vorbereitet.',
     title: 'Zahlung erfolgreich!',
     subtitle:
-      'Vielen Dank für deine Unterstützung! Dein Lernpaket mit Noten (PDF), MIDIs und Videos ist jetzt bereit.',
-    verifying: 'Verifiziere Kauf & generiere sicheren Link...',
+      'Danke für deine Unterstützung! Dein Paket mit Noten (PDF), MIDIs und Übungsvideos ist bereit.',
+    verifying: 'Kauf wird bestätigt und dein Zugangslink vorbereitet...',
     timeoutTitle: 'Bestellung wird noch verarbeitet',
     timeoutSubtitle:
       'Die Zahlungsbestätigung dauert gerade etwas länger als üblich. Deinen persönlichen Zugangslink erhältst du zusätzlich per E-Mail, sobald die Buchung durch ist.',
@@ -57,7 +57,7 @@ const translations = {
     downloadZip: 'Notenpaket herunterladen (.zip)',
     emailSent: 'Der Link wurde dir zur Sicherheit auch per E-Mail zugeschickt.',
     backHome: 'Zurück zur Startseite',
-    secureDownload: 'Sicherer Cloudflare R2 Download',
+    secureDownload: 'Sicherer Direkt-Download',
   },
   fr: {
     verifyingTitle: 'Vérification du paiement...',
@@ -83,7 +83,7 @@ const translations = {
     emailSent:
       'Nous avons également envoyé une copie de sauvegarde du lien dans votre boîte de réception.',
     backHome: "Retour à l'accueil",
-    secureDownload: 'Téléchargement Sécurisé Cloudflare R2',
+    secureDownload: 'Téléchargement direct sécurisé',
   },
   es: {
     verifyingTitle: 'Verificando tu pago...',
@@ -108,7 +108,7 @@ const translations = {
     downloadZip: 'Descargar paquete de partituras (.zip)',
     emailSent: 'También enviamos una copia de seguridad del enlace a tu bandeja de entrada.',
     backHome: 'Volver al inicio',
-    secureDownload: 'Descarga Segura de Cloudflare R2',
+    secureDownload: 'Descarga directa segura',
   },
   it: {
     verifyingTitle: 'Verifica del pagamento...',
@@ -132,7 +132,7 @@ const translations = {
     downloadZip: 'Scarica pacchetto spartiti (.zip)',
     emailSent: 'Abbiamo anche inviato una copia di backup del link alla tua casella di posta.',
     backHome: 'Torna alla home',
-    secureDownload: 'Download Sicuro Cloudflare R2',
+    secureDownload: 'Download diretto sicuro',
   },
 };
 
@@ -251,63 +251,68 @@ export default function Success({ onBack, language }: SuccessProps) {
           : t.verifyingSubtitle;
 
   return (
-    <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-[85vh] flex items-center justify-center">
-      <div className="max-w-xl w-full mx-auto text-center">
-        {/* Status Icon */}
+    <section className="mx-auto flex min-h-[75vh] max-w-lg items-center justify-center px-5 py-16 sm:py-24">
+      <div className="w-full text-center">
         {status === 'failed' ? (
-          <div className="inline-flex p-3 rounded-full bg-neon-pink/10 border border-neon-pink/20 mb-6 relative">
-            <AlertCircle className="w-12 h-12 text-neon-pink relative z-10" />
+          <div
+            className="mx-auto mb-5 inline-flex h-12 w-12 items-center justify-center rounded-btn border bg-surface"
+            style={{ borderColor: 'rgba(158, 79, 73, 0.45)' }}
+          >
+            <AlertCircle className="h-6 w-6 text-crimson-light" />
           </div>
         ) : status === 'timeout' ? (
-          <div className="inline-flex p-3 rounded-full bg-amber-500/10 border border-amber-400/25 mb-6 relative">
-            <Clock className="w-12 h-12 text-amber-300 relative z-10" />
+          <div
+            className="mx-auto mb-5 inline-flex h-12 w-12 items-center justify-center rounded-btn border bg-surface"
+            style={{ borderColor: 'rgba(196, 164, 109, 0.45)' }}
+          >
+            <Clock className="h-6 w-6 text-gold" />
           </div>
         ) : status === 'verified' ? (
-          <div className="inline-flex p-3 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 mb-6 relative">
-            <div className="absolute inset-0 bg-neon-cyan/10 rounded-full blur-xl animate-pulse" />
-            <CheckCircle2 className="w-12 h-12 text-neon-cyan relative z-10" />
+          <div
+            className="mx-auto mb-5 inline-flex h-12 w-12 items-center justify-center rounded-btn border bg-surface"
+            style={{ borderColor: 'rgba(72, 137, 109, 0.5)' }}
+          >
+            <CheckCircle2 className="h-6 w-6 text-sage-light" />
           </div>
         ) : (
-          <div className="inline-flex p-3 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 mb-6 relative">
-            <div className="absolute inset-0 bg-neon-cyan/10 rounded-full blur-xl animate-pulse" />
-            <Loader2 className="w-12 h-12 text-neon-cyan animate-spin relative z-10" />
+          <div
+            className="mx-auto mb-5 inline-flex h-12 w-12 items-center justify-center rounded-btn border bg-surface"
+            style={{ borderColor: 'var(--ms-hairline)' }}
+          >
+            <Loader2 className="h-6 w-6 animate-spin text-steel" />
           </div>
         )}
 
-        {/* Heading */}
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-4">
+        <h1 className="font-display text-[36px] font-medium leading-tight sm:text-[42px]">
           <span
             className={
               status === 'failed'
-                ? 'text-neon-pink'
+                ? 'text-crimson-light'
                 : status === 'timeout'
-                  ? 'text-amber-300'
-                  : 'text-gradient neon-text-cyan'
+                  ? 'text-gold'
+                  : 'text-ivory'
             }
           >
             {headingTitle}
           </span>
         </h1>
 
-        <p className="text-gray-400 text-sm sm:text-base max-w-md mx-auto mb-10">
+        <p className="mx-auto mt-3 max-w-md text-[14px] leading-relaxed text-muted">
           {headingSubtitle}
         </p>
 
-        {/* Action Card */}
-        <div className="glass-card p-6 sm:p-8 rounded-2xl border border-gray-200/80 bg-white/70 backdrop-blur-md dark:border-dark-500/50 dark:bg-dark-800/80 mb-8 relative overflow-hidden">
-          <div className="absolute -top-12 -left-12 w-24 h-24 bg-neon-cyan/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-12 -right-12 w-24 h-24 bg-neon-pink/10 rounded-full blur-2xl pointer-events-none" />
-
+        <div
+          className="mt-8 rounded-card border bg-surface p-6 sm:p-8"
+          style={{ borderColor: 'var(--ms-hairline)' }}
+        >
           {status === 'verifying' ? (
-            <div className="flex flex-col items-center gap-4 py-8">
-              <Loader2 className="w-8 h-8 text-neon-cyan animate-spin" />
-              <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-                {t.verifying}
-              </span>
+            <div className="flex flex-col items-center gap-3 py-6">
+              <Loader2 className="h-6 w-6 animate-spin text-steel" />
+              <span className="text-[13px] text-muted">{t.verifying}</span>
             </div>
           ) : status === 'timeout' ? (
-            <div className="py-4 space-y-4 relative z-10">
-              <p className="text-sm text-gray-300 font-medium">{t.timeout}</p>
+            <div className="space-y-4 py-3">
+              <p className="text-[13.5px] text-ivory">{t.timeout}</p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                 <button
                   type="button"
@@ -315,31 +320,31 @@ export default function Success({ onBack, language }: SuccessProps) {
                     setRetryCount((c) => c + 1);
                     setStatus('verifying');
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00f5ff] to-[#38bdf8] text-black font-bold text-xs cursor-pointer hover:opacity-95 transition-opacity"
+                  className="studio-btn-primary h-10 cursor-pointer px-4 text-[12.5px]"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <RefreshCw className="h-3.5 w-3.5" />
                   <span>{t.retryCheck}</span>
                 </button>
                 <a
                   href={`mailto:info@meloscribe.dev?subject=${encodeURIComponent(`Order Verification (${checkoutId})`)}`}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] text-gray-200 hover:border-[#00f5ff]/50 text-xs font-semibold transition-colors"
+                  className="studio-btn-ghost h-10 px-4 text-[12.5px]"
                 >
-                  <Mail className="w-3.5 h-3.5 text-neon-cyan" />
+                  <Mail className="h-3.5 w-3.5 text-gold" />
                   <span>{t.contactSupport}</span>
                 </a>
               </div>
             </div>
           ) : status === 'failed' ? (
-            <div className="py-6">
-              <span className="text-sm text-neon-pink font-semibold">{t.failedError}</span>
+            <div className="py-4">
+              <span className="text-[13.5px] font-medium text-crimson-light">{t.failedError}</span>
             </div>
           ) : (
-            <div className="space-y-6 relative z-10">
+            <div className="space-y-5">
               <div>
-                <span className="text-[11px] font-semibold text-neon-cyan uppercase tracking-wider">
+                <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-gold">
                   {t.secureDownload}
                 </span>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mt-1">
+                <h3 className="font-display mt-1 text-[26px] font-medium text-ivory">
                   {t.packageReady}
                 </h3>
               </div>
@@ -349,27 +354,30 @@ export default function Success({ onBack, language }: SuccessProps) {
                   href={downloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full relative group overflow-hidden px-6 py-4 rounded-xl font-bold text-white transition-all duration-300 border border-neon-cyan bg-gradient-to-r from-neon-cyan/20 to-neon-pink/20 hover:from-neon-cyan/30 hover:to-neon-pink/30 hover:border-neon-cyan hover:shadow-neon-cyan focus:outline-none flex items-center justify-center gap-3 cursor-pointer"
+                  className="studio-btn-primary h-12 w-full cursor-pointer text-[13.5px]"
                 >
-                  <Download className="w-5 h-5 text-neon-cyan group-hover:translate-y-0.5 transition-transform" />
+                  <Download className="h-4 w-4" />
                   <span>{t.downloadZip}</span>
                 </a>
               )}
 
-              <div className="flex items-center justify-center gap-2 text-xs text-gray-500 pt-2 border-t border-gray-200/50 dark:border-dark-600/50">
-                <Mail className="w-4 h-4 text-neon-pink" />
+              <div
+                className="flex items-center justify-center gap-2 border-t pt-4 text-[12px] text-muted"
+                style={{ borderColor: 'var(--ms-hairline)' }}
+              >
+                <Mail className="h-3.5 w-3.5 text-meta" />
                 <span>{t.emailSent}</span>
               </div>
             </div>
           )}
         </div>
 
-        {/* Back Button */}
         <button
+          type="button"
           onClick={onBack}
-          className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-neon-cyan mx-auto cursor-pointer transition-colors duration-300"
+          className="mx-auto mt-8 inline-flex cursor-pointer items-center gap-2 text-[12.5px] text-muted transition-colors hover:text-ivory"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="h-3.5 w-3.5" />
           <span>{t.backHome}</span>
         </button>
       </div>

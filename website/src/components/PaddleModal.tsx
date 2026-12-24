@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, Loader2, ShieldCheck, Download, Music, Tv, FileText, Play, Sparkles, Pause, Volume2, VolumeX, Maximize, Minimize, ArrowLeft, ArrowUpRight, Info, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
+import { X, Loader2, ShieldCheck, Download, Music, Tv, FileText, Play, Sparkles, Pause, Volume2, VolumeX, Maximize, Minimize, ArrowLeft, ArrowRight, ArrowUpRight, Info, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
 import { loadStripe } from '@stripe/stripe-js';
 import type { Stripe, StripeElements, StripePaymentElement, StripeExpressCheckoutElement } from '@stripe/stripe-js';
 import { getCheckoutAttribution } from '../utils/attribution';
@@ -23,6 +23,7 @@ interface PaddleModalProps {
   videoPreviewUrl?: string;
   price?: string | number;
   coverImage?: string;
+  sheetPreviewImage?: string;
   isArrangeMe?: boolean;
   arrangemeUrl?: string;
   arrangemeEasyUrl?: string;
@@ -78,8 +79,8 @@ const translations = {
     studioLibraryTag: 'My Library',
     studioDesc: 'Auto-scrolling score, measure loops, speed control & count-in in',
     pdfTitle: 'Complete sheet music (PDF)',
-    pdfDesc: 'Accurately transcribed piano sheets for printing or tablets.',
-    midiTitle: 'High-Quality MIDI Files (Normal + Slow)',
+    pdfDesc: 'Cleanly engraved piano sheets, ready to print or read on a tablet.',
+    midiTitle: 'MIDI Files (Normal + Slow)',
     midiDesc: 'Load the MIDIs into Synthesia, your DAW, or your digital piano.',
     videoTitle: '2K HD Practice Videos',
     videoDesc: 'Includes normal and slowed-down practice videos synced with the live score.',
@@ -97,17 +98,17 @@ const translations = {
     packageIncludes: 'Package Includes:',
     packageIncludesDesc: 'Interactive Practice Studio (My Library) + Piano Sheets (PDF) + MIDI Files (Normal/Slow) + Synced 2K HD Videos',
     fairTradeTitle: 'Free Sheet Music Pack',
-    fairTradeDesc: "Unlock the Interactive Practice Studio (My Library) + full files (PDF + 2x MIDI + 2K HD Videos). We'll send your personal access link straight to your inbox and keep you posted on new releases.",
+    fairTradeDesc: "Unlock the Interactive Practice Studio (My Library) + all files (PDF + 2x MIDI + 2K HD Videos). I'll send your personal access link straight to your inbox and let you know about new releases.",
     fairTradeSubmit: 'Send Access Link',
     fairTradeNotice: 'Unsubscribe anytime with 1 click. No spam, ever.',
     freeDownloadTitle: 'Free Sheet Music Pack',
-    freeDownloadDesc: "Unlock the Interactive Practice Studio (My Library) + full files (PDF + 2x MIDI + 2K HD Videos). We'll send your personal access link straight to your inbox and keep you posted on new releases.",
+    freeDownloadDesc: "Unlock the Interactive Practice Studio (My Library) + all files (PDF + 2x MIDI + 2K HD Videos). I'll send your personal access link straight to your inbox.",
     freeDownloadEmailPlaceholder: 'Enter your email...',
     freeDownloadSubmit: 'Send Access Link',
     freeDownloadNotice: 'Unsubscribe anytime with 1 click. No spam, ever.',
     freeDownloadSending: 'Sending access link...',
     freeDownloadSuccessTitle: 'Check your inbox!',
-    freeDownloadSuccessDesc: 'We sent your confirmation and access link to {email}. Confirm once to unlock the Interactive Practice Studio, My Library & all files.',
+    freeDownloadSuccessDesc: "I've sent your confirmation and access link to {email}. Confirm once to unlock the Interactive Practice Studio, My Library & all files.",
     freeDownloadConsent: 'I agree to receive the download link and occasional piano arrangement updates. You can unsubscribe anytime with one click.',
     freeDownloadTypoSuggestion: 'Did you mean {suggestion}?',
     freeDownloadInvalidEmail: 'Please enter a valid email address.',
@@ -178,12 +179,12 @@ const translations = {
     inAppDownloadNotice: 'If downloads do not start in the in-app browser: Tap "..." in the top right corner and choose "Open in browser" (Chrome / Safari).',
     tapHere: 'Tap here (...) and open browser',
     getOnArrangeMe: 'Get on Sheet Music Direct',
-    getOnArrangeMeDesc: "Licensed sheet music (PDF) distributed via Hal Leonard's Sheet Music Direct / Sheet Music Plus.",
+    getOnArrangeMeDesc: "Licensed by Hal Leonard via Sheet Music Direct. You can download the official piano sheet music PDF directly from their platform.",
     packageIncludesArrangeMe: 'Piano Sheet Music (PDF)',
-    arrangeMeEyebrow: 'Licensed Sheet Music',
-    arrangeMeTitle: 'Get Official Sheet Music',
+    arrangeMeEyebrow: 'Sheet Music Direct',
+    arrangeMeTitle: 'Sheet Music PDF Only',
     includedArrangeMe: 'Included via Sheet Music Direct:',
-    arrangeMeNote: 'Note: Due to copyright licensing for this song, only the sheet music PDF is available. MIDI files, practice videos, and the Interactive Practice Studio cannot be included.',
+    arrangeMeNote: 'Due to publisher copyright licensing for this song, only the sheet music PDF is available. MIDI files, practice videos, and the Interactive Practice Studio cannot be included.',
     hostedCheckoutFallback: 'Pay via Stripe Checkout Page',
     iabApplePayHint: 'Prefer Apple Pay? Tap ··· top-right and choose Open in Browser (Safari).',
   },
@@ -193,13 +194,13 @@ const translations = {
     included: 'In diesem Lernpaket enthalten:',
     studioTitle: 'Interaktives Practice Studio',
     studioLibraryTag: 'Meine Bibliothek',
-    studioDesc: 'Mitlaufende Noten mit Takt-Loops, Tempo-Regler & Einzähler über',
+    studioDesc: 'Mitlaufende Noten, Takt-Loops, Tempo-Regler & Einzähler in',
     pdfTitle: 'Vollständige Noten (PDF)',
-    pdfDesc: 'Präzise transkribierte Klaviernoten zum Ausdrucken oder für Tablets.',
-    midiTitle: 'High-Quality MIDI-Dateien (Normal + Langsam)',
+    pdfDesc: 'Sauber gesetzte Klaviernoten zum Ausdrucken oder fürs Tablet.',
+    midiTitle: 'MIDI-Dateien (Normal + Langsam)',
     midiDesc: 'Lade die MIDIs in Synthesia, deine DAW oder dein Digitalpiano.',
     videoTitle: '2K HD Übungsvideos',
-    videoDesc: 'Enthält Performance- und Slow-Practice-Videos, synchronisiert mit dem Live-Score.',
+    videoDesc: 'Enthält das normale und verlangsamte Übungsvideo, synchronisiert mit den mitlaufenden Noten.',
     buttonPay: 'Sicher bezahlen mit Stripe',
     buttonOpening: 'Öffne sicheren Checkout...',
     errorLoad: 'Das Zahlungssystem konnte nicht geladen werden. Bitte deaktiviere deinen Werbeblocker und versuche es erneut.',
@@ -214,18 +215,18 @@ const translations = {
     packageIncludes: 'Inbegriffen im Paket:',
     packageIncludesDesc: 'Interaktives Practice Studio (Meine Bibliothek) + Klaviernoten (PDF) + MIDI-Dateien (Normal/Langsam) + Synchronisierte 2K-HD-Videos',
     fairTradeTitle: 'Kostenloses Notenpaket',
-    fairTradeDesc: 'Schalte das interaktive Practice Studio (Meine Bibliothek) + alle Dateien (PDF + 2x MIDI + 2K-HD-Videos) frei. Wir senden deinen Zugangslink direkt in dein Postfach und informieren dich über neue Releases.',
+    fairTradeDesc: 'Schalte das Practice Studio (Meine Bibliothek) und alle Dateien (PDF, 2× MIDI, 2K-HD-Videos) kostenlos frei. Ich schicke dir deinen persönlichen Zugangslink direkt per E-Mail und sage dir bei neuen Arrangements Bescheid.',
     fairTradeSubmit: 'Zugangslink senden',
     fairTradeNotice: 'Jederzeit mit 1 Klick abmelden. Kein Spam, garantiert.',
     freeDownloadTitle: 'Kostenloses Notenpaket',
-    freeDownloadDesc: 'Schalte das interaktive Practice Studio (Meine Bibliothek) + alle Dateien (PDF + 2x MIDI + 2K-HD-Videos) frei. Wir senden deinen Zugangslink direkt in dein Postfach und informieren dich über neue Releases.',
+    freeDownloadDesc: 'Schalte das Practice Studio (Meine Bibliothek) und alle Dateien (PDF, 2× MIDI, 2K-HD-Videos) kostenlos frei. Ich schicke dir deinen persönlichen Zugangslink direkt per E-Mail.',
     freeDownloadEmailPlaceholder: 'E-Mail-Adresse eingeben...',
     freeDownloadSubmit: 'Zugangslink senden',
     freeDownloadNotice: 'Jederzeit mit 1 Klick abmelden. Kein Spam, garantiert.',
     freeDownloadSending: 'Zugangslink wird gesendet...',
     freeDownloadSuccessTitle: 'Prüfe dein Postfach!',
-    freeDownloadSuccessDesc: 'Wir haben deinen Bestätigungs- und Zugangslink an {email} gesendet. Nach 1 Klick sind das Practice Studio, Meine Bibliothek & alle Dateien für dich frei.',
-    freeDownloadConsent: 'Ich stimme zu, den Download-Link und gelegentliche Updates zu neuen Klavier-Arrangements zu erhalten. Eine Abmeldung ist jederzeit mit einem Klick möglich.',
+    freeDownloadSuccessDesc: 'Ich habe dir deinen Bestätigungs- und Zugangslink an {email} geschickt. Ein Klick reicht, dann sind Practice Studio, Bibliothek und alle Dateien für dich frei.',
+    freeDownloadConsent: 'Ich bin einverstanden, den Download-Link und gelegentliche Infos zu neuen Klavier-Arrangements per E-Mail zu erhalten. Abmeldung jederzeit mit einem Klick.',
     freeDownloadTypoSuggestion: 'Meintest du {suggestion}?',
     freeDownloadInvalidEmail: 'Bitte gib eine gültige E-Mail-Adresse ein.',
     freeDownloadConsentRequired: 'Bitte stimme dem Erhalt des Download-Links zu, um fortzufahren.',
@@ -235,17 +236,17 @@ const translations = {
     freeDownloadChangeEmail: 'Andere E-Mail verwenden',
     freeDownloadSignedInAs: 'Bestätigte E-Mail:',
     freeDownloadSpamAlertTitle: 'Wichtig: Prüfe deinen Spam-Ordner!',
-    freeDownloadSpamAlertDesc: 'Bestätigungs-Mails landen oft im Spam- oder Werbe-Ordner. Bitte schau dort nach und markiere unsere Mail als „Kein Spam“, um deine Noten und zukünftige Arrangements sicher zu erhalten.',
+    freeDownloadSpamAlertDesc: 'Manchmal landen automatische E-Mails im Spam- oder Werbe-Ordner. Schau dort kurz nach und markiere die Mail als „Kein Spam“, damit deine Noten sicher ankommen.',
     freeDownloadSpamTip: 'Tipp: Falls nicht innerhalb von 1–2 Min. im Postfach, bitte Spam-Ordner prüfen.',
     currentlyDisabled: 'Derzeit nicht verfügbar',
-    currentlyDisabledDesc: 'Dieses Klavier-Arrangement ist derzeit aufgrund von Lizenzierungen nicht direkt kaufbar. Du kannst dir oben die Audio-Vorschau anhören oder den Song auf unserer Wunschliste vorschlagen!',
+    currentlyDisabledDesc: 'Dieses Arrangement ist aus lizenzrechtlichen Gründen gerade nicht direkt verfügbar. Hör dir oben gern die Vorschau an oder schlag es in der Wunschliste vor.',
     suggestThisSong: 'Auf Wunschliste vorschlagen',
     browseOtherSheets: 'Verfügbare Noten ansehen',
     paySecurely: 'Jetzt sicher bezahlen',
     redirectingStripe: 'Öffne sicheren Checkout...',
     checkoutSubtext: 'Alle Dateien stehen direkt nach der Zahlung zum sofortigen Download bereit.',
     easyTitle: 'Vereinfachte Version (Easy)',
-    easyDesc: 'Speziell für Anfänger arrangiert: leicht zu lernen, klingt trotzdem hervorragend.',
+    easyDesc: 'Speziell für Einsteiger arrangiert: leichter zu greifen, klingt aber trotzdem voll und stimmig.',
     pdfCondensedTitle: 'Klaviernoten (PDF)',
     pdfCondensedDesc: 'Präzise Klaviernoten des Song-Ausschnitts wie im Video.',
     midiCondensedTitle: 'MIDI-Dateien (Normal + Langsam)',
@@ -275,7 +276,7 @@ const translations = {
     payNow: 'Jetzt {price} bezahlen',
     processingPayment: 'Zahlung wird verarbeitet...',
     pciCompliant: 'Sofortiger Download nach Kauf',
-    trustLine: 'Sofortiger Zugang per E-Mail & Mediathek. Link fehlt? info@meloscribe.dev',
+    trustLine: 'Sofortiger Zugang per E-Mail & Bibliothek. Link fehlt? info@meloscribe.dev',
     reportIssue: 'Problem melden',
     loadingExpress: 'Express Checkout wird geladen...',
     payWithCard: 'Kreditkarte / Debitkarte',
@@ -295,12 +296,12 @@ const translations = {
     inAppDownloadNotice: 'Falls der Download im App-Browser nicht startet: Tippe oben rechts auf „...“ und wähle „Im Browser öffnen“ (Chrome / Safari).',
     tapHere: 'Hier tippen (...) und im Browser öffnen',
     getOnArrangeMe: 'Auf Sheet Music Direct kaufen',
-    getOnArrangeMeDesc: 'Lizenzierte Klaviernoten (PDF), vertrieben über Hal Leonards Sheet Music Direct / Sheet Music Plus.',
+    getOnArrangeMeDesc: 'Lizenziert über Hal Leonard auf Sheet Music Direct. Du kannst das offizielle Klaviernoten-PDF direkt auf deren Plattform erwerben.',
     packageIncludesArrangeMe: 'Klaviernoten (PDF)',
-    arrangeMeEyebrow: 'Lizenzierte Klaviernoten',
-    arrangeMeTitle: 'Offizielle Noten erhalten',
+    arrangeMeEyebrow: 'Sheet Music Direct',
+    arrangeMeTitle: 'Nur als Noten-PDF verfügbar',
     includedArrangeMe: 'Enthalten über Sheet Music Direct:',
-    arrangeMeNote: 'Hinweis: Aus urheberrechtlichen Gründen ist für diesen Song nur das Noten-PDF verfügbar. MIDI-Dateien, Übungsvideos und das Interactive Practice Studio können nicht enthalten sein.',
+    arrangeMeNote: 'Wegen der Verlagsrechte für diesen Song darf hier nur das Noten-PDF angeboten werden. MIDI-Dateien, Übungsvideos und das Practice Studio sind daher nicht enthalten.',
     hostedCheckoutFallback: 'Über Stripe Checkout-Seite bezahlen',
     iabApplePayHint: 'Lieber Apple Pay? Tippe oben rechts auf ··· und wähle „Im Browser öffnen“.',
   },
@@ -335,7 +336,7 @@ const translations = {
     fairTradeSubmit: 'Recevoir le lien d’accès',
     fairTradeNotice: 'Désinscription en 1 clic à tout moment. Garanti sans spam.',
     freeDownloadTitle: 'Pack de Partitions Gratuites',
-    freeDownloadDesc: "Débloquez le Practice Studio interactif (Ma Bibliothèque) + tous les fichiers (PDF + 2x MIDI + Vidéos 2K HD). Nous vous envoyons votre lien d'accès par e-mail et vous tenons informé des nouveautés.",
+    freeDownloadDesc: "Débloquez le Practice Studio interactif (Ma Bibliothèque) + tous les fichiers (PDF + 2x MIDI + Vidéos 2K HD). Nous vous envoyons votre lien d'accès personnel directement par e-mail.",
     freeDownloadEmailPlaceholder: 'Entrez votre e-mail...',
     freeDownloadSubmit: 'Recevoir le lien d’accès',
     freeDownloadNotice: 'Désinscription en 1 clic à tout moment. Garanti sans spam.',
@@ -412,12 +413,12 @@ const translations = {
     inAppDownloadNotice: 'Si le téléchargement ne démarre pas : appuyez sur « ... » en haut à droite et choisissez « Ouvrir dans le navigateur » (Safari / Chrome).',
     tapHere: 'Appuyez ici (...) et ouvrez dans le navigateur',
     getOnArrangeMe: 'Acheter sur Sheet Music Direct',
-    getOnArrangeMeDesc: 'Partition sous licence (PDF) distribuée via Sheet Music Direct / Sheet Music Plus de Hal Leonard.',
+    getOnArrangeMeDesc: 'Sous licence Hal Leonard via Sheet Music Direct. Vous pouvez obtenir la partition officielle au format PDF directement sur leur plateforme.',
     packageIncludesArrangeMe: 'Partition de piano (PDF)',
-    arrangeMeEyebrow: 'Partition sous licence',
-    arrangeMeTitle: 'Obtenir la partition officielle',
+    arrangeMeEyebrow: 'Sheet Music Direct',
+    arrangeMeTitle: 'Partition PDF uniquement',
     includedArrangeMe: 'Inclus via Sheet Music Direct :',
-    arrangeMeNote: 'Remarque : En raison des droits d\u2019auteur de ce morceau, seule la partition PDF est disponible. Les fichiers MIDI, vidéos de pratique et le Practice Studio interactif ne peuvent pas être inclus.',
+    arrangeMeNote: "En raison des droits d'édition de ce morceau, seule la partition PDF peut être proposée. Les fichiers MIDI, vidéos d'entraînement et le Practice Studio interactif ne sont pas inclus.",
     hostedCheckoutFallback: 'Payer via la page Stripe Checkout',
     iabApplePayHint: 'Vous préférez Apple Pay ? Appuyez sur ··· en haut à droite → Ouvrir dans le navigateur.',
   },
@@ -452,7 +453,7 @@ const translations = {
     fairTradeSubmit: 'Enviar enlace de acceso',
     fairTradeNotice: 'Cancela tu suscripción con 1 clic en cualquier momento. Cero spam.',
     freeDownloadTitle: 'Pack de Partituras Gratis',
-    freeDownloadDesc: 'Desbloquea el Practice Studio interactivo (Mi Biblioteca) + todos los archivos (PDF + 2x MIDI + Vídeos 2K HD). Te enviamos tu enlace personal por correo y te avisamos de nuevos lanzamientos.',
+    freeDownloadDesc: 'Desbloquea el Practice Studio interactivo (Mi Biblioteca) + todos los archivos (PDF + 2x MIDI + Vídeos 2K HD). Te enviamos tu enlace personal directamente por correo.',
     freeDownloadEmailPlaceholder: 'Introduce tu correo...',
     freeDownloadSubmit: 'Enviar enlace de acceso',
     freeDownloadNotice: 'Cancela tu suscripción con 1 clic en cualquier momento. Cero spam.',
@@ -479,7 +480,7 @@ const translations = {
     redirectingStripe: 'Redirigiendo al pago seguro...',
     checkoutSubtext: 'Todos los archivos estarán disponibles para descarga instantánea inmediatamente después del pago.',
     easyTitle: 'Versión Simplificada (Easy)',
-    easyDesc: 'Especialmente organizado para principiantes: fácil de aprender, pero suena excelente.',
+    easyDesc: 'Especialmente arreglado para principiantes: fácil de aprender y con un sonido genial.',
     pdfCondensedTitle: 'Partituras de piano (PDF)',
     pdfCondensedDesc: 'Partituras de piano precisas de la sección de la canción como se muestra en el video.',
     midiCondensedTitle: 'Archivos MIDI (Normal + Lento)',
@@ -529,12 +530,12 @@ const translations = {
     inAppDownloadNotice: 'Si la descarga no se inicia: toca "..." en la esquina superior derecha y selecciona "Abrir en el navegador" (Safari / Chrome).',
     tapHere: 'Toca aquí (...) y abre en el navegador',
     getOnArrangeMe: 'Comprar en Sheet Music Direct',
-    getOnArrangeMeDesc: 'Partitura con licencia (PDF) distribuida a través de Sheet Music Direct / Sheet Music Plus de Hal Leonard.',
+    getOnArrangeMeDesc: 'Licenciado por Hal Leonard a través de Sheet Music Direct. Puedes obtener la partitura oficial en PDF directamente en su plataforma.',
     packageIncludesArrangeMe: 'Partitura de piano (PDF)',
-    arrangeMeEyebrow: 'Partitura con licencia',
-    arrangeMeTitle: 'Obtener partitura oficial',
+    arrangeMeEyebrow: 'Sheet Music Direct',
+    arrangeMeTitle: 'Solo partitura en PDF',
     includedArrangeMe: 'Incluido vía Sheet Music Direct:',
-    arrangeMeNote: 'Nota: Por motivos de licencia de derechos de autor de esta canción, solo está disponible la partitura en PDF. Los archivos MIDI, videos de práctica y el Practice Studio interactivo no pueden incluirse.',
+    arrangeMeNote: 'Debido a los derechos editoriales de esta canción, solo se puede ofrecer la partitura en PDF. Los archivos MIDI, videos de práctica y el Practice Studio interactivo no están incluidos.',
     hostedCheckoutFallback: 'Pagar en la página de Stripe Checkout',
     iabApplePayHint: '¿Prefieres Apple Pay? Toca ··· arriba a la derecha → Abrir en el navegador.',
   },
@@ -569,7 +570,7 @@ const translations = {
     fairTradeSubmit: 'Invia link di accesso',
     fairTradeNotice: 'Disiscriviti in qualsiasi momento con 1 clic. Zero spam.',
     freeDownloadTitle: 'Pacchetto Spartiti Gratuiti',
-    freeDownloadDesc: "Sblocca il Practice Studio interattivo (La mia libreria) + tutti i file (PDF + 2x MIDI + Video 2K HD). Inviamo il tuo link di accesso personale nella tua casella e ti aggiorniamo sulle nuove uscite.",
+    freeDownloadDesc: "Sblocca il Practice Studio interattivo (La mia libreria) + tutti i file (PDF + 2x MIDI + Video 2K HD). Inviamo il tuo link di accesso personale direttamente nella tua casella email.",
     freeDownloadEmailPlaceholder: 'Inserisci la tua email...',
     freeDownloadSubmit: 'Invia link di accesso',
     freeDownloadNotice: 'Disiscriviti in qualsiasi momento con 1 clic. Zero spam.',
@@ -596,7 +597,7 @@ const translations = {
     redirectingStripe: 'Reindirizzamento al pagamento sicuro...',
     checkoutSubtext: 'Tutti i file saranno disponibili per il download istantaneo subito dopo il pagamento.',
     easyTitle: 'Versione Semplificata (Easy)',
-    easyDesc: 'Ideato appositamente per i principianti: facile da imparare, ma con un suono eccellente.',
+    easyDesc: 'Arrangiato apposta per principianti: facile da imparare, ma con un suono pieno e curato.',
     pdfCondensedTitle: 'Spartiti per pianoforte (PDF)',
     pdfCondensedDesc: 'Spartiti accurati della sezione della canzone come mostrato nel video.',
     midiCondensedTitle: 'File MIDI (Normale + Lento)',
@@ -646,12 +647,12 @@ const translations = {
     inAppDownloadNotice: 'Se il download non si avvia: tocca "..." in alto a destra e seleziona "Apri nel browser" (Safari / Chrome).',
     tapHere: 'Tocca qui (...) e apri nel browser',
     getOnArrangeMe: 'Acquista su Sheet Music Direct',
-    getOnArrangeMeDesc: 'Spartito con licenza (PDF) distribuito tramite Sheet Music Direct / Sheet Music Plus di Hal Leonard.',
+    getOnArrangeMeDesc: 'Su licenza Hal Leonard tramite Sheet Music Direct. Puoi ottenere lo spartito ufficiale in PDF direttamente sulla loro piattaforma.',
     packageIncludesArrangeMe: 'Spartito per pianoforte (PDF)',
-    arrangeMeEyebrow: 'Spartito con licenza',
-    arrangeMeTitle: 'Ottieni spartito ufficiale',
+    arrangeMeEyebrow: 'Sheet Music Direct',
+    arrangeMeTitle: 'Solo spartito in PDF',
     includedArrangeMe: 'Incluso tramite Sheet Music Direct:',
-    arrangeMeNote: 'Nota: Per motivi di licenza sui diritti d\u2019autore di questo brano, è disponibile solo lo spartito PDF. File MIDI, video di pratica e Practice Studio interattivo non possono essere inclusi.',
+    arrangeMeNote: 'A causa dei diritti editoriali di questo brano, è disponibile solo lo spartito in PDF. File MIDI, video di pratica e Practice Studio interattivo non sono inclusi.',
     hostedCheckoutFallback: 'Paga tramite la pagina Stripe Checkout',
     iabApplePayHint: 'Preferisci Apple Pay? Tocca ··· in alto a destra → Apri nel browser.',
   }
@@ -674,6 +675,7 @@ export default function PaddleModal({
   videoPreviewUrl, 
   price, 
   coverImage,
+  sheetPreviewImage,
   isArrangeMe = false,
   arrangemeUrl,
   arrangemeEasyUrl,
@@ -703,7 +705,7 @@ export default function PaddleModal({
 
   // Free song email-gating states
   const [freeEmail, setFreeEmail] = useState('');
-  const [freeEmailConsent, setFreeEmailConsent] = useState(true);
+  const [freeEmailConsent, setFreeEmailConsent] = useState(false);
   const [freeEmailLoading, setFreeEmailLoading] = useState(false);
   const [freeEmailSubmitted, setFreeEmailSubmitted] = useState(false);
   const [freeEmailError, setFreeEmailError] = useState<string | null>(null);
@@ -804,7 +806,7 @@ export default function PaddleModal({
       sessionCacheRef.current = {};
       prefetchPromiseRef.current = {};
       setFreeEmail('');
-      setFreeEmailConsent(true);
+      setFreeEmailConsent(false);
       setFreeEmailLoading(false);
       setFreeEmailSubmitted(false);
       setFreeEmailError(null);
@@ -817,6 +819,17 @@ export default function PaddleModal({
     cleanupEmbeddedCheckout();
     onClose();
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        handleModalClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
 
   const hasDualVersions = Boolean(hasEasy || difficulty === 'Original / Easy');
 
@@ -853,18 +866,24 @@ export default function PaddleModal({
     ? `${cleanBaseTitle}${isSelectedEasy ? ' (Easy)' : ''}`
     : songTitle;
 
-  const cleanOriginalWide = coverImage 
-    ? coverImage.replace('_clean.jpg', '_wide.jpg')
-    : `/covers/${cleanBaseTitle}_wide.jpg`;
+  const cleanOriginalSquare = coverImage
+    ? coverImage.replace('_wide.jpg', '_clean.jpg')
+    : `/covers/${cleanBaseTitle}_clean.jpg`;
+  const cleanOriginalWide = cleanOriginalSquare.replace('_clean.jpg', '_wide.jpg');
   const standardCoverWithTitle = `/covers/${cleanBaseTitle}.jpg`;
-  const cleanOriginalSquare = coverImage || `/covers/${cleanBaseTitle}_clean.jpg`;
 
-  // Always use the same widescreen cover with full title & keyboard for both Original and Easy
-  const primaryWideCover = cleanOriginalWide;
-  const wideCoverSrc = primaryWideCover.startsWith('http') ? primaryWideCover : encodeURI(primaryWideCover);
-  const fallbackWideCover = encodeURI(standardCoverWithTitle);
-  const fallbackCleanCover = cleanOriginalSquare.startsWith('http') ? cleanOriginalSquare : encodeURI(cleanOriginalSquare);
-  const coverSrc = wideCoverSrc;
+  // Prefer clean engraved sheet preview artwork over legacy _clean.jpg stock backdrops
+  const sheetPreviewSrc = sheetPreviewImage
+    ? sheetPreviewImage.startsWith('http')
+      ? sheetPreviewImage
+      : encodeURI(sheetPreviewImage)
+    : null;
+  const primaryCover = cleanOriginalSquare;
+  const wideCoverSrc = primaryCover.startsWith('http') ? primaryCover : encodeURI(primaryCover);
+  const fallbackWideCover = cleanOriginalWide.startsWith('http') ? cleanOriginalWide : encodeURI(cleanOriginalWide);
+  const fallbackCleanCover = encodeURI(standardCoverWithTitle);
+  const coverSrc = sheetPreviewSrc || wideCoverSrc;
+  const canPreviewVideo = Boolean(videoUrl && !isArrangeMe);
 
   const priceStr = String(currentPrice || '').trim().toLowerCase();
   const parsedPriceNum = parseFloat(priceStr.replace(',', '.').replace(/[^0-9.]/g, ''));
@@ -885,6 +904,11 @@ export default function PaddleModal({
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(emailToSubmit)) {
       setFreeEmailError(t.freeDownloadInvalidEmail);
+      return;
+    }
+
+    if (overrideEmail === undefined && !freeEmailConsent) {
+      setFreeEmailError(t.freeDownloadConsentRequired);
       return;
     }
 
@@ -1340,64 +1364,64 @@ export default function PaddleModal({
         appearance: {
           theme: 'night',
           variables: {
-            colorPrimary: '#00F5FF',
-            colorBackground: '#111111',
-            colorText: '#FFFFFF',
-            colorDanger: '#FF4D4D',
+            colorPrimary: '#4E6E8E',
+            colorBackground: '#0E0F11',
+            colorText: '#ECE7DD',
+            colorDanger: '#C4635B',
             fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-            borderRadius: '10px',
-            colorTextSecondary: '#94A3B8',
-            colorIcon: '#94A3B8',
+            borderRadius: '4px',
+            colorTextSecondary: '#9A968F',
+            colorIcon: '#9A968F',
             spacingUnit: '4px',
             gridRowSpacing: '12px',
             gridColumnSpacing: '12px',
           },
           rules: {
             '.Tab, .AccordionItem': {
-              backgroundColor: '#161616',
-              border: '1px solid #262626',
-              borderRadius: '10px',
-              color: '#94A3B8',
+              backgroundColor: '#181A1D',
+              border: '1px solid rgba(255,255,255,0.10)',
+              borderRadius: '4px',
+              color: '#9A968F',
               transition: 'all 0.2s ease',
             },
             '.Tab:hover, .AccordionItem:hover': {
-              backgroundColor: '#1C1C1C',
-              borderColor: 'rgba(0, 245, 255, 0.4)',
-              color: '#FFFFFF',
+              backgroundColor: '#1E2125',
+              borderColor: 'rgba(78, 110, 142, 0.55)',
+              color: '#ECE7DD',
             },
             '.Tab--selected, .AccordionItem--selected': {
-              backgroundColor: '#161616',
-              borderColor: '#00F5FF',
-              boxShadow: '0 0 12px rgba(0, 245, 255, 0.2)',
-              color: '#00F5FF',
+              backgroundColor: '#181A1D',
+              borderColor: '#4E6E8E',
+              boxShadow: '0 0 0 1px rgba(78, 110, 142, 0.35)',
+              color: '#7EA6CC',
             },
             '.Input': {
-              backgroundColor: '#161616',
-              border: '1px solid #262626',
-              borderRadius: '10px',
-              color: '#FFFFFF',
+              backgroundColor: '#181A1D',
+              border: '1px solid rgba(255,255,255,0.10)',
+              borderRadius: '4px',
+              color: '#ECE7DD',
               fontSize: '14px',
               boxShadow: 'none',
               transition: 'border-color 0.2s, box-shadow 0.2s',
             },
             '.Input:focus': {
-              borderColor: '#00F5FF',
-              boxShadow: '0 0 10px rgba(0, 245, 255, 0.25)',
+              borderColor: '#4E6E8E',
+              boxShadow: '0 0 0 1px rgba(78, 110, 142, 0.40)',
               outline: 'none',
             },
             '.Label': {
-              color: '#94A3B8',
+              color: '#9A968F',
               fontWeight: '500',
               fontSize: '12px',
               marginBottom: '6px',
             },
             '.Dropdown': {
-              backgroundColor: '#161616',
-              borderColor: '#262626',
-              color: '#FFFFFF',
+              backgroundColor: '#181A1D',
+              borderColor: 'rgba(255,255,255,0.10)',
+              color: '#ECE7DD',
             },
             '.CheckboxInput': {
-              backgroundColor: '#161616',
+              backgroundColor: '#181A1D',
               borderColor: '#333333',
             }
           }
@@ -1713,19 +1737,19 @@ export default function PaddleModal({
         @keyframes screamPlayPulse {
           0% {
             transform: scale(1);
-            box-shadow: 0 0 0 0 rgba(0, 245, 255, 0.7), 0 0 15px rgba(0, 245, 255, 0.4);
+            box-shadow: 0 0 0 0 rgba(196, 164, 109, 0.45);
           }
           70% {
-            transform: scale(1.08);
-            box-shadow: 0 0 0 12px rgba(0, 245, 255, 0), 0 0 25px rgba(0, 245, 255, 0.8);
+            transform: scale(1.03);
+            box-shadow: 0 0 0 10px rgba(196, 164, 109, 0);
           }
           100% {
             transform: scale(1);
-            box-shadow: 0 0 0 0 rgba(0, 245, 255, 0), 0 0 15px rgba(0, 245, 255, 0.4);
+            box-shadow: 0 0 0 0 rgba(196, 164, 109, 0);
           }
         }
         .screaming-play-btn {
-          animation: screamPlayPulse 1.6s infinite cubic-bezier(0.66, 0, 0, 1);
+          animation: screamPlayPulse 2.6s infinite cubic-bezier(0.4, 0, 0.2, 1);
         }
       ` }} />
       {/* Backdrop */}
@@ -1735,25 +1759,22 @@ export default function PaddleModal({
       />
 
       {/* Modal Container */}
-      <div className={`relative w-full max-w-xl ${checkoutStep === 'embedded' ? 'md:max-w-5xl' : 'md:max-w-4xl'} mx-auto bg-white dark:bg-dark-900/95 border border-gray-200 dark:border-dark-600/50 rounded-2xl overflow-hidden shadow-2xl z-10 animate-in fade-in zoom-in-95 duration-300 flex flex-col max-h-[92vh]`}>
+      <div className={`relative w-full max-w-xl ${checkoutStep === 'embedded' ? 'md:max-w-5xl' : 'md:max-w-4xl'} mx-auto bg-white dark:bg-[#121315]/95 border border-gray-200 dark:border-white/[0.08] rounded-2xl overflow-hidden shadow-2xl z-10 animate-in fade-in zoom-in-95 duration-300 flex flex-col max-h-[92vh]`}>
         
         {/* Glow Orb in Modal */}
-        <div className="hidden md:block absolute -top-24 -left-24 w-48 h-48 bg-neon-cyan/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="hidden md:block absolute -bottom-24 -right-24 w-48 h-48 bg-neon-pink/20 rounded-full blur-3xl pointer-events-none" />
+        
+        
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-dark-600/50 relative z-10">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-white/[0.08] relative z-10">
           <div>
-            <span className="text-xs font-semibold text-neon-cyan tracking-wider uppercase">
-              {isArrangeMe ? t.arrangeMeEyebrow : t.checkoutGate}
-            </span>
-            <h3 className="text-xl font-display font-semibold text-gray-900 dark:text-white mt-0.5">
+            <h3 className="text-xl font-display font-semibold text-gray-900 dark:text-white">
               {isArrangeMe ? t.arrangeMeTitle : t.title}
             </h3>
           </div>
           <button 
             onClick={handleModalClose}
-            className="p-2 rounded-lg bg-gray-100 dark:bg-dark-700/50 border border-gray-200 dark:border-dark-500/50 text-gray-500 hover:text-gray-900 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-white dark:hover:border-neon-pink/50 dark:hover:shadow-neon-pink-subtle transition-all duration-300 focus:outline-none cursor-pointer"
+            className="p-2 rounded-lg bg-white/[0.04] border border-white/10 text-neutral-300 hover:text-ivory hover:bg-white/[0.08] hover:border-white/20 transition-colors focus:outline-none cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -1765,16 +1786,16 @@ export default function PaddleModal({
           
           {/* Mobile compact song header (only visible when in details mode) */}
           {checkoutStep !== 'embedded' && (
-            <div className="md:hidden flex items-center justify-between bg-gray-50 border border-gray-200/80 dark:bg-dark-800/60 dark:border-dark-500/40 p-3 rounded-xl w-full">
+            <div className="md:hidden flex items-center justify-between bg-gray-50 border border-gray-200/80 dark:bg-[#181A1D]/60 dark:border-white/[0.10] p-3 rounded-xl w-full">
               <div 
-                onClick={() => videoUrl && setShowLightbox(true)}
-                className={`flex items-center gap-3 ${videoUrl ? 'cursor-pointer' : ''}`}
+                onClick={() => canPreviewVideo && setShowLightbox(true)}
+                className={`flex items-center gap-3 ${canPreviewVideo ? 'cursor-pointer' : ''}`}
               >
-                <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 border border-gray-200 dark:border-dark-500/30">
+                <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 border border-white/[0.10] bg-[#141518]">
                   <img 
                     src={coverSrc}
                     alt={displayTitle}
-                    className="w-full h-full object-cover"
+                    className={`w-full h-full object-cover ${sheetPreviewSrc ? 'object-top' : 'object-center'}`}
                     onError={(e) => {
                       const step = parseInt(e.currentTarget.dataset.step || '0', 10);
                       if (step === 0) {
@@ -1786,9 +1807,9 @@ export default function PaddleModal({
                       }
                     }}
                   />
-                  {videoUrl && (
+                  {canPreviewVideo && (
                     <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                      <Play className="w-4 h-4 text-neon-cyan fill-current ml-0.5" />
+                      <Play className="w-4 h-4 text-[#ECE7DD] fill-current ml-0.5" />
                     </div>
                   )}
                 </div>
@@ -1801,22 +1822,21 @@ export default function PaddleModal({
           )}
 
           {/* Left Column: Song Details & Included features — hidden on mobile */}
-          <div className="hidden md:flex md:col-span-5 space-y-4 md:space-y-6 flex-col justify-start">
+          <div className={`hidden md:flex md:col-span-5 space-y-4 md:space-y-6 flex-col ${isArrangeMe ? 'justify-center' : 'justify-start'}`}>
             {/* Song Overview Card */}
-            <div className="flex flex-col gap-4 bg-gray-50 border border-gray-200/80 dark:bg-dark-800/60 dark:border-dark-500/40 p-4 rounded-xl">
+            <div className="flex flex-col gap-4 bg-gray-50 border border-gray-200/80 dark:bg-[#181A1D]/60 dark:border-white/[0.10] p-4 rounded-xl">
               <div 
-                onClick={() => videoUrl && setShowLightbox(true)}
-                className={`w-full aspect-video rounded-xl bg-gradient-to-br from-dark-950 via-dark-900 to-purple-950/60 flex-shrink-0 relative overflow-hidden border border-gray-200 dark:border-dark-500/30 flex flex-col items-center justify-center ${videoUrl ? 'cursor-pointer group/thumb' : ''}`}
+                onClick={() => canPreviewVideo && setShowLightbox(true)}
+                className={`w-full aspect-video rounded-xl bg-[#141518] flex-shrink-0 relative overflow-hidden border border-white/[0.10] flex flex-col items-center justify-center ${canPreviewVideo ? 'cursor-pointer group/thumb' : ''}`}
               >
-                {/* 16:9 Widescreen Cover Thumbnail with Song Title */}
                 <img
                   key={`${songTitle}-${selectedDifficulty}`}
-                  src={wideCoverSrc}
+                  src={coverSrc}
                   alt={displayTitle}
                   style={{ display: 'block' }}
                   loading="eager"
                   decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
+                  className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ${sheetPreviewSrc ? 'object-top' : 'object-center'} ${canPreviewVideo ? 'group-hover/thumb:scale-105' : ''}`}
                   onError={(e) => {
                     const step = parseInt(e.currentTarget.dataset.step || '0', 10);
                     if (step === 0) {
@@ -1829,18 +1849,18 @@ export default function PaddleModal({
                   }}
                 />
 
-                {/* Subtle dark tint so neon cyan play button & badge pop, while title remains 100% visible & sharp */}
-                <div className="absolute inset-0 bg-black/25 group-hover/thumb:bg-black/15 transition-colors duration-300 pointer-events-none" />
-
-                {videoUrl && (
-                  <div className="relative z-10 flex flex-col items-center justify-center gap-2.5">
-                    <div className="w-14 h-14 rounded-full bg-neon-cyan flex items-center justify-center text-dark-950 screaming-play-btn transition-transform duration-300 group-hover/thumb:scale-110 shadow-[0_0_25px_rgba(0,245,255,0.5)]">
-                      <Play className="w-6 h-6 fill-current ml-1 text-dark-950" />
+                {canPreviewVideo && (
+                  <>
+                    <div className="absolute inset-0 bg-black/25 group-hover/thumb:bg-black/15 transition-colors duration-300 pointer-events-none" />
+                    <div className="relative z-10 flex flex-col items-center justify-center gap-2.5">
+                      <div className="w-12 h-12 rounded-full bg-[#121315]/80 backdrop-blur-sm border border-[#C4A46D]/70 flex items-center justify-center text-[#ECE7DD] screaming-play-btn transition-transform duration-300 group-hover/thumb:scale-105">
+                        <Play className="w-5 h-5 fill-current ml-0.5 text-[#ECE7DD]" />
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-[3px] bg-[#121315]/80 border border-white/[0.12] text-[#ECE7DD] text-[10px] font-medium tracking-[0.08em] uppercase backdrop-blur-sm">
+                        Watch Video Preview
+                      </span>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-black/70 border border-neon-cyan/40 text-neon-cyan text-[10px] font-semibold tracking-wider uppercase backdrop-blur-md shadow-sm">
-                      Watch Video Preview
-                    </span>
-                  </div>
+                  </>
                 )}
               </div>
               
@@ -1850,10 +1870,11 @@ export default function PaddleModal({
               </div>
             </div>
 
-            {/* Included Features Checklist */}
+            {/* Included Features Checklist (shown on left for Free/Paid; moved to right for SMD) */}
+            {!isArrangeMe && (
             <div>
               <h5 className="text-xs font-semibold text-gray-550 dark:text-gray-400 uppercase tracking-wider mb-3">
-                {isArrangeMe ? t.includedArrangeMe : t.included}
+                {t.included}
               </h5>
               <div className="space-y-3">
                 {isSelectedEasy && (
@@ -1874,8 +1895,8 @@ export default function PaddleModal({
 
                 {!isArrangeMe && (
                   <div className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
-                    <div className="w-5 h-5 rounded-full bg-neon-cyan/15 border border-neon-cyan/40 flex items-center justify-center mt-0.5 flex-shrink-0">
-                      <Play className="w-3 h-3 text-neon-cyan fill-current ml-0.5" />
+                    <div className="w-5 h-5 rounded-full bg-[#4E6E8E]/15 border border-[#4E6E8E]/40 flex items-center justify-center mt-0.5 flex-shrink-0">
+                      <Play className="w-3 h-3 text-[#7EA6CC] fill-current ml-0.5" />
                     </div>
                     <div>
                       <span className="font-semibold text-gray-900 dark:text-white">
@@ -1886,7 +1907,7 @@ export default function PaddleModal({
                         <a
                           href="/library"
                           onClick={handleGoToLibrary}
-                          className="text-neon-cyan font-semibold underline decoration-neon-cyan/50 underline-offset-2 hover:text-white hover:decoration-white transition-colors cursor-pointer"
+                          className="text-[#7EA6CC] font-semibold underline decoration-[#7EA6CC]/50 underline-offset-2 hover:text-white hover:decoration-white transition-colors cursor-pointer"
                         >
                           {t.studioLibraryTag}
                         </a>
@@ -1897,8 +1918,8 @@ export default function PaddleModal({
                 )}
 
                 <div className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
-                  <div className="w-5 h-5 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 flex items-center justify-center mt-0.5 flex-shrink-0">
-                    <FileText className="w-3.5 h-3.5 text-neon-cyan" />
+                  <div className="w-5 h-5 rounded-full bg-[#4E6E8E]/10 border border-[#4E6E8E]/20 flex items-center justify-center mt-0.5 flex-shrink-0">
+                    <FileText className="w-3.5 h-3.5 text-[#7EA6CC]" />
                   </div>
                   <div>
                     <span className="font-semibold text-gray-900 dark:text-white">
@@ -1912,7 +1933,7 @@ export default function PaddleModal({
 
                 {isArrangeMe && (
                   <div className="rounded-xl bg-gray-100/80 dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 px-3 py-2.5 text-xs text-gray-600 dark:text-gray-400 leading-relaxed flex items-start gap-2.5">
-                    <AlertCircle className="w-4 h-4 text-cyan-500/80 dark:text-neon-cyan/70 mt-0.5 flex-shrink-0" />
+                    <AlertCircle className="w-4 h-4 text-[#7EA6CC]/80 dark:text-[#7EA6CC]/70 mt-0.5 flex-shrink-0" />
                     <span>{t.arrangeMeNote}</span>
                   </div>
                 )}
@@ -1920,8 +1941,8 @@ export default function PaddleModal({
                 {!isArrangeMe && (
                   <>
                     <div className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
-                      <div className="w-5 h-5 rounded-full bg-neon-pink/10 border border-neon-pink/20 flex items-center justify-center mt-0.5 flex-shrink-0">
-                        <Music className="w-3.5 h-3.5 text-neon-pink" />
+                      <div className="w-5 h-5 rounded-full bg-[#C4A46D]/10 border border-[#C4A46D]/20 flex items-center justify-center mt-0.5 flex-shrink-0">
+                        <Music className="w-3.5 h-3.5 text-[#C4A46D]" />
                       </div>
                       <div>
                         <span className="font-semibold text-gray-900 dark:text-white">
@@ -1934,8 +1955,8 @@ export default function PaddleModal({
                     </div>
 
                     <div className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
-                      <div className="w-5 h-5 rounded-full bg-neon-cyan/10 border border-neon-cyan/20 flex items-center justify-center mt-0.5 flex-shrink-0">
-                        <Tv className="w-3.5 h-3.5 text-neon-cyan" />
+                      <div className="w-5 h-5 rounded-full bg-[#4E6E8E]/10 border border-[#4E6E8E]/20 flex items-center justify-center mt-0.5 flex-shrink-0">
+                        <Tv className="w-3.5 h-3.5 text-[#7EA6CC]" />
                       </div>
                       <div>
                         <span className="font-semibold text-gray-900 dark:text-white">
@@ -1950,33 +1971,34 @@ export default function PaddleModal({
                 )}
               </div>
             </div>
+            )}
           </div>
 
           {/* Right Column: Secure Checkout Action */}
-          <div className={`md:col-span-7 md:border-l border-gray-200 dark:border-dark-600/50 md:pl-8 flex flex-col ${checkoutStep === 'embedded' ? 'justify-start' : 'justify-center'}`}>
+          <div className={`md:col-span-7 md:border-l border-gray-200 dark:border-white/[0.08] md:pl-8 flex flex-col ${checkoutStep === 'embedded' ? 'justify-start' : 'justify-center'}`}>
             {checkoutStep === 'embedded' ? (
               <div className="w-full flex flex-col py-1">
                 {/* Embedded Top Navigation Bar */}
-                <div className="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-dark-600/50">
+                <div className="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-white/[0.08]">
                   <button
                     type="button"
                     onClick={cleanupEmbeddedCheckout}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-neon-cyan dark:text-gray-400 dark:hover:text-neon-cyan transition-colors cursor-pointer py-1"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-[#7EA6CC] dark:text-gray-400 dark:hover:text-[#7EA6CC] transition-colors cursor-pointer py-1"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>{t.backToSelection}</span>
                   </button>
 
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 dark:bg-dark-800 border border-gray-200 dark:border-dark-600/60 text-gray-700 dark:text-gray-300 shadow-sm">
-                      <ShieldCheck className="w-3.5 h-3.5 text-neon-cyan" />
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 dark:bg-[#181A1D] border border-gray-200 dark:border-white/[0.08] text-gray-700 dark:text-gray-300 shadow-sm">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#7EA6CC]" />
                       <span>{isSelectedEasy ? t.versionEasy : t.versionOriginal} • {currentPrice}</span>
                     </span>
                   </div>
                 </div>
 
                 {/* Stripe Mount Container */}
-                <div className="relative w-full mt-3 rounded-2xl bg-gray-50 dark:bg-dark-800 border border-gray-200 dark:border-dark-600/60 p-4 md:p-5 shadow-2xl transition-all duration-300 min-h-[420px]">
+                <div className="relative w-full mt-3 rounded-2xl bg-gray-50 dark:bg-[#181A1D] border border-gray-200 dark:border-white/[0.08] p-4 md:p-5 shadow-2xl transition-all duration-300 min-h-[420px]">
                   {embeddedError ? (
                     <div className="p-6 text-center space-y-3">
                       <p className="text-sm text-red-400 font-medium">{embeddedError}</p>
@@ -1989,7 +2011,7 @@ export default function PaddleModal({
                             delete prefetchPromiseRef.current[ck];
                             void handleBuyClick();
                           }}
-                          className="px-4 py-2 rounded-lg text-xs font-semibold bg-neon-cyan/20 border border-neon-cyan text-neon-cyan hover:bg-neon-cyan/30 transition-all cursor-pointer"
+                          className="px-4 py-2 rounded-lg text-xs font-medium bg-white/[0.05] border border-white/12 text-ivory hover:bg-white/[0.09] hover:border-white/22 transition-colors cursor-pointer"
                         >
                           {t.retry}
                         </button>
@@ -1997,16 +2019,9 @@ export default function PaddleModal({
                           type="button"
                           onClick={() => void handleStripeCheckoutRedirect()}
                           disabled={isRedirecting}
-                          className="px-4 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-neon-cyan to-neon-pink text-white hover:opacity-90 transition-all cursor-pointer disabled:opacity-50"
+                          className="studio-btn-cream px-4 py-2 rounded-lg text-xs cursor-pointer"
                         >
                           {isRedirecting ? t.redirectingStripe : t.hostedCheckoutFallback}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={cleanupEmbeddedCheckout}
-                          className="px-4 py-2 rounded-lg text-xs font-semibold bg-dark-700 text-gray-300 hover:bg-dark-600 transition-all cursor-pointer"
-                        >
-                          {t.backToSelection}
                         </button>
                       </div>
                       <button
@@ -2018,7 +2033,7 @@ export default function PaddleModal({
                             email: customerEmail || undefined,
                           })
                         }
-                        className="text-xs text-gray-400 hover:text-neon-cyan underline underline-offset-4 transition-colors cursor-pointer"
+                        className="text-xs text-gray-400 hover:text-[#7EA6CC] underline underline-offset-4 transition-colors cursor-pointer"
                       >
                         {t.reportIssue}
                       </button>
@@ -2027,7 +2042,7 @@ export default function PaddleModal({
                     <>
                       {/* Layer A: Shimmering Skeleton Placeholder (Visible until both Stripe elements are ready) */}
                       <div
-                        className={`absolute inset-0 z-20 p-4 md:p-5 flex flex-col justify-between bg-gray-50 dark:bg-dark-800 rounded-2xl transition-opacity duration-300 ${
+                        className={`absolute inset-0 z-20 p-4 md:p-5 flex flex-col justify-between bg-gray-50 dark:bg-[#181A1D] rounded-2xl transition-opacity duration-300 ${
                           isCheckoutReady ? 'opacity-0 pointer-events-none' : 'opacity-100'
                         }`}
                       >
@@ -2073,7 +2088,7 @@ export default function PaddleModal({
 
                         {/* Pay Button Skeleton */}
                         <div className="pt-4 animate-pulse">
-                          <div className="w-full h-12 rounded-xl bg-gradient-to-r from-neon-cyan/20 to-neon-pink/20 border border-neon-cyan/25 flex items-center justify-center">
+                          <div className="w-full h-12 rounded-xl bg-white/[0.08] border border-white/10 flex items-center justify-center">
                             <div className="w-32 h-3.5 bg-white/20 rounded-full" />
                           </div>
                           <div className="w-40 h-2.5 bg-gray-300 dark:bg-white/10 rounded-full mx-auto mt-2" />
@@ -2117,7 +2132,7 @@ export default function PaddleModal({
                           <label className="flex items-center justify-between text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-1.5">
                             <span>{t.contactInformation}</span>
                             {(selectedPaymentMethod === 'paypal' || selectedPaymentMethod === 'paypal_express') && (
-                              <span className="text-[11px] font-normal text-neon-cyan/90 normal-case tracking-normal">
+                              <span className="text-[11px] font-normal text-[#7EA6CC]/90 normal-case tracking-normal">
                                 {t.optionalForPaypal}
                               </span>
                             )}
@@ -2130,7 +2145,7 @@ export default function PaddleModal({
                               if (paymentFormError) setPaymentFormError(null);
                             }}
                             placeholder={selectedPaymentMethod === 'paypal' ? (t.emailPlaceholderPaypal || t.emailPlaceholder) : t.emailPlaceholder}
-                            className="w-full bg-[#161616] border border-[#262626] rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-gray-500 focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan outline-none transition-all shadow-inner"
+                            className="w-full bg-[#161616] border border-[#262626] rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-gray-500 focus:border-[#4E6E8E] focus:ring-1 focus:ring-[#4E6E8E] outline-none transition-all shadow-inner"
                           />
                         </div>
 
@@ -2143,7 +2158,7 @@ export default function PaddleModal({
                         </div>
 
                         {/* Sticky action footer on mobile, clean relative flow on desktop */}
-                        <div className="sticky bottom-0 -mx-4 md:mx-0 px-4 md:px-0 pt-3 pb-3 md:pb-0 bg-gray-50/95 dark:bg-dark-800/95 md:bg-transparent md:dark:bg-transparent backdrop-blur-md md:backdrop-blur-none border-t border-gray-200 dark:border-dark-600/60 md:border-none z-20 mt-4 rounded-b-2xl md:rounded-none transition-all duration-200">
+                        <div className="sticky bottom-0 -mx-4 md:mx-0 px-4 md:px-0 pt-3 pb-3 md:pb-0 bg-gray-50/95 dark:bg-[#181A1D]/95 md:bg-transparent md:dark:bg-transparent backdrop-blur-md md:backdrop-blur-none border-t border-gray-200 dark:border-white/[0.08] md:border-none z-20 mt-4 rounded-b-2xl md:rounded-none transition-all duration-200">
                           {/* Error Message if submit fails */}
                           {paymentFormError && (
                             <div className="p-3 mb-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-medium text-center space-y-1.5">
@@ -2157,34 +2172,31 @@ export default function PaddleModal({
                                     email: customerEmail || undefined,
                                   })
                                 }
-                                className="text-[11px] text-gray-300 hover:text-neon-cyan underline underline-offset-4 transition-colors cursor-pointer"
+                                className="text-[11px] text-gray-300 hover:text-[#7EA6CC] underline underline-offset-4 transition-colors cursor-pointer"
                               >
                                 {t.reportIssue}
                               </button>
                             </div>
                           )}
 
-                          {/* Custom Glowing Gradient Pay Button */}
+                          {/* Primary Pay Button */}
                           <button
                             type="button"
                             onClick={handleConfirmPayment}
                             disabled={isSubmittingPayment}
-                            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-semibold bg-gradient-to-r from-neon-cyan to-neon-pink text-white shadow-[0_0_20px_rgba(0,245,255,0.3)] hover:shadow-[0_0_30px_rgba(255,45,146,0.5)] active:scale-[0.98] transition-all duration-300 disabled:opacity-50 cursor-pointer text-sm"
+                            className="studio-btn-cream w-full py-3.5 px-4 rounded-xl text-sm cursor-pointer"
                           >
                             {isSubmittingPayment ? (
                               <>
-                                <Loader2 className="w-5 h-5 animate-spin" />
+                                <Loader2 className="w-4 h-4 animate-spin" />
                                 <span>{t.processingPayment}</span>
                               </>
                             ) : (
-                              <>
-                                <ShieldCheck className="w-5 h-5" />
-                                <span>
-                                  {selectedPaymentMethod === 'paypal'
-                                    ? `${t.payWithPaypal} • ${currentPrice}`
-                                    : t.payNow.replace('{price}', String(currentPrice))}
-                                </span>
-                              </>
+                              <span>
+                                {selectedPaymentMethod === 'paypal'
+                                  ? `${t.payWithPaypal} • ${currentPrice}`
+                                  : t.payNow.replace('{price}', String(currentPrice))}
+                              </span>
                             )}
                           </button>
 
@@ -2199,24 +2211,24 @@ export default function PaddleModal({
                 </div>
               </div>
             ) : (
-              <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-3 md:gap-6 py-1 md:py-8">
+              <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-3 md:gap-4 py-1 md:py-4">
                 {/* Version Selector for Dual Version Songs */}
                 {hasDualVersions && (
                   <div className="w-full">
                     <span className="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-2 text-center uppercase tracking-wider">
                       {t.selectDifficulty}
                     </span>
-                    <div className="grid grid-cols-2 p-1 bg-gray-100 dark:bg-dark-800/90 rounded-xl border border-gray-200 dark:border-dark-600/60 shadow-inner">
+                    <div className="grid grid-cols-2 p-1 bg-gray-100 dark:bg-[#181A1D]/90 rounded-xl border border-gray-200 dark:border-white/[0.08] shadow-inner">
                       <button
                         type="button"
                         onClick={() => setSelectedDifficulty('Original')}
                         className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                           !isSelectedEasy
-                            ? 'bg-white dark:bg-dark-700 text-neon-pink shadow-sm border border-gray-200 dark:border-neon-pink/40'
+                            ? 'bg-white dark:bg-[#1E2125] text-[#C4A46D] shadow-sm border border-gray-200 dark:border-[#C4A46D]/40'
                             : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
                         }`}
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-neon-pink" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#C4A46D]" />
                         <span>{t.versionOriginal}</span>
                       </button>
 
@@ -2225,11 +2237,11 @@ export default function PaddleModal({
                         onClick={() => setSelectedDifficulty('Easy')}
                         className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                           isSelectedEasy
-                            ? 'bg-white dark:bg-dark-700 text-neon-cyan shadow-sm border border-gray-200 dark:border-neon-cyan/40'
+                            ? 'bg-white dark:bg-[#1E2125] text-[#7EA6CC] shadow-sm border border-gray-200 dark:border-[#4E6E8E]/40'
                             : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
                         }`}
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-neon-cyan" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#7EA6CC]" />
                         <span>{t.versionEasy}</span>
                       </button>
                     </div>
@@ -2250,14 +2262,14 @@ export default function PaddleModal({
                       </p>
 
                       {/* Prominent High-Visibility Spam Warning Alert Box */}
-                      <div className="w-full max-w-sm bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-orange-500/15 border border-amber-500/40 rounded-xl p-3.5 mb-5 text-left shadow-lg shadow-amber-500/5">
+                      <div className="w-full max-w-sm bg-[#C4A46D]/10 border border-[#C4A46D]/35 rounded-[4px] p-3.5 mb-5 text-left">
                         <div className="flex items-start gap-2.5">
-                          <Mail className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                          <Mail className="w-5 h-5 text-[#C4A46D] shrink-0 mt-0.5" />
                           <div className="space-y-1">
-                            <p className="text-xs font-bold text-amber-300 tracking-wide uppercase">
+                            <p className="text-xs font-semibold text-[#ECE7DD] tracking-wide uppercase">
                               {t.freeDownloadSpamAlertTitle}
                             </p>
-                            <p className="text-[12px] text-amber-200/90 leading-relaxed">
+                            <p className="text-[12px] text-[#9A968F] leading-relaxed">
                               {t.freeDownloadSpamAlertDesc}
                             </p>
                           </div>
@@ -2267,7 +2279,7 @@ export default function PaddleModal({
                       <button
                         type="button"
                         onClick={handleModalClose}
-                        className="w-full py-3 px-6 rounded-xl font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-dark-800 dark:hover:bg-dark-700 text-gray-900 dark:text-white border border-gray-200 dark:border-dark-600/60 transition-all cursor-pointer text-sm"
+                        className="w-full py-3 px-6 rounded-xl font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-[#181A1D] dark:hover:bg-[#1E2125] text-gray-900 dark:text-white border border-gray-200 dark:border-white/[0.08] transition-all cursor-pointer text-sm"
                       >
                         {t.freeDownloadDone}
                       </button>
@@ -2275,7 +2287,7 @@ export default function PaddleModal({
                   ) : (
                     <form onSubmit={handleFreeEmailSubmit} className="w-full space-y-4">
                       {/* Mobile Only: Compact Package Summary incl. Practice Studio & My Library */}
-                      <div className="md:hidden w-full text-center bg-gray-50 dark:bg-dark-800/40 border border-gray-200 dark:border-dark-600/50 p-3 rounded-xl text-sm leading-relaxed">
+                      <div className="md:hidden w-full text-center bg-gray-50 dark:bg-[#181A1D]/40 border border-gray-200 dark:border-white/[0.08] p-3 rounded-xl text-sm leading-relaxed">
                         <p className="font-semibold text-gray-900 dark:text-white text-xs mb-1.5 uppercase tracking-wider">
                           {t.packageIncludes}
                         </p>
@@ -2284,7 +2296,7 @@ export default function PaddleModal({
                           <a
                             href="/library"
                             onClick={handleGoToLibrary}
-                            className="text-neon-cyan underline decoration-neon-cyan/50 underline-offset-2 hover:text-white hover:decoration-white transition-colors cursor-pointer"
+                            className="text-[#7EA6CC] underline decoration-[#7EA6CC]/50 underline-offset-2 hover:text-white hover:decoration-white transition-colors cursor-pointer"
                           >
                             {t.studioLibraryTag}
                           </a>
@@ -2296,7 +2308,7 @@ export default function PaddleModal({
 
                       {/* Eyebrow with Song Title as Visual Anchor & Headline */}
                       <div className="text-center">
-                        <span className="inline-block text-[11px] font-bold tracking-widest text-neon-cyan uppercase drop-shadow-[0_0_8px_rgba(0,245,255,0.4)] mb-1">
+                        <span className="inline-block text-[11px] font-bold tracking-widest text-[#7EA6CC] uppercase  mb-1">
                           {displayTitle}
                         </span>
                         <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
@@ -2310,9 +2322,9 @@ export default function PaddleModal({
                       {/* Email or 1-Click Verified Unlock */}
                       {verifiedEmail && !useDifferentEmail ? (
                         <div className="space-y-3 text-center">
-                          <div className="rounded-xl bg-white/[0.04] border border-neon-cyan/30 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                          <div className="rounded-xl bg-white/[0.04] border border-[#4E6E8E]/30 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                             <span className="text-gray-400 shrink-0">{t.freeDownloadSignedInAs}</span>
-                            <span className="font-mono text-neon-cyan font-semibold truncate">{verifiedEmail}</span>
+                            <span className="font-mono text-[#7EA6CC] font-semibold truncate">{verifiedEmail}</span>
                           </div>
 
                           {freeEmailError && (
@@ -2330,7 +2342,7 @@ export default function PaddleModal({
                                     email: verifiedEmail || freeEmail || undefined,
                                   })
                                 }
-                                className="text-[11px] text-gray-300 hover:text-neon-cyan underline underline-offset-4 transition-colors cursor-pointer pl-6"
+                                className="text-[11px] text-gray-300 hover:text-[#7EA6CC] underline underline-offset-4 transition-colors cursor-pointer pl-6"
                               >
                                 {t.reportIssue}
                               </button>
@@ -2342,17 +2354,17 @@ export default function PaddleModal({
                             disabled={freeEmailLoading}
                             data-free-instant-unlock="true"
                             onClick={() => handleFreeEmailSubmit(undefined, verifiedEmail)}
-                            className="w-full py-4 px-6 rounded-xl font-extrabold tracking-wide uppercase bg-gradient-to-r from-neon-cyan via-[#00f5d4] to-emerald-400 text-black flex items-center justify-center gap-2.5 transition-all duration-300 shadow-[0_0_25px_rgba(0,245,255,0.45)] hover:shadow-[0_0_35px_rgba(0,245,212,0.75)] hover:brightness-105 active:scale-[0.98] cursor-pointer disabled:opacity-75 disabled:cursor-wait text-sm sm:text-base"
+                            className="studio-btn-cream w-full py-3 px-6 rounded-xl text-sm cursor-pointer disabled:cursor-wait"
                           >
                             {freeEmailLoading ? (
                               <>
-                                <Loader2 className="w-5 h-5 animate-spin text-black" />
-                                <span className="text-black font-extrabold">{t.freeDownloadUnlocking}</span>
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <span>{t.freeDownloadUnlocking}</span>
                               </>
                             ) : (
                               <>
-                                <Sparkles className="w-5 h-5 text-black stroke-[2.5]" />
-                                <span className="text-black font-extrabold">{t.freeDownloadUnlockNow}</span>
+                                <span>{t.freeDownloadUnlockNow}</span>
+                                <ArrowRight className="w-4 h-4" />
                               </>
                             )}
                           </button>
@@ -2363,7 +2375,7 @@ export default function PaddleModal({
                               setUseDifferentEmail(true);
                               setFreeEmailError(null);
                             }}
-                            className="text-xs text-gray-400 hover:text-neon-cyan underline underline-offset-2 transition-colors cursor-pointer"
+                            className="text-xs text-gray-400 hover:text-[#7EA6CC] underline underline-offset-2 transition-colors cursor-pointer"
                           >
                             {t.freeDownloadChangeEmail}
                           </button>
@@ -2388,7 +2400,7 @@ export default function PaddleModal({
                               setTypoSuggestion(suggestion);
                             }}
                             placeholder={t.freeDownloadEmailPlaceholder}
-                            className="w-full pl-10 pr-4 py-3.5 rounded-xl bg-white dark:bg-dark-800/90 border border-gray-200 dark:border-dark-600/70 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-neon-cyan focus:ring-2 focus:ring-neon-cyan/20 text-sm transition-all shadow-inner"
+                            className="w-full pl-10 pr-4 py-3.5 rounded-xl bg-white dark:bg-[#181A1D]/90 border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-[#4E6E8E] focus:ring-2 focus:ring-[#4E6E8E]/30 text-sm transition-all shadow-inner"
                           />
                         </div>
 
@@ -2428,28 +2440,60 @@ export default function PaddleModal({
                                 email: freeEmail || verifiedEmail || undefined,
                               })
                             }
-                            className="text-[11px] text-gray-300 hover:text-neon-cyan underline underline-offset-4 transition-colors cursor-pointer pl-6"
+                            className="text-[11px] text-gray-300 hover:text-[#7EA6CC] underline underline-offset-4 transition-colors cursor-pointer pl-6"
                           >
                             {t.reportIssue}
                           </button>
                         </div>
                       )}
 
-                      {/* Submit Button with Ultra High Contrast & Neon Glow */}
+                      {/* Explicit GDPR opt-in checkbox (unchecked by default, dark matte styling) */}
+                      <label className="flex items-start gap-2.5 text-left cursor-pointer select-none pt-0.5">
+                        <input
+                          type="checkbox"
+                          checked={freeEmailConsent}
+                          onChange={(e) => {
+                            setFreeEmailConsent(e.target.checked);
+                            if (e.target.checked && freeEmailError === t.freeDownloadConsentRequired) {
+                              setFreeEmailError(null);
+                            }
+                          }}
+                          className="sr-only"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors duration-150"
+                          style={{
+                            borderColor: freeEmailConsent ? '#C4A46D' : 'rgba(236, 231, 221, 0.28)',
+                            background: freeEmailConsent ? '#C4A46D' : '#121315',
+                          }}
+                        >
+                          {freeEmailConsent && (
+                            <svg className="h-3 w-3 text-[#121315]" viewBox="0 0 12 12" fill="none">
+                              <path d="M2.5 6.2L4.9 8.6L9.5 3.6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          )}
+                        </span>
+                        <span className="text-[11px] leading-relaxed text-[#9A968F]">
+                          {t.freeDownloadConsent}
+                        </span>
+                      </label>
+
+                      {/* Submit Button */}
                       <button
                         type="submit"
                         disabled={freeEmailLoading}
-                        className="w-full py-4 px-6 rounded-xl font-extrabold tracking-wide uppercase bg-gradient-to-r from-neon-cyan via-[#00f5d4] to-emerald-400 text-black flex items-center justify-center gap-2.5 transition-all duration-300 shadow-[0_0_25px_rgba(0,245,255,0.45)] hover:shadow-[0_0_35px_rgba(0,245,212,0.75)] hover:brightness-105 active:scale-[0.98] cursor-pointer disabled:opacity-75 disabled:cursor-wait text-sm sm:text-base mt-2"
+                        className="studio-btn-cream w-full h-11 px-6 rounded-xl text-sm cursor-pointer disabled:cursor-wait mt-2"
                       >
                         {freeEmailLoading ? (
                           <>
-                            <Loader2 className="w-5 h-5 animate-spin text-black" />
-                            <span className="text-black font-extrabold">{t.freeDownloadSending}</span>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span>{t.freeDownloadSending}</span>
                           </>
                         ) : (
                           <>
-                            <Mail className="w-5 h-5 text-black stroke-[2.5]" />
-                            <span className="text-black font-extrabold">{t.freeDownloadSubmit}</span>
+                            <span>{t.freeDownloadSubmit}</span>
+                            <ArrowRight className="w-4 h-4" />
                           </>
                         )}
                       </button>
@@ -2459,7 +2503,7 @@ export default function PaddleModal({
                         <p className="text-[11px] text-gray-400 dark:text-gray-500 leading-snug">
                           {t.freeDownloadNotice}
                         </p>
-                        <p className="text-[11px] text-amber-400/80 dark:text-amber-300/80 leading-snug font-medium">
+                        <p className="text-[11px] text-[#C4A46D]/90 leading-snug font-medium">
                           {t.freeDownloadSpamTip}
                         </p>
                       </div>
@@ -2468,25 +2512,36 @@ export default function PaddleModal({
                     </form>
                   )
                 ) : isArrangeMe ? (
-                  <>
-                    {/* Mobile Only: Compact Package Summary for ArrangeMe */}
-                    <div className="md:hidden w-full text-center bg-gray-50 dark:bg-dark-800/40 border border-cyan-500/30 p-3 rounded-xl text-sm leading-relaxed">
-                      <p className="font-semibold text-gray-900 dark:text-white text-xs mb-1.5 uppercase tracking-wider">
-                        {t.includedArrangeMe}
-                      </p>
-                      <p className="text-xs text-cyan-500 dark:text-cyan-400 font-medium leading-relaxed">
-                        {t.packageIncludesArrangeMe}
-                      </p>
-                      <p className="mt-2.5 pt-2.5 border-t border-gray-200/80 dark:border-white/10 text-[11px] text-gray-600 dark:text-gray-400 leading-relaxed text-left">
-                        {t.arrangeMeNote}
+                  <div className="w-full space-y-4">
+                    <div className="text-left space-y-1.5">
+                      <span className="block text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#C4A46D]">
+                        {t.arrangeMeEyebrow}
+                      </span>
+                      <h3 className="text-2xl font-display font-medium text-ivory leading-tight">
+                        {t.arrangeMeTitle}
+                      </h3>
+                      <p className="text-sm text-neutral-400 leading-relaxed pt-1">
+                        {t.getOnArrangeMeDesc}
                       </p>
                     </div>
 
-                    {/* Action Subtext */}
-                    <div className="text-center w-full px-2 my-1">
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
-                        {t.getOnArrangeMeDesc}
-                      </p>
+                    <div className="flex items-start gap-3 rounded-xl bg-white/[0.03] border border-white/[0.08] p-3.5 text-sm text-neutral-300">
+                      <div className="w-6 h-6 rounded-full bg-white/[0.05] border border-white/[0.10] flex items-center justify-center mt-0.5 flex-shrink-0">
+                        <FileText className="w-3.5 h-3.5 text-ivory" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="font-medium text-ivory text-sm block">
+                          {getPdfTitle()}
+                        </span>
+                        <p className="text-neutral-400 text-xs mt-0.5 leading-relaxed">
+                          {t.pdfDesc}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl bg-white/[0.025] border border-white/[0.08] px-3.5 py-3 text-xs text-neutral-400 leading-relaxed flex items-start gap-2.5">
+                      <AlertCircle className="w-4 h-4 text-[#C4A46D]/85 mt-0.5 flex-shrink-0" />
+                      <span>{t.arrangeMeNote}</span>
                     </div>
 
                     <button
@@ -2503,18 +2558,18 @@ export default function PaddleModal({
                           window.open(targetUrl, '_blank', 'noopener,noreferrer');
                         }
                       }}
-                      className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-semibold bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white border border-cyan-400/30 shadow-md shadow-cyan-950/40 hover:shadow-cyan-900/50 active:scale-[0.98] transition-all duration-300 cursor-pointer text-sm"
+                      className="studio-btn-cream w-full h-11 px-4 rounded-xl text-sm cursor-pointer"
                     >
                       <span>{t.getOnArrangeMe}</span>
                       <ArrowUpRight className="w-4 h-4 stroke-[2]" />
                     </button>
-                  </>
+                  </div>
                 ) : paymentsDisabled ? (
                   <div className="w-full flex flex-col items-center text-center py-4 px-2 animate-in fade-in duration-300">
-                    <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3 shadow-lg shadow-amber-500/10">
-                      <AlertCircle className="w-7 h-7 text-amber-400" />
+                    <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.10] flex items-center justify-center text-[#C4A46D] mb-3">
+                      <AlertCircle className="w-6 h-6 text-[#C4A46D]" />
                     </div>
-                    <span className="inline-block text-[11px] font-bold tracking-widest text-amber-400 uppercase drop-shadow-[0_0_8px_rgba(251,191,36,0.4)] mb-1">
+                    <span className="inline-block text-[11px] font-medium tracking-[0.14em] text-[#C4A46D] uppercase mb-1">
                       {displayTitle}
                     </span>
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
@@ -2527,15 +2582,14 @@ export default function PaddleModal({
                     <div className="w-full space-y-2.5">
                       <a
                         href="/suggestions"
-                        className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold bg-gradient-to-r from-neon-cyan/20 to-neon-pink/20 hover:from-neon-cyan/30 hover:to-neon-pink/30 text-white border border-neon-cyan/30 transition-all text-sm cursor-pointer shadow-sm"
+                        className="studio-btn-cream w-full py-3 px-4 rounded-xl text-sm cursor-pointer"
                       >
-                        <Sparkles className="w-4 h-4 text-neon-cyan" />
                         <span>{t.suggestThisSong}</span>
                       </a>
                       <button
                         type="button"
                         onClick={handleModalClose}
-                        className="w-full py-2.5 px-4 rounded-xl font-medium bg-gray-100 hover:bg-gray-200 dark:bg-dark-800 dark:hover:bg-dark-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-dark-600/60 transition-all text-xs cursor-pointer"
+                        className="w-full py-2.5 px-4 rounded-xl font-medium bg-white/[0.04] hover:bg-white/[0.08] text-neutral-300 hover:text-ivory border border-white/10 hover:border-white/20 transition-colors text-xs cursor-pointer"
                       >
                         {t.browseOtherSheets}
                       </button>
@@ -2544,7 +2598,7 @@ export default function PaddleModal({
                 ) : (
                   <>
                     {/* Mobile Only: Compact Package Summary */}
-                    <div className="md:hidden w-full text-center bg-gray-50 dark:bg-dark-800/40 border border-gray-200 dark:border-dark-600/50 p-3 rounded-xl text-sm leading-relaxed">
+                    <div className="md:hidden w-full text-center bg-gray-50 dark:bg-[#181A1D]/40 border border-gray-200 dark:border-white/[0.08] p-3 rounded-xl text-sm leading-relaxed">
                       <p className="font-semibold text-gray-900 dark:text-white text-xs mb-1.5 uppercase tracking-wider">
                         {t.packageIncludes}
                       </p>
@@ -2553,7 +2607,7 @@ export default function PaddleModal({
                         <a
                           href="/library"
                           onClick={handleGoToLibrary}
-                          className="text-neon-cyan underline decoration-neon-cyan/50 underline-offset-2 hover:text-white hover:decoration-white transition-colors cursor-pointer"
+                          className="text-[#7EA6CC] underline decoration-[#7EA6CC]/50 underline-offset-2 hover:text-white hover:decoration-white transition-colors cursor-pointer"
                         >
                           {t.studioLibraryTag}
                         </a>
@@ -2573,21 +2627,18 @@ export default function PaddleModal({
                     <button
                       onClick={handleBuyClick}
                       disabled={isRedirecting || isEmbeddedLoading}
-                      className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-semibold bg-gradient-to-r from-neon-cyan to-neon-pink text-white shadow-[0_0_20px_rgba(0,245,255,0.3)] hover:shadow-[0_0_30px_rgba(255,45,146,0.5)] active:scale-[0.98] transition-all duration-300 disabled:opacity-50 cursor-pointer text-sm"
+                      className="studio-btn-cream w-full py-3.5 px-4 rounded-xl text-sm cursor-pointer"
                     >
                       {isRedirecting || isEmbeddedLoading ? (
                         <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
+                          <Loader2 className="w-4 h-4 animate-spin" />
                           <span>{t.redirectingStripe}</span>
                         </>
                       ) : (
-                        <>
-                          <ShieldCheck className="w-5 h-5" />
-                          <span>
-                            {isSelectedEasy ? t.buyEasyVersion : t.buyOriginalVersion}
-                            {currentPrice ? ` • ${currentPrice}` : ''}
-                          </span>
-                        </>
+                        <span>
+                          {isSelectedEasy ? t.buyEasyVersion : t.buyOriginalVersion}
+                          {currentPrice ? ` • ${currentPrice}` : ''}
+                        </span>
                       )}
                     </button>
 
@@ -2601,17 +2652,15 @@ export default function PaddleModal({
           </div>
         </div>
 
-        {/* Footer Info Banner */}
-        <div className="hidden md:flex px-6 py-4 border-t border-gray-200 dark:border-dark-600/50 bg-gray-50 dark:bg-dark-900/85 backdrop-blur-md items-center justify-between text-xs text-gray-500 dark:text-gray-500 relative z-10">
-          <span className="flex items-center gap-1.5 text-gray-500 dark:text-gray-500">
-            <ShieldCheck className="w-4 h-4 text-neon-cyan" /> {t.secureSsl}
-          </span>
-          {!isArrangeMe && (
-            <span className="text-gray-500 dark:text-gray-500">
-              {t.paymentsSecuredByStripe}
+        {/* Footer Info Banner (Paid Checkout Only) */}
+        {!isArrangeMe && !isFree && (
+          <div className="hidden md:flex px-6 py-4 border-t border-white/[0.08] bg-[#121315]/85 backdrop-blur-md items-center justify-between text-xs text-neutral-500 relative z-10">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-[#7EA6CC]" /> {t.secureSsl}
             </span>
-          )}
-        </div>
+            <span>{t.paymentsSecuredByStripe}</span>
+          </div>
+        )}
       </div>
 
       {/* Lightbox Pop-up (Eagerly preloaded, shown/hidden with CSS opacity to keep buffer warm) */}
@@ -2667,7 +2716,7 @@ export default function PaddleModal({
             {/* Premium Loader overlay for video buffering/loading */}
             {loadingVideo && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/45 backdrop-blur-[1px] z-20 pointer-events-none animate-fadeIn">
-                <Loader2 className="w-9 h-9 text-neon-cyan animate-spin" />
+                <Loader2 className="w-9 h-9 text-[#7EA6CC] animate-spin" />
               </div>
             )}
 
@@ -2679,14 +2728,14 @@ export default function PaddleModal({
               }`}
               aria-label="Close preview"
             >
-              <X className="w-4.5 h-4.5" />
+              <X className="w-4 h-4" />
             </button>
 
             {/* Floating Top-Left Song Details banner */}
             <div className={`absolute top-4 left-4 z-30 pointer-events-none flex flex-col bg-black/60 border border-white/10 backdrop-blur-md px-3 py-1.5 rounded-xl transition-opacity duration-300 ${
               controlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}>
-              <span className="text-[9px] font-semibold text-neon-cyan tracking-wider uppercase">Video Preview</span>
+              <span className="text-[9px] font-semibold text-[#7EA6CC] tracking-wider uppercase">Video Preview</span>
               <h4 className="text-xs font-semibold text-white mt-0.5">{songTitle}</h4>
             </div>
 
@@ -2696,15 +2745,15 @@ export default function PaddleModal({
                 onClick={togglePlay}
                 className="absolute inset-0 flex items-center justify-center bg-black/25 cursor-pointer pointer-events-none"
               >
-                <div className="w-16 h-16 rounded-full bg-dark-900/70 border border-dark-600/30 flex items-center justify-center text-white backdrop-blur-sm transform hover:scale-105 transition-all">
-                  <Play className="w-8 h-8 fill-current ml-1 text-neon-cyan" />
+                <div className="w-16 h-16 rounded-full bg-[#121315]/70 border border-white/[0.08] flex items-center justify-center text-white backdrop-blur-sm transform hover:scale-105 transition-all">
+                  <Play className="w-8 h-8 fill-current ml-1 text-[#7EA6CC]" />
                 </div>
               </div>
             )}
 
             {/* Custom Themed Controller Bar */}
             <div 
-              className={`absolute bottom-4 left-4 right-4 bg-dark-900/85 border border-dark-600/50 backdrop-blur-md px-4 py-3 rounded-xl flex flex-col gap-2 transition-opacity duration-300 z-20 ${
+              className={`absolute bottom-4 left-4 right-4 bg-[#121315]/85 border border-white/[0.08] backdrop-blur-md px-4 py-3 rounded-xl flex flex-col gap-2 transition-opacity duration-300 z-20 ${
                 controlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
             >
@@ -2722,12 +2771,12 @@ export default function PaddleModal({
                 <div className="w-full h-1 bg-gray-700/60 rounded-full group-hover/slider:h-1.5 transition-all" />
                 {/* Neon gradient fill */}
                 <div 
-                  className="absolute left-0 h-1 bg-gradient-to-r from-neon-cyan to-neon-pink rounded-full group-hover/slider:h-1.5 transition-all pointer-events-none" 
+                  className="absolute left-0 h-1 bg-[#4E6E8E] hover:bg-[#5E82A6] rounded-full group-hover/slider:h-1.5 transition-all pointer-events-none" 
                   style={{ width: `${(currentTime / (duration || 1)) * 100}%` }}
                 />
                 {/* Thumb indicator */}
                 <div 
-                  className="absolute w-3.5 h-3.5 bg-white rounded-full border-2 border-neon-pink shadow-lg opacity-0 group-hover/slider:opacity-100 transition-opacity pointer-events-none"
+                  className="absolute w-3.5 h-3.5 bg-white rounded-full border-2 border-[#C4A46D] shadow-lg opacity-0 group-hover/slider:opacity-100 transition-opacity pointer-events-none"
                   style={{ left: `calc(${(currentTime / (duration || 1)) * 100}% - 7px)` }}
                 />
               </div>
@@ -2775,7 +2824,7 @@ export default function PaddleModal({
                           setIsMuted(val === 0);
                         }
                       }}
-                      className="w-0 group-hover/volume:w-16 focus-within/volume:w-16 h-1 bg-gray-500 rounded-full appearance-none cursor-pointer transition-all duration-300 accent-neon-cyan opacity-0 group-hover/volume:opacity-100 outline-none"
+                      className="w-0 group-hover/volume:w-16 focus-within/volume:w-16 h-1 bg-gray-500 rounded-full appearance-none cursor-pointer transition-all duration-300 accent-[#C4A46D] opacity-0 group-hover/volume:opacity-100 outline-none"
                     />
                   </div>
 
@@ -2785,7 +2834,7 @@ export default function PaddleModal({
                     className="text-gray-300 hover:text-white transition-all cursor-pointer focus:outline-none hover:scale-105"
                     aria-label="Toggle fullscreen"
                   >
-                    {isFullscreen ? <Minimize className="w-4.5 h-4.5" /> : <Maximize className="w-4.5 h-4.5" />}
+                    {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
