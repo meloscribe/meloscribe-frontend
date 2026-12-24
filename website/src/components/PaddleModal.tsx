@@ -872,7 +872,7 @@ export default function PaddleModal({
   const cleanOriginalWide = cleanOriginalSquare.replace('_clean.jpg', '_wide.jpg');
   const standardCoverWithTitle = `/covers/${cleanBaseTitle}.jpg`;
 
-  // Prefer clean engraved sheet preview artwork over legacy _clean.jpg stock backdrops
+  // Use an actual video frame (_clean.jpg) for the video preview cover; keep engraved sheet artwork only when no video preview exists (ArrangeMe/SMD)
   const sheetPreviewSrc = sheetPreviewImage
     ? sheetPreviewImage.startsWith('http')
       ? sheetPreviewImage
@@ -882,7 +882,8 @@ export default function PaddleModal({
   const wideCoverSrc = primaryCover.startsWith('http') ? primaryCover : encodeURI(primaryCover);
   const fallbackWideCover = cleanOriginalWide.startsWith('http') ? cleanOriginalWide : encodeURI(cleanOriginalWide);
   const fallbackCleanCover = encodeURI(standardCoverWithTitle);
-  const coverSrc = sheetPreviewSrc || wideCoverSrc;
+  const useSheetCover = Boolean(isArrangeMe && sheetPreviewSrc);
+  const coverSrc = useSheetCover ? sheetPreviewSrc! : wideCoverSrc;
   const canPreviewVideo = Boolean(videoUrl && !isArrangeMe);
 
   const priceStr = String(currentPrice || '').trim().toLowerCase();
@@ -1795,7 +1796,7 @@ export default function PaddleModal({
                   <img 
                     src={coverSrc}
                     alt={displayTitle}
-                    className={`w-full h-full object-cover ${sheetPreviewSrc ? 'object-top' : 'object-center'}`}
+                    className={`w-full h-full object-cover ${useSheetCover ? 'object-top' : 'object-center'}`}
                     onError={(e) => {
                       const step = parseInt(e.currentTarget.dataset.step || '0', 10);
                       if (step === 0) {
@@ -1836,7 +1837,7 @@ export default function PaddleModal({
                   style={{ display: 'block' }}
                   loading="eager"
                   decoding="async"
-                  className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ${sheetPreviewSrc ? 'object-top' : 'object-center'} ${canPreviewVideo ? 'group-hover/thumb:scale-105' : ''}`}
+                  className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 ${useSheetCover ? 'object-top' : 'object-center'} ${canPreviewVideo ? 'group-hover/thumb:scale-105' : ''}`}
                   onError={(e) => {
                     const step = parseInt(e.currentTarget.dataset.step || '0', 10);
                     if (step === 0) {

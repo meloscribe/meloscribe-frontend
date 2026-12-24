@@ -862,7 +862,7 @@ export default function InteractiveScorePane({
             cursorsOptions: [
               {
                 type: 1,
-                color: '#7EA6CC',
+                color: '#C4A46D',
                 alpha: 0,
                 follow: false,
               },
@@ -1949,8 +1949,15 @@ export default function InteractiveScorePane({
             <div
               ref={playheadRef}
               id="interactive-score-playhead"
-              className="pointer-events-none absolute top-0 left-0 w-[2px] bg-[#4E6E8E] rounded-full z-20 will-change-transform opacity-0"
-              style={{ boxShadow: '0 0 6px rgba(196, 164, 109, 0.45)' }}
+              className={`pointer-events-none absolute top-0 left-0 w-[2px] rounded-full z-20 will-change-transform opacity-0 ${
+                scoreTheme === 'dark' ? 'bg-[#C4A46D]' : 'bg-[#B08B4A]'
+              }`}
+              style={{
+                boxShadow:
+                  scoreTheme === 'dark'
+                    ? '0 0 6px rgba(196, 164, 109, 0.55)'
+                    : '0 0 4px rgba(176, 139, 74, 0.35)',
+              }}
             />
             <div
               ref={osmdMountRef}
