@@ -994,7 +994,7 @@ function App() {
   ];
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-bg text-ivory">
+    <div className="relative min-h-screen overflow-x-clip bg-bg text-ivory">
       {/* Subtle static matte studio grain */}
       <div className="grain-overlay" aria-hidden="true" />
 
